@@ -18,4 +18,5 @@ SWIFT Payment verification AI agent
 
 Problem- As this process involves international remittances that involve multiple procedures for the verification and requires regulatory compliance and also carry a risk of incorrect payment instructions.
 
+Reason to choose- I am interested in exploring this opportunity that I have learned in theory like how AI can reduce transaction failure and error and at the same time helps in identifying misconduct and discrepancies.
 
