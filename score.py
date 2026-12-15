@@ -53,7 +53,10 @@ def score(sheet, key):
 
 
 def main(sheet_path, key_path):
-    load = lambda p: json.load(open(p, encoding="utf-8"))
+    def load(path):
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+
     results, problems = score(load(sheet_path), load(key_path))
     print("Results: synthetic test set, not real bank files")
     for label, (n, d) in results.items():
@@ -63,4 +66,6 @@ def main(sheet_path, key_path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if len(sys.argv) != 3:
+        sys.exit("Usage: py score.py <fact_sheet.json> <answer_key.json>")
+    main(*sys.argv[1:])

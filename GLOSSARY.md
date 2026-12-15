@@ -21,11 +21,11 @@ One value for one **Critical field** or other fixed field, with the document, pa
 _Avoid_: Entry, data point
 
 **Critical field**:
-A field whose error could cause a false **READY**: default date, claim amount, loan and account number, NeSL record date. The officer always sees these in **Check 1**.
+A field whose error could cause a false **READY**: default date, claim amount, loan account number, NeSL record date, NPA date. The officer always sees these in **Check 1**.
 _Avoid_: Key field
 
 **Default date**:
-The date of default recorded in NeSL Form D; the **Limitation Agent** counts from it. The NPA date (account statement) and the recall notice date are separate **Facts**, and the **Consistency Agent** flags any mismatch.
+The date of default recorded in NeSL Form D; the **Limitation Agent** counts from it. The NPA date and the recall notice date are separate **Facts**, and the **Consistency Agent** flags any mismatch.
 _Avoid_: Date of default (unqualified), NPA date as a synonym
 
 **Readiness checklist**:

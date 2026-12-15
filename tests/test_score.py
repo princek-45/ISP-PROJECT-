@@ -45,6 +45,16 @@ def test_changed_value_scores_lower(tmp_path):
     assert pct(run_score(sheet, tmp_path), "Fields correct") < 100
 
 
+def test_missing_field_and_extra_conflicting_fact_score_lower(tmp_path):
+    missing = copy.deepcopy(load_key())
+    missing["facts"] = [f for f in missing["facts"] if f["field"] != "claim_amount"]
+    assert pct(run_score(missing, tmp_path), "Fields correct") < 100
+
+    extra = copy.deepcopy(load_key())
+    extra["facts"].append({**next(f for f in extra["facts"] if f["field"] == "claim_amount"), "value": "1"})
+    assert pct(run_score(extra, tmp_path), "Fields correct") < 100
+
+
 def test_wrong_quote_scores_lower_on_quotes_only(tmp_path):
     sheet = copy.deepcopy(load_key())
     next(f for f in sheet["facts"] if f["field"] == "npa_date")["quote"] = "made up"
