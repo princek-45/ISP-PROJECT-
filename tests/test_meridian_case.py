@@ -19,11 +19,7 @@ def test_default_date_is_form_d_date_and_differs_from_recall_notice_date():
     assert value["default_date"] != value["npa_date"]
 
 
-def test_generator_writes_five_pdfs_and_every_key_quote_is_on_its_page(tmp_path):
-    subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "make_meridian.py"), str(tmp_path)],
-        check=True,  # the generator exits non-zero if a key quote is not on its stated page
-    )
-    pdfs = sorted(p.name for p in tmp_path.glob("*.pdf"))
-    assert len(pdfs) == 5
-    assert pdfs == sorted({f["document"] for f in KEY["facts"] if f["document"]} | {"account_statement.pdf"})
+def test_generator_writes_ten_cases_of_five_pdfs(tmp_path):
+    subprocess.run([sys.executable, str(ROOT / "tools" / "make_cases.py"), str(tmp_path)], check=True)
+    cases = [p for p in tmp_path.iterdir() if p.is_dir()]
+    assert len(cases) == 10 and all(len(list(c.glob("*.pdf"))) == 5 for c in cases)

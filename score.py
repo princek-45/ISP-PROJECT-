@@ -7,7 +7,7 @@ A field the documents do not state has value null; a missing Critical field also
 import json
 import sys
 
-CRITICAL = {"default_date", "claim_amount", "loan_account_number", "nesl_record_date", "npa_date"}
+from fields import CRITICAL
 
 
 def _by_field(doc):
@@ -18,12 +18,12 @@ def _by_field(doc):
 
 
 def _values(facts):
-    return sorted(str(f["value"]) for f in facts if f.get("value") is not None)
+    return sorted({str(f["value"]) for f in facts if f.get("value") is not None})
 
 
 def score(sheet, key):
     s, k = _by_field(sheet), _by_field(key)
-    fields_ok, critical_ok, quotes_ok, quotes_total, problems = 0, 0, 0, 0, []
+    fields_ok, critical_ok, quotes_ok, quotes_total, wrongly_filled, problems = 0, 0, 0, 0, 0, []
     for field, kf in k.items():
         sf = s.get(field, [])
         same = _values(sf) == _values(kf)
@@ -34,6 +34,7 @@ def score(sheet, key):
             unknown_expected = not _values(kf)
             marked = any(f.get("status") == "UNKNOWN" for f in sf)
             critical_ok += same and (marked == unknown_expected)
+            wrongly_filled += unknown_expected and bool(_values(sf))
         for want in (f for f in kf if f.get("value") is not None):
             quotes_total += 1
             hit = any(
@@ -48,8 +49,8 @@ def score(sheet, key):
     return {
         "Fields correct": (fields_ok, len(k)),
         "Quotes verified": (quotes_ok, quotes_total),
-        "Critical fields handled correctly": (critical_ok, len(CRITICAL & set(k))),
-    }, problems
+        "Critical fields handled correctly": (critical_ok, len(set(CRITICAL) & set(k))),
+    }, problems, wrongly_filled
 
 
 def main(sheet_path, key_path):
@@ -57,10 +58,11 @@ def main(sheet_path, key_path):
         with open(path, encoding="utf-8") as fh:
             return json.load(fh)
 
-    results, problems = score(load(sheet_path), load(key_path))
+    results, problems, wrongly_filled = score(load(sheet_path), load(key_path))
     print("Results: synthetic test set, not real bank files")
     for label, (n, d) in results.items():
         print(f"{label}: {n}/{d} ({100 * n // d if d else 100}%)")
+    print(f"Missing Critical fields wrongly filled: {wrongly_filled}")
     for p in problems:
         print("  -", p)
 

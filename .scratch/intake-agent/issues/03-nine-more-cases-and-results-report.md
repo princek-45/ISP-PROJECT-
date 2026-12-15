@@ -4,10 +4,12 @@
 
 **Blocked by:** 02: Intake Agent on one case, end to end.
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Ten cases exist, each with a planted defect and an answer key.
-- [ ] The report shows per-case and overall results, including every case where a **Critical field** came out wrong.
-- [ ] No planted missing **Critical field** is ever reported as filled and verified.
-- [ ] The report carries the "synthetic test set, not real bank files" label.
-- [ ] All data is fictional.
+**Note:** built and tested with recorded model proposals and the real PDFs. The live model run (`py report.py`, or the live test in `tests/test_intake.py`) still needs the user's ANTHROPIC_API_KEY, so the scores on a live model are not yet measured.
+
+- [x] Ten cases exist, each with a planted defect and an answer key.
+- [x] The report shows per-case and overall results, including every case where a **Critical field** came out wrong.
+- [x] No planted missing **Critical field** is ever reported as filled and verified.
+- [x] The report carries the "synthetic test set, not real bank files" label.
+- [x] All data is fictional.

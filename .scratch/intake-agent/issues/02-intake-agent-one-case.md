@@ -4,12 +4,14 @@
 
 **Blocked by:** 01: Synthetic case, answer key and scorer.
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
-- [ ] Running `intake` on the ticket 01 case writes a `fact_sheet.json` that scores correctly against the key.
-- [ ] Every **Fact** carries field, value, document, page and exact quote.
-- [ ] A quote that does not appear on its page is marked low confidence, not dropped.
-- [ ] Differing values for one field appear as separate **Facts**.
-- [ ] A missing or failed **Critical field** is **UNKNOWN**, never filled by a guess.
-- [ ] The API key is read from the environment only and never written to a file.
-- [ ] Tests check only the `intake` command's output, not prompts or internals.
+**Note:** built and tested with recorded model proposals and the real PDFs. The live model run (`py report.py`, or the live test in `tests/test_intake.py`) still needs the user's ANTHROPIC_API_KEY, so the scores on a live model are not yet measured.
+
+- [x] Running `intake` on the ticket 01 case writes a `fact_sheet.json` that scores correctly against the key.
+- [x] Every **Fact** carries field, value, document, page and exact quote.
+- [x] A quote that does not appear on its page is marked low confidence, not dropped.
+- [x] Differing values for one field appear as separate **Facts**.
+- [x] A missing or failed **Critical field** is **UNKNOWN**, never filled by a guess.
+- [x] The API key is read from the environment only and never written to a file.
+- [x] Tests check only the `intake` command's output, not prompts or internals.
