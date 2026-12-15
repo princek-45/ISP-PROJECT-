@@ -30,7 +30,7 @@ def main(cases, results, no_run):
         if not no_run:
             sheet_path.parent.mkdir(parents=True, exist_ok=True)
             intake.run(case, sheet_path)
-        scored, _, wrong = score(json.loads(sheet_path.read_text(encoding="utf-8")),
+        scored, problems, wrong = score(json.loads(sheet_path.read_text(encoding="utf-8")),
                                  json.loads((case / "answer_key.json").read_text(encoding="utf-8")))
         filled += wrong
         for label, (n, d) in scored.items():
@@ -38,6 +38,8 @@ def main(cases, results, no_run):
             total[label] = (a + n, b + d)
         f, q, c = (scored[k] for k in ("Fields correct", "Quotes verified", "Critical fields handled correctly"))
         print(f"Case {case.name}: fields {f[0]}/{f[1]}, quotes {q[0]}/{q[1]}, critical {c[0]}/{c[1]}, wrongly filled {wrong}")
+        for line in problems:
+            print(f"  - {line}")
     print("\nOverall")
     for label, (n, d) in total.items():
         print(f"{label}: {n}/{d} ({pct(n, d)}%)")

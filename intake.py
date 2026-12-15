@@ -9,7 +9,9 @@ applies no rules. ANTHROPIC_API_KEY is read from the environment only.
 """
 import argparse
 import json
+import math
 import os
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -65,49 +67,65 @@ def propose_facts(pages):
 
     text = "\n\n".join(f"=== {doc} page {i} ===\n{t}" for doc, ps in pages.items() for i, t in enumerate(ps, 1))
     reply = anthropic.Anthropic().messages.create(
-        model=MODEL, max_tokens=4096, system=SYSTEM, tools=[TOOL],
+        model=MODEL, max_tokens=8192, system=SYSTEM, tools=[TOOL],
         tool_choice={"type": "tool", "name": TOOL["name"]},
         messages=[{"role": "user", "content": text}],
     )
-    return next(b.input["facts"] for b in reply.content if b.type == "tool_use")
+    return next((b.input["facts"] for b in reply.content if b.type == "tool_use"), [])
 
 
 def _words(s):
     return " ".join(str(s).split())
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
+
+
 def _parses(field, value):
+    """The value is well formed for its field (strict ISO dates, ASCII digit amounts, finite rate)."""
     try:
         if field in DATE_FIELDS:
-            date.fromisoformat(value)
-        elif field in AMOUNT_FIELDS:
-            return value.isdigit()
-        elif field == "interest_rate":
-            float(value)
-        elif field in PRESENCE_FIELDS:
+            return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)) and bool(date.fromisoformat(value))
+        if field in AMOUNT_FIELDS:
+            return value.isascii() and value.isdigit()
+        if field == "interest_rate":
+            return math.isfinite(float(value))
+        if field in PRESENCE_FIELDS:
             return value == "true"
-        else:
-            return bool(value.strip())
+        return bool(value.strip())
     except (ValueError, AttributeError):
         return False
-    return True
+
+
+def _in_quote(field, value, quote):
+    """The quote itself supports the value (a real quote cannot vouch for a different number or date)."""
+    q = _words(quote)
+    if field in DATE_FIELDS:
+        d = date.fromisoformat(value)
+        return any(f"{day} {MONTHS[d.month - 1]} {d.year}" in q for day in (f"{d.day:02d}", str(d.day)))
+    if field in AMOUNT_FIELDS:
+        return value in re.sub(r"(?<=\d),(?=\d)", "", q)
+    if field in PRESENCE_FIELDS:
+        return True
+    return _words(value).lower() in q.lower()
 
 
 def _verified(item, pages):
-    """High confidence only if the quote is on the stated page and the value parses."""
-    doc, page = item.get("document"), item.get("page")
+    """High confidence only if the quote is on the stated page, the value parses and the quote supports it."""
+    doc, page, field, value = item.get("document"), item.get("page"), item["field"], item.get("value")
     try:
-        on_page = _words(item["quote"]) in _words(pages[doc][page - 1]) and page >= 1
+        on_page = page >= 1 and _words(item["quote"]) in _words(pages[doc][page - 1])
     except (KeyError, IndexError, TypeError):
-        on_page = False
-    return on_page and _parses(item["field"], item.get("value"))
+        return False
+    return on_page and _parses(field, value) and _in_quote(field, value, item["quote"])
 
 
 def build_sheet(proposed, pages):
     seen, by_field = set(), {f: [] for f in FIELDS}
     for item in proposed:
         field, value = item.get("field"), item.get("value")
-        key = (field, value, item.get("document"), item.get("page"))
+        key = (field, value, item.get("document"), item.get("page"), item.get("quote"))
         if field not in by_field or value is None or key in seen:
             continue
         seen.add(key)

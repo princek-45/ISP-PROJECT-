@@ -75,6 +75,20 @@ def test_date_that_does_not_parse_is_low_confidence(tmp_path):
     assert facts(sheet, "recall_notice_date")[0]["confidence"] == "low"
 
 
+def test_value_that_the_quote_does_not_support_is_low_confidence(tmp_path):
+    sheet = sheet_for(proposal(change={"default_date": {"value": "2024-03-15"}, "claim_amount": {"value": "418500001"},
+                                      "borrower_name": {"value": "Meridian Textiles Ltd"}}), tmp_path)
+    for field in ("default_date", "claim_amount", "borrower_name"):
+        assert facts(sheet, field)[0]["confidence"] == "low"
+
+
+def test_loose_values_and_page_zero_are_low_confidence(tmp_path):
+    sheet = sheet_for(proposal(change={"disbursal_date": {"value": "20190620"}, "interest_rate": {"value": "nan"},
+                                      "recall_notice_date": {"page": 0}}), tmp_path)
+    for field in ("disbursal_date", "interest_rate", "recall_notice_date"):
+        assert facts(sheet, field)[0]["confidence"] == "low"
+
+
 def test_critical_field_with_failed_quote_is_unknown(tmp_path):
     sheet = sheet_for(proposal(change={"default_date": {"quote": "Date of default: 15 March 2024"}}), tmp_path)
     assert all(f["status"] == "UNKNOWN" and f["confidence"] == "low" for f in facts(sheet, "default_date"))
@@ -93,10 +107,14 @@ def test_missing_other_field_is_empty_not_unknown(tmp_path):
 
 
 def test_conflicting_values_are_all_kept(tmp_path):
-    extra = {"field": "claim_amount", "value": "412000000", "document": "recall_notice.pdf", "page": 1,
-             "quote": "Date: 09 March 2024"}
-    sheet = sheet_for(proposal() + [extra], tmp_path)
-    assert sorted(f["value"] for f in facts(sheet, "claim_amount")) == ["412000000", "418500000"]
+    case = ROOT / "cases" / "conflicting_claim_amount"
+    key = json.loads((case / "answer_key.json").read_text(encoding="utf-8"))["facts"]
+    items = [{k: f[k] for k in ("field", "value", "document", "page", "quote")} for f in key if f["value"]]
+    out = tmp_path / "fact_sheet.json"
+    intake.run(case, out, propose=lambda pages: items)
+    sheet = json.loads(out.read_text(encoding="utf-8"))["facts"]
+    assert sorted((f["value"], f["confidence"]) for f in facts(sheet, "claim_amount")) == [
+        ("412000000", "high"), ("418500000", "high")]
 
 
 def test_model_cannot_invent_a_field(tmp_path):

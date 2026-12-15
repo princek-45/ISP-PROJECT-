@@ -53,3 +53,11 @@ def test_report_without_no_run_stops_without_api_key(tmp_path):
     done = subprocess.run([sys.executable, str(ROOT / "report.py"), "--results", str(tmp_path)],
                           capture_output=True, text=True, env=env)
     assert done.returncode != 0 and "ANTHROPIC_API_KEY" in done.stderr
+
+
+def test_report_names_the_fields_that_came_out_wrong(tmp_path):
+    def wrong(case, sheet):
+        if case == "meridian":
+            next(f for f in sheet["facts"] if f["field"] == "default_date")["value"] = "2024-03-15"
+    make_results(tmp_path, wrong)
+    assert "default_date" in re.search(r"^Case meridian.*\n(  - .*\n)+", report(tmp_path), re.M).group(0)
