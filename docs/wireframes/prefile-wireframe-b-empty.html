@@ -39,8 +39,9 @@
  <div class="nav"><div id="back">Back</div><div class="go" id="next">Next</div></div>
 </div>
 <script>
-let s=0;const draw=()=>{for(let i=0;i<4;i++){document.getElementById("s"+i).classList.toggle("hide",i!==s);}
+let s=Math.min(3,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));const draw=()=>{for(let i=0;i<4;i++){document.getElementById("s"+i).classList.toggle("hide",i!==s);}
 document.querySelectorAll("#steps div").forEach((d,i)=>d.classList.toggle("on",i===s));};
+draw();
 document.getElementById("steps").onclick=e=>{if(e.target.dataset.s){s=+e.target.dataset.s;draw();}};
 document.getElementById("back").onclick=()=>{s=Math.max(0,s-1);draw();};
 document.getElementById("next").onclick=()=>{s=Math.min(3,s+1);draw();};
