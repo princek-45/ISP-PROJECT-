@@ -1,1 +1,35 @@
 # Design
+
+## Design rules
+
+1. **Source first.** The officer sees the document text beside the facts. Selecting a fact jumps to its highlighted quote.
+2. **Unknown is loud.** A critical field with no verified quote is UNKNOWN and sits at the top of the list.
+3. **No false comfort.** The top of every screen shows the overall result. There is no "ready to file" label.
+4. **Humans decide.** Every screen ends in an officer action: confirm, edit, or leave UNKNOWN.
+
+## Check 1 screen (chosen: variant B, source-first split view)
+
+Three layouts were prototyped and variant B was picked.
+
+- **Left:** tabs for each document. The page text shows with the selected quote highlighted.
+- **Right:** the fact list. Critical fields come first, then the others. Each shows value, a verified or low-confidence tag, and the page.
+- **Header:** the case picker and a one-line summary, for example "1 blocker, 0 conflict, 1 low confidence".
+- **Banner:** states whether the data is a recorded reply or a live model run.
+- **Version one** is a read-only offline page (`demo/agent_viewer.html` in the agent folder). Confirm, edit and leave-UNKNOWN actions come later.
+
+## Readiness checklist (Report output)
+
+One page, three parts:
+
+1. **Overall result** at the top: READY FOR OFFICER REVIEW, WARNING or BLOCKER.
+2. **Check list** in a fixed order: Intake, Eligibility, Consistency, Limitation. Each row shows READY, WARNING or BLOCKER, a one-line reason, and a link to its evidence quote.
+3. **Open items:** every UNKNOWN and every conflict, named by field.
+
+## Result words
+
+- Per check: **READY**, **WARNING**, **BLOCKER**. UNKNOWN counts as BLOCKER.
+- Overall: BLOCKER if any check is a BLOCKER. WARNING if any is a WARNING. Otherwise READY FOR OFFICER REVIEW.
+
+## Tone
+
+Plain English, short sentences. Say what was found and where. State a limit before a claim.
