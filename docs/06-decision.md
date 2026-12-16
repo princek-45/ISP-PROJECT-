@@ -20,6 +20,7 @@ Newest last. One line of why for each.
 | 16 Dec 2026 | Build all five agents this week and submit 23 December | The whole project is due this week |
 | 16 Dec 2026 | Overall result words: READY FOR OFFICER REVIEW, WARNING, BLOCKER. Never "ready to file" | The officer files. The product only prepares |
 | 16 Dec 2026 | Legal rules come from one sourced rules sheet, marked unchecked | Avoids invented citations |
+| 16 Dec 2026 | Product layout is wireframe B, guided steps: upload, Check 1, Check 2, Check 3 | Each human check gets its own screen. Chosen from three wireframes |
 | 16 Dec 2026 | Work in the existing repo `ISP-PROJECT-` using its six doc files | The group's chosen repo |
 
 ## Open

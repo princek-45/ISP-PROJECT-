@@ -7,6 +7,21 @@
 3. **No false comfort.** The top of every screen shows the overall result. There is no "ready to file" label.
 4. **Humans decide.** Every screen ends in an officer action: confirm, edit, or leave UNKNOWN.
 
+## Product layout (chosen: wireframe B, guided steps)
+
+Three whole-product wireframes were compared: A (case queue and evidence drawer), B (guided steps), C (agent lanes and source). B was picked because each human check gets its own screen, which matches "agents prepare, people decide".
+
+Four steps with Back and Next:
+
+1. **Upload case file.** Pick or drop the documents. Next runs the five agents.
+2. **Check 1: confirm facts.** The stressed-asset officer confirms the critical fields. This step uses the split view below.
+3. **Check 2: review checklist.** The legal officer sees the readiness checklist and approves or overrides with a reason.
+4. **Check 3: hand off.** The authorised signatory sees a summary and downloads the report. PreFile does not file.
+
+Known cost: evidence is one step away from the checklist, so each checklist row must link back to its source quote.
+
+Wireframe file: `.scratch/prefile-wireframe/wireframes.html` in the agent folder.
+
 ## Check 1 screen (chosen: variant B, source-first split view)
 
 Three layouts were prototyped and variant B was picked.
