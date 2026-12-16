@@ -51,6 +51,10 @@ Seven days to 23 December, with the day-by-day table and owners in [docs/05-plan
 5. [Planning](docs/05-planning.md)
 6. [Decision log](docs/06-decision.md)
 
+### Wireframes
+
+[PreFile wireframes (A, B, C)](docs/wireframes/prefile-wireframes.html): three whole-product layouts. **B, guided steps, is chosen.** GitHub shows the file as code, so download it and open it in a browser.
+
 ---
 
 ## Original project ideas

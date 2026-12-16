@@ -20,7 +20,7 @@ Four steps with Back and Next:
 
 Known cost: evidence is one step away from the checklist, so each checklist row must link back to its source quote.
 
-Wireframe file: `.scratch/prefile-wireframe/wireframes.html` in the agent folder.
+Wireframes: [PreFile wireframes (A, B, C)](wireframes/prefile-wireframes.html). Download the file and open it in a browser. Press 1, 2 or 3 to switch between the three layouts. B is the chosen one.
 
 ## Check 1 screen (chosen: variant B, source-first split view)
 
