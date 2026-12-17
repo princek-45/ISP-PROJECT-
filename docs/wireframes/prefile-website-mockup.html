@@ -26,8 +26,9 @@ label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input,text
 .run{margin-top:14px}.run div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}
 .side h3,.hd{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.case{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
+.case{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
 .case:hover{border-color:#b8c4e0}.case.sel{border:2px solid var(--blue);background:#f1f5ff}.case small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
+.case.off{opacity:.6;background:#f1f2f5;cursor:not-allowed}.case.off:hover{border-color:var(--line)}
 .split{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;margin-top:12px}
 .doc{font-family:Georgia,serif;font-size:14px;white-space:pre-wrap;background:#fffef8;border:1px solid var(--line);border-radius:8px;padding:12px;line-height:1.7}mark{background:#ffe066;padding:1px 3px;border-radius:3px}
 .fact{padding:10px 0;border-bottom:1px solid var(--line)}.fact:last-child{border:0}.fact .top{display:flex;justify-content:space-between;gap:10px;align-items:center}.fact .v{color:var(--mut);font-size:13px;margin-top:2px}.fact .acts2{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
@@ -47,8 +48,8 @@ label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input,text
 <main>
 <div class="stepper" id="stepper">
  <div class="on" data-s="0"><b>1</b><span>Upload<small>Add the case file</small></span></div>
- <div data-s="1"><b>2</b><span>Check 1<small>Stressed-asset officer</small></span></div>
- <div data-s="2"><b>3</b><span>Check 2<small>Legal officer</small></span></div>
+ <div data-s="1"><b>2</b><span>Check 1<small>Missing data stops here</small></span></div>
+ <div data-s="2"><b>3</b><span>Check 2<small>Legal and consistency issues</small></span></div>
  <div data-s="3"><b>4</b><span>Check 3<small>Authorised signatory</small></span></div>
 </div>
 
@@ -59,13 +60,13 @@ label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input,text
   <div class="acts"><button class="btn p" id="runbtn">Run pre-filing check</button></div>
   <div class="run hide" id="run"></div></div></section>
 
-<section id="p1" class="hide"><h1>Check 1: confirm the facts</h1><p class="sub">Stressed-asset officer. Pick a case, then confirm, edit or leave UNKNOWN each critical field, using its source quote.</p>
+<section id="p1" class="hide"><h1>Check 1: confirm the facts</h1><p class="sub">Stressed-asset officer. A case with any missing critical field is denied here and does not go to Check 2.</p>
  <div class="layout"><div class="side"><h3>Cases (<span id="n"></span>)</h3><div id="cases"></div></div>
-  <div class="card"><div class="sum" id="sum"></div>
+  <div class="card"><div class="sum" id="sum"></div><div id="c1msg"></div>
    <div class="split"><div><div class="hd">Source document</div><div class="doc" id="doc"></div></div>
    <div><div class="hd">Facts to confirm</div><div id="facts"></div></div></div></div></div></section>
 
-<section id="p2" class="hide"><h1>Check 2: review the checklist</h1><p class="sub">Legal officer. Review each check, then approve the case or override it with a reason.</p>
+<section id="p2" class="hide"><h1>Check 2: review the checklist</h1><p class="sub">Legal officer. Only cases that passed Check 1 are here. Check 2 deals with legal and consistency issues, not missing data.</p>
  <div class="layout"><div class="side"><h3>Cases (<span id="n2"></span>)</h3><div id="cases2"></div></div><div class="card" id="c2"></div></div></section>
 
 <section id="p3" class="hide"><h1>Check 3: hand off</h1><p class="sub">Authorised signatory. PreFile prepares and flags. People decide and file.</p>
@@ -78,48 +79,66 @@ const BASE="NeSL RECORD OF DEFAULT (FORM D)\nDebtor: Meridian Textiles Pvt Ltd\n
 const NODEF=BASE.replace("Date of default: 14 March 2024\n","");
 const Q={d:"Date of default: 14 March 2024",c:"Amount in default: Rs. 41,85,00,000",r:"Record date on NeSL: 18 March 2024"};
 const AGENTS=["Intake","Eligibility","Consistency","Limitation","Report"];
+const RANK={READY:0,WARNING:1,BLOCKER:2};
+// Check 2 rows are legal and consistency issues only. Missing data is stopped at Check 1.
 const CASES={
- a:{name:"Meridian Textiles",id:"WPB-TL-2019-0457",res:"WARNING",doc:BASE,
+ a:{name:"Meridian Textiles",id:"WPB-TL-2019-0457",doc:BASE,
   facts:[["default_date","2024-03-14","ok","verified",Q.d],["claim_amount","418500000","ok","verified",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0457","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
-  checks:[["Intake","READY","All five critical fields have a verified source quote.",0],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","READY","No conflicts found between documents.",1],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027.",0]]},
- b:{name:"Case with missing default date",id:"WPB-TL-2019-0460",res:"BLOCKER",doc:NODEF,
-  facts:[["default_date","not found","bad","UNKNOWN",""],["claim_amount","418500000","ok","verified",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0460","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
-  checks:[["Intake","BLOCKER","default_date is UNKNOWN: no verified quote.",0],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","READY","No conflicts found between documents.",1],["Limitation","BLOCKER","No verified default date, so no period can be worked out.",0]]},
- c:{name:"Case with conflicting claim amount",id:"WPB-TL-2019-0461",res:"BLOCKER",doc:BASE,
+  checks:[["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","READY","No conflicts found between documents.",1],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027.",0]]},
+ b:{name:"Case with missing default date",id:"WPB-TL-2019-0460",doc:NODEF,
+  facts:[["default_date","not found","bad","MISSING",""],["claim_amount","418500000","ok","verified",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0460","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
+  checks:[["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","READY","No conflicts found between documents.",1],["Limitation","BLOCKER","No verified default date, so no period can be worked out.",0]]},
+ c:{name:"Case with conflicting claim amount",id:"WPB-TL-2019-0461",doc:BASE,
   facts:[["default_date","2024-03-14","ok","verified",Q.d],["claim_amount","two values","warn","conflict",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0461","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
-  checks:[["Intake","READY","All five critical fields have a verified source quote.",0],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","BLOCKER","claim_amount has two different values across documents.",1],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027.",0]]}};
-// what the people have done, per case
-const ST={};Object.keys(CASES).forEach(k=>ST[k]={f:{},vals:{},edit:null,showQ:CASES[k].facts[0][4],dec:null,reason:"",override:false,handed:false});
+  checks:[["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","BLOCKER","claim_amount has two different values across documents.",1],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027.",0]]}};
+const ST={};Object.keys(CASES).forEach(k=>ST[k]={f:{},vals:{},req:{},edit:null,showQ:CASES[k].facts[0][4],dec:null,reason:"",override:false,handed:false});
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const lab=r=>r==="READY"?"READY FOR OFFICER REVIEW":r;
 const tone={READY:"background:var(--gbg);color:var(--green)",WARNING:"background:var(--abg);color:var(--amber)",BLOCKER:"background:var(--rbg);color:var(--red)"};
 let s=Math.min(3,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)),cur="a",running=false;
 const handled=k=>Object.keys(ST[k].f).length;
-const unknowns=k=>CASES[k].facts.filter((f,i)=>ST[k].f[i]==="unknown"||(f[3]==="UNKNOWN"&&!ST[k].f[i])).length;
-
+const res2=k=>CASES[k].checks.reduce((w,x)=>RANK[x[1]]>RANK[w]?x[1]:w,"READY");
+// Check 1 verdict: denied if any critical field is missing or left UNKNOWN; passed when all 5 are confirmed or edited
+function c1(k){const f=CASES[k].facts,t=ST[k];
+ const miss=f.map((x,i)=>i).filter(i=>f[i][3]==="MISSING"||t.f[i]==="unknown").map(i=>f[i][0]);
+ if(miss.length)return{s:"denied",miss};return{s:handled(k)===5?"passed":"progress",miss:[]};}
 const decChip=k=>{const d=ST[k].dec;return d==="approved"?'<span class="chip ok">approved</span>':d==="overridden"?'<span class="chip warn">overridden</span>':'<span class="chip neu">pending review</span>';};
+const c1Chip=k=>{const x=c1(k).s;return x==="denied"?'<span class="chip BLOCKER">denied at Check 1</span>':x==="passed"?'<span class="chip READY">passed Check 1</span>':'<span class="chip neu">in progress</span>';};
+
 function drawCases(){const ks=Object.keys(CASES);$("n").textContent=ks.length;$("n2").textContent=ks.length;
- const btn=(k,extra)=>'<button class="case '+(k===cur?"sel":"")+'" data-k="'+k+'"><small>'+CASES[k].id+'</small><b>'+CASES[k].name+'</b><br><span class="chip '+CASES[k].res+'">'+CASES[k].res+'</span> '+extra(k)+'</button>';
- $("cases").innerHTML=ks.map(k=>btn(k,k=>'<span class="chip neu">'+handled(k)+'/5 handled</span>')).join("");
- $("cases2").innerHTML=ks.map(k=>btn(k,decChip)).join("");}
-function drawFacts(){const c=CASES[cur],t=ST[cur],bl=c.facts.filter(f=>f[2]==="bad").length,cf=c.facts.filter(f=>f[2]==="warn").length;
- $("sum").innerHTML='<span class="chip '+(bl?"BLOCKER":"READY")+'">'+bl+' blocker'+(bl==1?"":"s")+'</span><span class="chip '+(cf?"WARNING":"READY")+'">'+cf+' conflict</span><span class="chip READY">0 low confidence</span><span class="chip neu">'+handled(cur)+' of 5 handled by you</span>';
+ const btn=(k,inner,off)=>'<button class="case '+(off?"off":"")+(k===cur?" sel":"")+'" '+(off?"":'data-k="'+k+'"')+'><small>'+CASES[k].id+'</small><b>'+CASES[k].name+'</b><br>'+inner+'</button>';
+ $("cases").innerHTML=ks.map(k=>btn(k,c1Chip(k)+' <span class="chip neu">'+handled(k)+'/5 handled</span>',false)).join("");
+ $("cases2").innerHTML=ks.map(k=>{const v=c1(k).s;return v==="passed"?btn(k,'<span class="chip '+res2(k)+'">'+res2(k)+'</span> '+decChip(k),false):btn(k,v==="denied"?'<span class="chip BLOCKER">denied at Check 1</span>':'<span class="chip neu">waiting for Check 1</span>',true);}).join("");}
+function drawFacts(){const c=CASES[cur],t=ST[cur],v=c1(cur),miss=c.facts.filter(f=>f[2]==="bad").length,cf=c.facts.filter(f=>f[2]==="warn").length;
+ $("sum").innerHTML='<span class="chip '+(miss?"BLOCKER":"READY")+'">'+miss+' missing</span><span class="chip '+(cf?"WARNING":"READY")+'">'+cf+' conflict</span><span class="chip READY">0 low confidence</span><span class="chip neu">'+handled(cur)+' of 5 handled by you</span>';
+ $("c1msg").innerHTML=v.s==="denied"?'<div class="msg" style="background:var(--rbg);color:var(--red)"><b>Denied at Check 1.</b> Missing: '+v.miss.join(", ")+'. This case does not go to Check 2. The bank team must supply the missing information.</div>':
+  v.s==="passed"?'<div class="msg" style="background:var(--gbg);color:var(--green)"><b>Passed Check 1.</b> This case goes to Check 2.</div>':
+  '<div class="msg" style="background:#eef1f6;color:var(--mut)">Confirm or edit all 5 critical fields to pass Check 1.</div>';
  let h=esc(c.doc);if(t.showQ)h=h.replace(esc(t.showQ),m=>"<mark>"+m+"</mark>");$("doc").innerHTML=h;
  $("facts").innerHTML=c.facts.map((f,i)=>{const st=t.f[i],val=t.vals[i]!==undefined?t.vals[i]:f[1];
-  const status=st==="confirmed"?'<span class="chip ok">confirmed</span>':st==="edited"?'<span class="chip ok">edited and confirmed</span>':st==="unknown"?'<span class="chip bad">left UNKNOWN (blocker)</span>':'<span class="chip '+f[2]+'">'+f[3]+'</span>';
-  const body=t.edit===i?'<div class="acts2"><input id="ev" value="'+esc(val)+'"><button class="btn sm g" data-save="'+i+'">Save</button><button class="btn sm" data-cancel="1">Cancel</button></div>':
-   '<div class="acts2"><button class="btn sm" data-q="'+i+'">Show source</button><button class="btn sm '+(st==="confirmed"?"done":"g")+'" data-ok="'+i+'">'+(st==="confirmed"?"Confirmed":"Confirm")+'</button><button class="btn sm" data-edit="'+i+'">Edit</button><button class="btn sm" data-unk="'+i+'">Leave UNKNOWN</button></div>';
-  return '<div class="fact"><div class="top"><div><span class="chip crit">critical</span> <b>'+f[0]+'</b></div>'+status+'</div><div class="v">'+esc(val)+'</div>'+body+'</div>';}).join("");}
-function drawChecks(){const c=CASES[cur],t=ST[cur];
- const dec=t.dec==="approved"?'<div class="msg" style="background:var(--gbg);color:var(--green)">Approved by the legal officer.</div>':t.dec==="overridden"?'<div class="msg" style="background:var(--abg);color:var(--amber)">Overridden by the legal officer. Reason: '+esc(t.reason)+'</div>':"";
- $("c2").innerHTML='<div class="hd">Reviewing: '+c.name+' ('+c.id+')</div><div class="big" style="'+tone[c.res]+'"><div>'+lab(c.res)+'<small>Not a decision to file.</small></div></div>'+
-  c.checks.map((k,i)=>'<div class="row"><b>'+k[0]+'</b><span class="chip '+k[1]+'">'+k[1]+'</span><span>'+esc(k[2])+'</span><a data-ev="'+i+'">See evidence</a></div>').join("")+
-  (t.override&&!t.dec?'<label>Reason for the override (required)</label><textarea id="reason" placeholder="Write why the checklist is being overridden"></textarea><div class="acts"><button class="btn p" id="saveov">Save override</button><button class="btn" id="cancelov">Cancel</button></div>':
-  '<div class="acts"><button class="btn g" id="appr" '+(t.dec?"disabled":"")+'>Approve</button><button class="btn" id="ovr" '+(t.dec?"disabled":"")+'>Override with reason</button></div>')+dec;
- const u=unknowns(cur),blocked=c.res==="BLOCKER"&&t.dec!=="overridden",can=t.dec&&!blocked&&u===0&&!t.handed;
- const why=!t.dec?"Check 2 is not done yet.":(blocked?"Blocked: this case is a BLOCKER. The legal officer must override with a reason first.":u?"Blocked: "+u+" critical field(s) are still UNKNOWN.":"");
- $("c3").innerHTML='<div class="hd">Case: '+c.name+' ('+c.id+')</div><div class="big" style="'+tone[c.res]+'"><div>'+lab(c.res)+'<small>'+c.name+'</small></div></div>'+
-  '<div class="row2"><b>Check 1 (officer)</b><span>'+handled(cur)+' of 5 critical fields handled'+(u?", "+u+" still UNKNOWN":"")+'</span></div>'+
+  const status=st==="confirmed"?'<span class="chip ok">confirmed</span>':st==="edited"?'<span class="chip ok">edited and confirmed</span>':st==="unknown"?'<span class="chip bad">left UNKNOWN</span>':'<span class="chip '+f[2]+'">'+f[3]+'</span>';
+  let body;
+  if(f[3]==="MISSING")body='<div class="v">Not found in the documents. It cannot be confirmed.</div><div class="acts2"><button class="btn sm" data-q="'+i+'">Show source</button><button class="btn sm '+(t.req[i]?"done":"")+'" data-req="'+i+'">'+(t.req[i]?"Document requested":"Request missing document")+'</button></div>';
+  else if(t.edit===i)body='<div class="acts2"><input id="ev" value="'+esc(val)+'"><button class="btn sm g" data-save="'+i+'">Save</button><button class="btn sm" data-cancel="1">Cancel</button></div>';
+  else body=(f[2]==="warn"?'<div class="v">Two documents disagree. The legal officer sees this conflict in Check 2.</div>':"")+'<div class="acts2"><button class="btn sm" data-q="'+i+'">Show source</button><button class="btn sm '+(st==="confirmed"?"done":"g")+'" data-ok="'+i+'">'+(st==="confirmed"?"Confirmed":"Confirm")+'</button><button class="btn sm" data-edit="'+i+'">Edit</button><button class="btn sm" data-unk="'+i+'">Leave UNKNOWN</button></div>';
+  return '<div class="fact"><div class="top"><div><span class="chip crit">critical</span> <b>'+f[0]+'</b></div>'+status+'</div>'+(f[3]==="MISSING"?"":'<div class="v">'+esc(val)+'</div>')+body+'</div>';}).join("");}
+function drawChecks(){const c=CASES[cur],t=ST[cur],v=c1(cur);
+ // Check 2
+ const anyPassed=Object.keys(CASES).some(k=>c1(k).s==="passed");
+ if(v.s==="denied")$("c2").innerHTML='<div class="hd">'+c.name+' ('+c.id+')</div><div class="big" style="'+tone.BLOCKER+'"><div>DENIED AT CHECK 1<small>Missing: '+v.miss.join(", ")+'. This case cannot be reviewed in Check 2.</small></div></div><p class="sub">Pick a case that passed Check 1.</p>';
+ else if(v.s==="progress")$("c2").innerHTML=anyPassed?'<div class="msg" style="background:#eef1f6;color:var(--mut)">This case has not finished Check 1. Pick a case that passed Check 1.</div>':'<div class="msg" style="background:#eef1f6;color:var(--mut)">No case has passed Check 1 yet. Confirm all critical fields in Check 1 first.</div>';
+ else{const r=res2(cur);
+  const dec=t.dec==="approved"?'<div class="msg" style="background:var(--gbg);color:var(--green)">Approved by the legal officer.</div>':t.dec==="overridden"?'<div class="msg" style="background:var(--abg);color:var(--amber)">Overridden by the legal officer. Reason: '+esc(t.reason)+'</div>':"";
+  $("c2").innerHTML='<div class="hd">Reviewing: '+c.name+' ('+c.id+')</div><div class="big" style="'+tone[r]+'"><div>'+lab(r)+'<small>Legal and consistency issues only. Not a decision to file.</small></div></div>'+
+   c.checks.map((k,i)=>'<div class="row"><b>'+k[0]+'</b><span class="chip '+k[1]+'">'+k[1]+'</span><span>'+esc(k[2])+'</span><a data-ev="'+i+'">See evidence</a></div>').join("")+
+   (t.override&&!t.dec?'<label>Reason for the override (required)</label><textarea id="reason" placeholder="Write why the checklist is being overridden"></textarea><div class="acts"><button class="btn p" id="saveov">Save override</button><button class="btn" id="cancelov">Cancel</button></div>':
+   '<div class="acts"><button class="btn g" id="appr" '+(t.dec?"disabled":"")+'>Approve</button><button class="btn" id="ovr" '+(t.dec?"disabled":"")+'>Override with reason</button></div>')+dec;}
+ // Check 3
+ if(v.s!=="passed"){$("c3").innerHTML='<div class="hd">Case: '+c.name+' ('+c.id+')</div><div class="big" style="'+(v.s==="denied"?tone.BLOCKER:"background:#eef1f6;color:var(--mut)")+'"><div>'+(v.s==="denied"?"DENIED AT CHECK 1":"WAITING FOR CHECK 1")+'<small>'+(v.s==="denied"?"Missing: "+v.miss.join(", ")+". This case cannot be handed off.":"Finish Check 1 first.")+'</small></div></div>';return;}
+ const r=res2(cur),blocked=r==="BLOCKER"&&t.dec!=="overridden",can=t.dec&&!blocked&&!t.handed;
+ const why=!t.dec?"Check 2 is not done yet.":(blocked?"Blocked: this case has a BLOCKER. The legal officer must override with a reason first.":"");
+ $("c3").innerHTML='<div class="hd">Case: '+c.name+' ('+c.id+')</div><div class="big" style="'+tone[r]+'"><div>'+lab(r)+'<small>'+c.name+'</small></div></div>'+
+  '<div class="row2"><b>Check 1 (officer)</b><span>Passed: all 5 critical fields handled</span></div>'+
   '<div class="row2"><b>Check 2 (legal officer)</b><span>'+(t.dec==="approved"?"Approved":t.dec==="overridden"?"Overridden with a reason":"Not done yet")+'</span></div>'+
   '<div class="acts"><button class="btn p" id="dl">Download readiness report (PDF)</button><button class="btn '+(t.handed?"done":"")+'" id="hand" '+(can?"":"disabled")+'>'+(t.handed?"Handed to the filing team":"Mark as handed to the filing team")+'</button></div>'+
   (why&&!t.handed?'<div class="msg" style="background:var(--rbg);color:var(--red)">'+why+'</div>':"")+
@@ -128,16 +147,19 @@ function draw(){for(let i=0;i<4;i++)$("p"+i).classList.toggle("hide",i!==s);
  document.querySelectorAll("#stepper div").forEach((d,i)=>d.classList.toggle("on",i===s));
  $("back").style.visibility=s?"visible":"hidden";$("next").style.visibility=(s===3||s===0)?"hidden":"visible";
  drawCases();drawFacts();drawChecks();}
-function go(n){if(running)return;s=n;draw();}
+function go(n){if(running)return;
+ if(n>=2&&c1(cur).s!=="passed"){const p=Object.keys(CASES).find(k=>c1(k).s==="passed");if(p)cur=p;}
+ s=n;draw();}
 $("stepper").onclick=e=>{const d=e.target.closest("[data-s]");if(d)go(+d.dataset.s);};
 $("back").onclick=()=>go(Math.max(0,s-1));$("next").onclick=()=>go(Math.min(3,s+1));
 $("runbtn").onclick=()=>{if(running)return;running=true;$("runbtn").disabled=true;$("run").classList.remove("hide");let i=0;
- const tick=()=>{$("run").innerHTML=AGENTS.map((a,j)=>'<div><span>'+a+'</span><span class="chip '+(j<i?"ok":j===i?"neu":"neu")+'">'+(j<i?"done":j===i?"running":"waiting")+'</span></div>').join("");
+ const tick=()=>{$("run").innerHTML=AGENTS.map((a,j)=>'<div><span>'+a+'</span><span class="chip '+(j<i?"ok":"neu")+'">'+(j<i?"done":j===i?"running":"waiting")+'</span></div>').join("");
   if(i<AGENTS.length){i++;setTimeout(tick,350);}else{running=false;$("runbtn").disabled=false;go(1);}};tick();};
 const pick=e=>{const b=e.target.closest("[data-k]");if(b){cur=b.dataset.k;ST[cur].edit=null;ST[cur].override=false;draw();}};
 $("cases").onclick=pick;$("cases2").onclick=pick;
 $("facts").onclick=e=>{const t=ST[cur],a=e.target.dataset;
  if(a.q!==undefined){t.showQ=CASES[cur].facts[+a.q][4];}
+ else if(a.req!==undefined){t.req[+a.req]=!t.req[+a.req];}
  else if(a.ok!==undefined){t.f[+a.ok]="confirmed";t.edit=null;}
  else if(a.unk!==undefined){t.f[+a.unk]="unknown";t.edit=null;}
  else if(a.edit!==undefined){t.edit=+a.edit;}
@@ -147,7 +169,7 @@ $("facts").onclick=e=>{const t=ST[cur],a=e.target.dataset;
 $("c2").onclick=e=>{const t=ST[cur],id=e.target.id,ev=e.target.dataset.ev;
  if(id==="appr"){t.dec="approved";}else if(id==="ovr"){t.override=true;}else if(id==="cancelov"){t.override=false;}
  else if(id==="saveov"){const r=$("reason").value.trim();if(!r)return;t.reason=r;t.dec="overridden";t.override=false;}
- else if(ev!==undefined){const k=CASES[cur].checks[+ev],fi=k[3];if(fi>=0){t.showQ=CASES[cur].facts[fi][4];}else{t.showQ="";}s=1;}
+ else if(ev!==undefined){const k=CASES[cur].checks[+ev],fi=k[3];t.showQ=fi>=0?CASES[cur].facts[fi][4]:"";s=1;}
  else return;draw();};
 $("c3").onclick=e=>{const t=ST[cur];if(e.target.id==="hand"){t.handed=true;draw();}if(e.target.id==="dl"){e.target.textContent="Report downloaded (mockup)";}};
 draw();
