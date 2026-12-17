@@ -32,7 +32,7 @@ h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)
 .cs{display:flex;justify-content:space-between;align-items:center;border:1px solid #e3e7ee;border-radius:12px;padding:7px 14px;font-size:15px;margin-bottom:7px}.cs b{display:block;font-size:17px}.cs .chip{margin:0}
 .box ul{list-style:none;padding:0;font-size:16px;color:#3b4660}.box li{margin-bottom:5px}
 .foot{background:var(--ink);color:#d0d8ea;padding:12px 56px;display:flex;justify-content:space-between;font-size:15px}.foot b{color:#fff}
-</style></head><body>
+.diag{flex:1;min-height:0}.diag svg{display:block}.key{display:flex;gap:28px;font-size:15px;color:#3b4660;margin-top:6px}.key i{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px}</style></head><body>
 <div id="poster">
 <div class="top"><div><div class="tag">Group 2 &middot; ISP project 2026 &middot; Due 23 December</div>
 <h1>Pre<i>File</i></h1><p>Five AI agents check a bank's defaulted-loan case <b>before</b> it is filed at the NCLT under IBC Section 7.</p></div>
@@ -42,7 +42,7 @@ h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)
 <div class="body">
 <div><h2>The workflow</h2><div class="flow">
  <div class="step"><div class="num">1</div><h3>Upload</h3><div class="who">Stressed-asset team</div><p>Add the case documents: loan agreement, sanction letter, account statement, recall notice and NeSL record (Form D). Press <b>Run pre-filing check</b>.</p></div>
- <div class="step"><div class="num">2</div><h3>Five agents run</h3><div class="who">Automatic</div><p>Intake reads the documents. Eligibility, Consistency and Limitation test the facts. Report writes the readiness checklist.</p></div>
+ <div class="step"><div class="num">2</div><h3>Five agents run</h3><div class="who">Automatic</div><p>Intake reads the documents. The Routing agent sends the case to the Consistency and Limitation agents. Report writes the readiness checklist.</p></div>
  <div class="step deny"><div class="num">3</div><h3>Check 1</h3><div class="who">Stressed-asset officer</div><p>Confirms or edits each critical field against its source quote. <b>Anything missing is denied here</b> and goes no further.</p><span class="chip r">denied at Check 1</span><span class="chip g">passed Check 1</span></div>
  <div class="step"><div class="num">4</div><h3>Check 2</h3><div class="who">Legal officer</div><p>Only passed cases. Reviews legal and consistency issues, such as a missing affidavit or conflicting amounts. Approve, or override with a written reason.</p></div>
  <div class="step stop"><div class="num" style="background:#fff;color:var(--ink)">5</div><h3>Check 3</h3><div class="who">Authorised signatory</div><p>Takes the readiness report and hands the case to the filing team. <b>PreFile stops here.</b> Filing happens outside the tool. Hand-off is blocked while a BLOCKER stands, unless overridden with a reason.</p></div>
@@ -50,26 +50,33 @@ h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)
 
 <div><h2>The five agents</h2><div class="agents">
  <div class="ag"><b>1 Intake</b><span>Pulls five critical facts, each with a source quote.</span><em class="built">built and tested</em></div>
- <div class="ag"><b>2 Eligibility</b><span>Checks Form C, lender, borrower, draft affidavit.</span><em class="plan">illustrative in demo</em></div>
+ <div class="ag"><b>2 Routing</b><span>Checks Form C, lender, borrower, then sends the case on.</span><em class="plan">illustrative in demo</em></div>
  <div class="ag"><b>3 Consistency</b><span>Finds values that disagree across documents.</span><em class="plan">illustrative in demo</em></div>
  <div class="ag"><b>4 Limitation</b><span>Works out the time limit from a verified default date.</span><em class="plan">illustrative in demo</em></div>
  <div class="ag"><b>5 Report</b><span>Writes the readiness checklist for the officers.</span><em class="plan">illustrative in demo</em></div>
 </div></div>
 
-<div class="three">
- <div class="box"><h3>Result words</h3>
-  <div class="res"><span class="chip g">READY</span><span>No problem found. Goes to officer review.</span></div>
-  <div class="res"><span class="chip a">WARNING</span><span>Something to confirm, e.g. no draft affidavit.</span></div>
-  <div class="res"><span class="chip r">BLOCKER</span><span>Stops the case. UNKNOWN counts as BLOCKER.</span></div></div>
- <div class="box"><h3>Example: three synthetic cases</h3>
-  <div class="cs"><div><b>Meridian Textiles</b>all facts confirmed</div><span class="chip g">passed Check 1</span></div>
-  <div class="cs"><div><b>Missing default date</b>cannot be confirmed</div><span class="chip r">denied at Check 1</span></div>
-  <div class="cs"><div><b>Conflicting claim amount</b>passes, then flagged</div><span class="chip r">BLOCKER in Check 2</span></div></div>
- <div class="box"><h3>Status and team</h3><ul>
-  <li><b>Done:</b> Intake Agent tested on ten synthetic cases; mockup and demo page.</li>
-  <li><b>To build:</b> the other four agents, a sourced legal rules sheet, the live model run.</li>
-  <li><b>Team:</b> Mohit, Prince, Lakshmi, Ravi</li></ul></div>
-</div>
+<div class="diag"><h2>How the agents work</h2>
+<svg viewBox="0 0 1808 296" width="1808" height="278" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2457d6"/></marker>
+<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b42318"/></marker></defs>
+<g stroke="#2457d6" stroke-width="3" fill="none" marker-end="url(#ar)">
+<path d="M236 130H300"/><path d="M486 130H560"/>
+<path d="M776 130C830 130 830 56 890 56"/><path d="M776 130C830 130 830 204 890 204"/>
+<path d="M1130 56C1190 56 1190 130 1250 130"/><path d="M1130 204C1190 204 1190 130 1250 130"/>
+<path d="M1436 130H1520"/></g>
+<path d="M393 176V236" stroke="#b42318" stroke-width="3" fill="none" marker-end="url(#ar2)"/>
+<g text-anchor="middle">
+<rect x="20" y="90" width="216" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="128" y="124" font-size="24" font-weight="800" fill="#1b2333">Intake agent</text><text x="128" y="150" font-size="15" fill="#3b4660">reads files, pulls 5 facts</text>
+<rect x="300" y="90" width="186" height="80" rx="14" fill="#1b2333"/><text x="393" y="124" font-size="24" font-weight="800" fill="#fff">Check 1</text><text x="393" y="150" font-size="15" fill="#c9d3ea">officer confirms facts</text>
+<rect x="296" y="240" width="194" height="50" rx="12" fill="#fde4e1"/><text x="393" y="263" font-size="16" font-weight="800" fill="#b42318">Denied: missing data</text><text x="393" y="281" font-size="13" fill="#b42318">stops here, not passed on</text>
+<rect x="560" y="90" width="216" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="668" y="124" font-size="24" font-weight="800" fill="#1b2333">Routing agent</text><text x="668" y="150" font-size="15" fill="#3b4660">sends the case to 2 agents</text>
+<rect x="890" y="16" width="240" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="1010" y="50" font-size="24" font-weight="800" fill="#1b2333">Consistency agent</text><text x="1010" y="76" font-size="15" fill="#3b4660">finds conflicting values</text>
+<rect x="890" y="164" width="240" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="1010" y="198" font-size="24" font-weight="800" fill="#1b2333">Limitation agent</text><text x="1010" y="224" font-size="15" fill="#3b4660">works out the time limit</text>
+<rect x="1250" y="90" width="186" height="80" rx="14" fill="#1b2333"/><text x="1343" y="124" font-size="24" font-weight="800" fill="#fff">Check 2</text><text x="1343" y="150" font-size="15" fill="#c9d3ea">legal officer decides</text>
+<rect x="1520" y="90" width="268" height="80" rx="14" fill="#1b2333"/><text x="1654" y="124" font-size="24" font-weight="800" fill="#fff">Check 3</text><text x="1654" y="150" font-size="15" fill="#c9d3ea">signatory hand-off, PreFile never files</text>
+</g></svg>
+<div class="key"><span><i style="border:3px solid #2457d6;background:#fff"></i> AI agent</span><span><i style="background:#1b2333"></i> Human check</span><span><i style="background:#fde4e1"></i> Case stopped</span></div></div>
 </div>
 <div class="foot"><span><b>PreFile</b> &middot; all case data is synthetic, not real bank files</span><span>Examples are illustrative, not live agent output</span></div>
 </div>
