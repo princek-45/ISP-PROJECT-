@@ -53,6 +53,8 @@ Seven days to 23 December, with the day-by-day table and owners in [docs/05-plan
 
 ### Wireframes
 
+**See all screens at once: [docs/wireframes/README.md](docs/wireframes/README.md)**
+
 [PreFile wireframes (A, B, C)](docs/wireframes/prefile-wireframes.html): three whole-product layouts. **B, guided steps, is chosen.** GitHub shows the file as code, so download it and open it in a browser.
 
 Blank version of the chosen layout, to fill in: [PreFile wireframe B (empty)](docs/wireframes/prefile-wireframe-b-empty.html).
