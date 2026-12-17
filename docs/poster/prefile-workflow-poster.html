@@ -1,85 +1,79 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>PreFile: workflow poster</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreFile: workflow poster</title><style>
 :root{--ink:#1b2333;--mut:#667085;--blue:#2457d6;--green:#17803d;--gbg:#e3f5e9;--amber:#9a6200;--abg:#fff1cf;--red:#b42318;--rbg:#fde4e1}
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:1700px;font:16px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#f5f7fa;position:relative;overflow:hidden}
-.top{background:var(--ink);color:#fff;padding:36px 60px 30px}
-.top .tag{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#9db4ff;font-weight:700}
-.top h1{font-size:68px;letter-spacing:-.03em;line-height:1.05;margin:8px 0 10px}.top h1 i{font-style:normal;color:#7da2ff}
-.top p{font-size:22px;color:#d0d8ea;max-width:900px}
-.rule{margin:20px 60px 0;display:flex;gap:16px}
-.rule div{flex:1;border-radius:14px;padding:16px 20px;font-size:18px;font-weight:700}
-.rule small{display:block;font-weight:400;font-size:14px;margin-top:2px}
-.sec{padding:0 60px;margin-top:22px}
-.sec h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;position:relative}
-.step{background:#fff;border:2px solid #dfe5f0;border-radius:18px;padding:20px;position:relative;min-height:262px}
-.step:not(:last-child):after{content:"\2192";position:absolute;right:-30px;top:50%;font-size:30px;color:var(--blue);font-weight:800}
-.num{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:10px}
-.step h3{font-size:22px;margin-bottom:2px}.who{font-size:13px;color:var(--blue);font-weight:700;margin-bottom:10px}
-.step p{font-size:15px;color:#3b4660}
-.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-size:13px;font-weight:800;margin:6px 6px 0 0}
+html,body{height:100%;background:#0f1522;overflow:hidden}
+#poster{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center;font:18px/1.4 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#f5f7fa;display:flex;flex-direction:column}
+.top{background:var(--ink);color:#fff;padding:26px 56px;display:flex;justify-content:space-between;align-items:center;gap:40px}
+.tag{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#9db4ff;font-weight:700}
+.top h1{font-size:64px;letter-spacing:-.03em;line-height:1.05}.top h1 i{font-style:normal;color:#7da2ff}
+.top p{font-size:20px;color:#d0d8ea;margin-top:2px}
+.rule{display:flex;gap:16px}.rule div{border-radius:14px;padding:14px 22px;font-size:20px;font-weight:700;width:380px}
+.rule small{display:block;font-weight:400;font-size:15px;margin-top:2px}
+.body{flex:1;padding:20px 56px 14px;display:flex;flex-direction:column;gap:16px;min-height:0}
+h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:40px}
+.step{background:#fff;border:2px solid #dfe5f0;border-radius:16px;padding:16px 18px;position:relative;height:270px}
+.step:not(:last-child):after{content:"\2192";position:absolute;right:-34px;top:50%;margin-top:-18px;font-size:34px;color:var(--blue);font-weight:800}
+.num{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;margin-bottom:6px}
+.step h3{font-size:23px}.who{font-size:14px;color:var(--blue);font-weight:700;margin-bottom:6px}
+.step p{font-size:16px;color:#3b4660;line-height:1.35}
+.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-size:14px;font-weight:800;margin:5px 6px 0 0}
 .g{background:var(--gbg);color:var(--green)}.a{background:var(--abg);color:var(--amber)}.r{background:var(--rbg);color:var(--red)}
-.step.deny{border-color:#f1b8b2;background:#fffafa}
-.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.ag{background:#fff;border:2px solid #dfe5f0;border-radius:16px;padding:16px;position:relative}
-.ag b{font-size:19px;display:block}.ag span{font-size:14px;color:#3b4660;display:block;margin:4px 0 10px}
-.ag em{font-style:normal;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px}
+.step.deny{border-color:#f1b8b2;background:#fffafa}.step.stop{background:var(--ink);border-color:var(--ink)}.step.stop h3,.step.stop p{color:#fff}.step.stop .who{color:#9db4ff}
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:40px}
+.ag{background:#fff;border:2px solid #dfe5f0;border-radius:14px;padding:14px 16px;position:relative}
+.ag b{font-size:20px;display:block}.ag span{font-size:15px;color:#3b4660;display:block;margin:2px 0 8px}
+.ag em{font-style:normal;font-size:13px;font-weight:800;padding:2px 10px;border-radius:999px}
 .built{background:var(--gbg);color:var(--green)}.plan{background:#eef1f6;color:var(--mut)}
-.ag i{position:absolute;top:-12px;left:14px;background:var(--ink);color:#fff;font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:1px 10px}
-.two{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
-.box{background:#fff;border:2px solid #dfe5f0;border-radius:18px;padding:22px}
-.box h3{font-size:20px;margin-bottom:10px}
-.res{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}.res .chip{margin:0;min-width:92px;text-align:center}.res span{font-size:15px;color:#3b4660}
-.cases{display:grid;gap:10px}
-.cs{display:flex;justify-content:space-between;align-items:center;border:1px solid #e3e7ee;border-radius:12px;padding:10px 14px;font-size:15px}
-.cs b{display:block;font-size:16px}
-.foot{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#d0d8ea;padding:16px 60px;display:flex;justify-content:space-between;font-size:15px;align-items:center}
-.foot b{color:#fff}
+.three{display:grid;grid-template-columns:1fr 1.2fr .9fr;gap:20px;flex:1;min-height:0}
+.box{background:#fff;border:2px solid #dfe5f0;border-radius:16px;padding:16px 20px}
+.box h3{font-size:20px;margin-bottom:8px}
+.res{display:flex;gap:12px;margin-bottom:8px;align-items:center}.res .chip{margin:0;min-width:96px;text-align:center}.res span{font-size:16px;color:#3b4660}
+.cs{display:flex;justify-content:space-between;align-items:center;border:1px solid #e3e7ee;border-radius:12px;padding:7px 14px;font-size:15px;margin-bottom:7px}.cs b{display:block;font-size:17px}.cs .chip{margin:0}
+.box ul{list-style:none;padding:0;font-size:16px;color:#3b4660}.box li{margin-bottom:5px}
+.foot{background:var(--ink);color:#d0d8ea;padding:12px 56px;display:flex;justify-content:space-between;font-size:15px}.foot b{color:#fff}
 </style></head><body>
-<div class="top"><div class="tag">Group 2 &middot; ISP project 2026 &middot; Due 23 December</div>
-<h1>Pre<i>File</i></h1>
-<p>Five AI agents check a bank's defaulted-loan case <b>before</b> it is filed at the NCLT under IBC Section 7.</p></div>
+<div id="poster">
+<div class="top"><div><div class="tag">Group 2 &middot; ISP project 2026 &middot; Due 23 December</div>
+<h1>Pre<i>File</i></h1><p>Five AI agents check a bank's defaulted-loan case <b>before</b> it is filed at the NCLT under IBC Section 7.</p></div>
+<div class="rule"><div style="background:var(--gbg);color:var(--green)">Agents prepare and flag<small>Read the file, check it, show a source quote for every result</small></div>
+<div style="background:var(--abg);color:var(--amber)">Humans decide and file<small>PreFile never says "ready to file"</small></div></div></div>
 
-<div class="rule"><div style="background:var(--gbg);color:var(--green)">Agents prepare and flag<small>Read the file, check it, explain every result with a source quote</small></div>
-<div style="background:var(--abg);color:var(--amber)">Humans decide and file<small>Three people sign off. PreFile never says "ready to file"</small></div></div>
-
-<div class="sec"><h2>The workflow, step by step</h2>
-<div class="flow">
- <div class="step"><div class="num">1</div><h3>Upload</h3><div class="who">Stressed-asset team</div><p>Add the case documents: loan agreement, sanction letter, account statement, recall notice and the NeSL record (Form D).</p><p style="margin-top:8px">Press <b>Run pre-filing check</b>.</p></div>
+<div class="body">
+<div><h2>The workflow</h2><div class="flow">
+ <div class="step"><div class="num">1</div><h3>Upload</h3><div class="who">Stressed-asset team</div><p>Add the case documents: loan agreement, sanction letter, account statement, recall notice and NeSL record (Form D). Press <b>Run pre-filing check</b>.</p></div>
  <div class="step"><div class="num">2</div><h3>Five agents run</h3><div class="who">Automatic</div><p>Intake reads the documents. Eligibility, Consistency and Limitation test the facts. Report writes the readiness checklist.</p></div>
- <div class="step deny"><div class="num">3</div><h3>Check 1</h3><div class="who">Stressed-asset officer</div><p>Confirms or edits each critical field against the source quote.</p><p style="margin-top:8px"><b>Anything missing is denied here</b> and does not move on.</p><span class="chip r">denied at Check 1</span><span class="chip g">passed Check 1</span></div>
- <div class="step"><div class="num">4</div><h3>Check 2</h3><div class="who">Legal officer</div><p>Only passed cases. Reviews legal and consistency issues such as a missing affidavit or conflicting amounts.</p><p style="margin-top:8px">Approve, or override with a written reason.</p></div>
-</div>
-<div class="flow" style="margin-top:16px;grid-template-columns:1fr 3fr;gap:34px">
- <div class="step" style="min-height:0"><div class="num">5</div><h3>Check 3</h3><div class="who">Authorised signatory</div><p>Takes the readiness report and hands the case to the filing team.</p></div>
- <div class="box" style="display:flex;align-items:center;gap:18px"><div style="font-size:44px">&#9888;</div><div><h3 style="margin-bottom:2px">PreFile stops here</h3><span style="color:#3b4660">The authorised signatory files at the NCLT outside the tool. Hand-off is blocked while a BLOCKER stands, unless the legal officer has overridden it with a reason.</span></div></div>
+ <div class="step deny"><div class="num">3</div><h3>Check 1</h3><div class="who">Stressed-asset officer</div><p>Confirms or edits each critical field against its source quote. <b>Anything missing is denied here</b> and goes no further.</p><span class="chip r">denied at Check 1</span><span class="chip g">passed Check 1</span></div>
+ <div class="step"><div class="num">4</div><h3>Check 2</h3><div class="who">Legal officer</div><p>Only passed cases. Reviews legal and consistency issues, such as a missing affidavit or conflicting amounts. Approve, or override with a written reason.</p></div>
+ <div class="step stop"><div class="num" style="background:#fff;color:var(--ink)">5</div><h3>Check 3</h3><div class="who">Authorised signatory</div><p>Takes the readiness report and hands the case to the filing team. <b>PreFile stops here.</b> Filing happens outside the tool. Hand-off is blocked while a BLOCKER stands, unless overridden with a reason.</p></div>
 </div></div>
 
-<div class="sec"><h2>The five agents</h2>
-<div class="agents">
- <div class="ag"><i>1</i><b>Intake</b><span>Reads documents, pulls five critical facts, each with a source quote.</span><em class="built">built and tested</em></div>
- <div class="ag"><i>2</i><b>Eligibility</b><span>Checks Form C, lender, borrower and the draft affidavit.</span><em class="plan">illustrative in demo</em></div>
- <div class="ag"><i>3</i><b>Consistency</b><span>Finds values that disagree across documents.</span><em class="plan">illustrative in demo</em></div>
- <div class="ag"><i>4</i><b>Limitation</b><span>Works out the time limit from a verified default date.</span><em class="plan">illustrative in demo</em></div>
- <div class="ag"><i>5</i><b>Report</b><span>Writes the readiness checklist for the officers.</span><em class="plan">illustrative in demo</em></div>
+<div><h2>The five agents</h2><div class="agents">
+ <div class="ag"><b>1 Intake</b><span>Pulls five critical facts, each with a source quote.</span><em class="built">built and tested</em></div>
+ <div class="ag"><b>2 Eligibility</b><span>Checks Form C, lender, borrower, draft affidavit.</span><em class="plan">illustrative in demo</em></div>
+ <div class="ag"><b>3 Consistency</b><span>Finds values that disagree across documents.</span><em class="plan">illustrative in demo</em></div>
+ <div class="ag"><b>4 Limitation</b><span>Works out the time limit from a verified default date.</span><em class="plan">illustrative in demo</em></div>
+ <div class="ag"><b>5 Report</b><span>Writes the readiness checklist for the officers.</span><em class="plan">illustrative in demo</em></div>
 </div></div>
 
-<div class="sec two" style="margin-top:22px">
+<div class="three">
  <div class="box"><h3>Result words</h3>
-  <div class="res"><span class="chip g">READY</span><span>No problem found. Goes to the officer for review.</span></div>
-  <div class="res"><span class="chip a">WARNING</span><span>Something to confirm, such as no draft affidavit in the file.</span></div>
-  <div class="res"><span class="chip r">BLOCKER</span><span>Stops the case. An UNKNOWN critical field counts as a BLOCKER.</span></div>
-  <p style="font-size:14px;color:var(--mut);margin-top:6px">The overall result reads "ready for officer review", never "ready to file".</p></div>
- <div class="box"><h3>Example: three synthetic cases</h3><div class="cases">
+  <div class="res"><span class="chip g">READY</span><span>No problem found. Goes to officer review.</span></div>
+  <div class="res"><span class="chip a">WARNING</span><span>Something to confirm, e.g. no draft affidavit.</span></div>
+  <div class="res"><span class="chip r">BLOCKER</span><span>Stops the case. UNKNOWN counts as BLOCKER.</span></div></div>
+ <div class="box"><h3>Example: three synthetic cases</h3>
   <div class="cs"><div><b>Meridian Textiles</b>all facts confirmed</div><span class="chip g">passed Check 1</span></div>
   <div class="cs"><div><b>Missing default date</b>cannot be confirmed</div><span class="chip r">denied at Check 1</span></div>
-  <div class="cs"><div><b>Conflicting claim amount</b>passes, then flagged</div><span class="chip r">BLOCKER in Check 2</span></div></div></div>
+  <div class="cs"><div><b>Conflicting claim amount</b>passes, then flagged</div><span class="chip r">BLOCKER in Check 2</span></div></div>
+ <div class="box"><h3>Status and team</h3><ul>
+  <li><b>Done:</b> Intake Agent tested on ten synthetic cases; mockup and demo page.</li>
+  <li><b>To build:</b> the other four agents, a sourced legal rules sheet, the live model run.</li>
+  <li><b>Team:</b> Mohit, Prince, Lakshmi, Ravi</li></ul></div>
 </div>
-
-<div class="sec" style="margin-top:22px"><div class="box" style="display:flex;justify-content:space-between;gap:20px;font-size:15px">
- <div><b>Status</b><br>Intake Agent built, tested on ten synthetic cases.<br>Website mockup and offline demo page done.</div>
- <div><b>Still to build</b><br>Eligibility, Consistency, Limitation, Report.<br>A sourced legal rules sheet. The live model run.</div>
- <div><b>Team</b><br>Mohit &middot; Prince &middot; Lakshmi &middot; Ravi</div></div></div>
-
-<div class="foot"><span><b>PreFile</b> &middot; all case data is synthetic, not real bank files</span><span>Examples shown are illustrative, not live agent output</span></div>
-</body></html>
+</div>
+<div class="foot"><span><b>PreFile</b> &middot; all case data is synthetic, not real bank files</span><span>Examples are illustrative, not live agent output</span></div>
+</div>
+<script>
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const p=document.getElementById("poster");p.style.transform="translate(-50%,-50%) scale("+s+")";}
+addEventListener("resize",fit);fit();
+</script></body></html>
