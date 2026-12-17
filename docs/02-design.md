@@ -15,7 +15,7 @@ Four steps with Back and Next:
 
 1. **Upload case file.** Pick or drop the documents. Next runs the five agents.
 2. **Check 1: confirm facts.** The stressed-asset officer works on several cases. Each case is a clickable button in a list on the left, with a status tag and a search or filter. Clicking a case shows its fact sheet on the right, in the split view below. The officer confirms the critical fields case by case.
-3. **Check 2: review checklist.** The legal officer sees one case's readiness checklist and approves or overrides it with a reason.
+3. **Check 2: review checklist.** The legal officer sees the same case buttons as Check 1, with a review tag on each (pending review, approved or overridden). Clicking a case shows its readiness checklist, and the officer approves or overrides it with a reason.
 4. **Check 3: hand off.** The authorised signatory sees a summary and downloads the report. PreFile does not file.
 
 Working website mockup of the same four steps (confirm, edit and leave-UNKNOWN in Check 1, approve or override in Check 2, hand-off blocked until the case is allowed through in Check 3), with sample synthetic cases: [prefile-website-mockup.html](wireframes/prefile-website-mockup.html). Screenshots are in `docs/wireframes/` (`website-mockup-step-*.png`).
