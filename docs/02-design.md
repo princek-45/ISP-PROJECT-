@@ -14,8 +14,8 @@ Three whole-product wireframes were compared: A (case queue and evidence drawer)
 Four steps with Back and Next:
 
 1. **Upload case file.** Pick or drop the documents. Next runs the five agents.
-2. **Check 1: confirm facts.** The stressed-asset officer confirms the critical fields. This step uses the split view below.
-3. **Check 2: review checklist.** The legal officer sees all cases at once. Each case is a clickable button in a list on the left, with its result tag on the button and a search or filter by BLOCKER, WARNING or READY. Clicking a case shows its readiness checklist on the right. The officer approves or overrides each case with a reason.
+2. **Check 1: confirm facts.** The stressed-asset officer works on several cases. Each case is a clickable button in a list on the left, with a status tag and a search or filter. Clicking a case shows its fact sheet on the right, in the split view below. The officer confirms the critical fields case by case.
+3. **Check 2: review checklist.** The legal officer sees one case's readiness checklist and approves or overrides it with a reason.
 4. **Check 3: hand off.** The authorised signatory sees a summary and downloads the report. PreFile does not file.
 
 Known cost: evidence is one step away from the checklist, so each checklist row must link back to its source quote.
