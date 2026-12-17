@@ -15,7 +15,8 @@
 .list{border:1.5px solid #777;border-radius:4px;padding:10px;background:#fff}
 .list .hd{font-size:12px;color:#555;margin-bottom:8px;display:flex;justify-content:space-between}
 .search{border:1.5px dashed #888;border-radius:4px;padding:6px;color:#888;font-size:12px;margin-bottom:8px;background:#fafafa}
-.folder{display:flex;align-items:center;gap:8px;padding:8px;border:1.5px solid #999;border-radius:4px;margin-bottom:6px;cursor:pointer;background:#fff}
+.folder{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid #777;border-radius:6px;margin-bottom:8px;cursor:pointer;background:#fff;user-select:none}
+.folder:hover{background:#f4f4f4}
 .folder.sel{border:2.5px solid #222;background:#f0f0f0}
 .ico{position:relative;width:26px;height:18px;border:2px solid #444;border-radius:2px;background:#ddd;flex:none}.ico:before{content:"";position:absolute;top:-6px;left:-2px;width:11px;height:5px;border:2px solid #444;border-bottom:0;border-radius:2px 2px 0 0;background:#ddd}
 .folder .nm{flex:1;color:#555}.folder .st{border:1.5px solid #333;border-radius:3px;font-size:11px;padding:0 6px;color:#555}
@@ -41,15 +42,14 @@
    <div class="list">
     <div class="hd"><b>Cases (all open at once)</b><span>[ n ]</span></div>
     <div class="search">[ Search or filter: BLOCKER, WARNING, READY ]</div>
-    <div class="folder sel" data-f="1"><span class="ico"></span><span class="nm">[ Case folder 1 ]</span><span class="st">[ Result ]</span></div>
-    <div class="inner" id="inner"><div>- Documents (5)</div><div>- Facts confirmed in Check 1</div><div>- Readiness checklist</div></div>
-    <div class="folder" data-f="2"><span class="ico"></span><span class="nm">[ Case folder 2 ]</span><span class="st">[ Result ]</span></div>
-    <div class="folder" data-f="3"><span class="ico"></span><span class="nm">[ Case folder 3 ]</span><span class="st">[ Result ]</span></div>
-    <div class="folder" data-f="4"><span class="ico"></span><span class="nm">[ Case folder 4 ]</span><span class="st">[ Result ]</span></div>
-    <div class="empty" style="margin:6px 0 0;padding:8px;font-size:12px">[ + more case folders ]</div>
+    <div class="folder sel" data-f="1"><span class="nm">[ Case 1 ]</span><span class="st">[ Result ]</span></div>
+    <div class="folder" data-f="2"><span class="nm">[ Case 2 ]</span><span class="st">[ Result ]</span></div>
+    <div class="folder" data-f="3"><span class="nm">[ Case 3 ]</span><span class="st">[ Result ]</span></div>
+    <div class="folder" data-f="4"><span class="nm">[ Case 4 ]</span><span class="st">[ Result ]</span></div>
+    <div class="empty" style="margin:6px 0 0;padding:8px;font-size:12px">[ + more cases ]</div>
    </div>
    <div class="panel">
-    <div class="crumb" id="crumb">Cases &gt; [ Case folder 1 ] &gt; Readiness checklist</div>
+    <div class="crumb" id="crumb">Cases &gt; [ Case 1 ] &gt; Readiness checklist</div>
     <div class="hdr">[ Overall result for this case ]</div>
     <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
     <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
@@ -76,6 +76,5 @@ document.getElementById("next").onclick=()=>{s=Math.min(3,s+1);draw();};
 // Check 2: opening a folder selects it and moves the contents list under it
 document.querySelector(".list").onclick=e=>{const f=e.target.closest(".folder");if(!f)return;
  document.querySelectorAll(".folder").forEach(x=>x.classList.toggle("sel",x===f));
- f.after(document.getElementById("inner"));
- document.getElementById("crumb").textContent="Cases > [ Case folder "+f.dataset.f+" ] > Readiness checklist";};
+ document.getElementById("crumb").textContent="Cases > [ Case "+f.dataset.f+" ] > Readiness checklist";};
 </script></body></html>
