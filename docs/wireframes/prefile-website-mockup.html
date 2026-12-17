@@ -8,7 +8,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .avatar{width:32px;height:32px;border-radius:50%;background:#dbe4ff;color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px}
 .banner{background:#fff8e1;color:#6b4a00;text-align:center;font-size:13px;padding:6px;border-bottom:1px solid #f1e2a8}
 main{max-width:1180px;margin:0 auto;padding:22px 24px 40px}
-.stepper{display:flex;gap:0;margin-bottom:22px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper{display:flex;margin-bottom:22px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .stepper div{flex:1;padding:12px 14px;display:flex;gap:10px;align-items:center;cursor:pointer;border-right:1px solid var(--line);color:var(--mut);font-size:14px}
 .stepper div:last-child{border:0}.stepper b{width:24px;height:24px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;border:1px solid var(--line)}
 .stepper .on{color:var(--ink);font-weight:600;background:#f1f5ff}.stepper .on b{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -16,29 +16,33 @@ main{max-width:1180px;margin:0 auto;padding:22px 24px 40px}
 h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 18px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}.btn.g{background:var(--green);border-color:var(--green);color:#fff}.btn.sm{padding:4px 10px;font-size:13px}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}.btn.g{background:var(--green);border-color:var(--green);color:#fff}.btn.sm{padding:4px 10px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.done{background:var(--gbg);border-color:var(--gbg);color:var(--green)}
 .chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.READY,.ok{background:var(--gbg);color:var(--green)}.WARNING,.warn{background:var(--abg);color:var(--amber)}.BLOCKER,.bad{background:var(--rbg);color:var(--red)}.crit{background:var(--ink);color:#fff}
+.READY,.ok{background:var(--gbg);color:var(--green)}.WARNING,.warn{background:var(--abg);color:var(--amber)}.BLOCKER,.bad{background:var(--rbg);color:var(--red)}.crit{background:var(--ink);color:#fff}.neu{background:#eef1f6;color:var(--mut)}
 .drop{border:2px dashed #b8c4e0;background:#f8faff;border-radius:12px;padding:38px;text-align:center;color:var(--mut)}.drop b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .docs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}.docs div{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13px;background:#fff}.docs div:before{content:"\2713 ";color:var(--green);font-weight:700}
-label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:420px}
+label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input,textarea{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;width:100%;max-width:420px}textarea{max-width:100%;min-height:70px}
+.run{margin-top:14px}.run div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
 .layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}
 .side h3,.hd{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .case{display:block;width:100%;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
 .case:hover{border-color:#b8c4e0}.case.sel{border:2px solid var(--blue);background:#f1f5ff}.case small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:14px;margin-top:12px}
 .doc{font-family:Georgia,serif;font-size:14px;white-space:pre-wrap;background:#fffef8;border:1px solid var(--line);border-radius:8px;padding:12px;line-height:1.7}mark{background:#ffe066;padding:1px 3px;border-radius:3px}
-.fact{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.fact:last-child{border:0}.fact .v{color:var(--mut);font-size:13px}
-.sum{display:flex;gap:8px;flex-wrap:wrap}
+.fact{padding:10px 0;border-bottom:1px solid var(--line)}.fact:last-child{border:0}.fact .top{display:flex;justify-content:space-between;gap:10px;align-items:center}.fact .v{color:var(--mut);font-size:13px;margin-top:2px}.fact .acts2{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.fact input{padding:4px 8px;max-width:200px;font-size:13px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .big{display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;font-size:20px;font-weight:800;margin-bottom:14px}.big small{display:block;font-weight:400;font-size:13px}
-.row{display:grid;grid-template-columns:130px 100px 1fr 90px;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.row:last-of-type{border:0}.row a{color:var(--blue);font-size:13px;cursor:pointer}
-.acts{display:flex;gap:10px;margin-top:16px}
-.who{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.who div{border:1px dashed #b8c4e0;border-radius:10px;padding:10px;font-size:13px;color:var(--mut)}.who b{color:var(--ink)}
+.row{display:grid;grid-template-columns:130px 100px 1fr 90px;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.row a{color:var(--blue);font-size:13px;cursor:pointer}
+.row2{display:grid;grid-template-columns:210px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:14px}
 .foot{display:flex;justify-content:space-between;margin-top:20px}
 .hide{display:none}
-@media(max-width:860px){.layout,.split,.docs,.who{grid-template-columns:1fr}.row{grid-template-columns:1fr 90px}.stepper small{display:none}}
+@media(max-width:860px){.layout,.split,.docs{grid-template-columns:1fr}.row{grid-template-columns:1fr 90px}.stepper small{display:none}}
 </style></head><body>
-<header><div class="nav"><div class="logo">Pre<i>File</i></div><a class="on" href="#">Cases</a><a href="#">Reports</a><a href="#">Help</a><span class="sp"></span><span class="note" style="font-size:13px;color:var(--mut)">Group 2 demo</span><div class="avatar">SO</div></div></header>
+<header><div class="nav"><div class="logo">Pre<i>File</i></div><a class="on" href="#">Cases</a><a href="#">Reports</a><a href="#">Help</a><span class="sp"></span><span style="font-size:13px;color:var(--mut)">Group 2 demo</span><div class="avatar">SO</div></div></header>
 <div class="banner">Website mockup. Sample cases are synthetic, not real bank files. Results shown are examples, not live agent output.</div>
 <main>
 <div class="stepper" id="stepper">
@@ -52,15 +56,16 @@ label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input{font
  <div class="card"><div class="drop"><b>Drag and drop the case documents here</b>or click to choose files</div>
   <div class="docs"><div>Loan agreement</div><div>Sanction letter</div><div>Account statement</div><div>Recall notice</div><div>NeSL record (Form D)</div></div>
   <label>Case name</label><input value="Meridian Textiles Pvt Ltd" readonly>
-  <div class="acts"><button class="btn p" data-go="1">Run pre-filing check</button></div></div></section>
+  <div class="acts"><button class="btn p" id="runbtn">Run pre-filing check</button></div>
+  <div class="run hide" id="run"></div></div></section>
 
-<section id="p1" class="hide"><h1>Check 1: confirm the facts</h1><p class="sub">Stressed-asset officer. Pick a case, then confirm each critical field against its source quote.</p>
+<section id="p1" class="hide"><h1>Check 1: confirm the facts</h1><p class="sub">Stressed-asset officer. Pick a case, then confirm, edit or leave UNKNOWN each critical field, using its source quote.</p>
  <div class="layout"><div class="side"><h3>Cases (<span id="n"></span>)</h3><div id="cases"></div></div>
   <div class="card"><div class="sum" id="sum"></div>
    <div class="split"><div><div class="hd">Source document</div><div class="doc" id="doc"></div></div>
    <div><div class="hd">Facts to confirm</div><div id="facts"></div></div></div></div></div></section>
 
-<section id="p2" class="hide"><h1>Check 2: review the checklist</h1><p class="sub">Legal officer. Review each check and approve the case or override it with a reason.</p>
+<section id="p2" class="hide"><h1>Check 2: review the checklist</h1><p class="sub">Legal officer. Review each check, then approve the case or override it with a reason.</p>
  <div class="card" id="c2"></div></section>
 
 <section id="p3" class="hide"><h1>Check 3: hand off</h1><p class="sub">Authorised signatory. PreFile prepares and flags. People decide and file.</p>
@@ -69,42 +74,77 @@ label{font-size:13px;color:var(--mut);display:block;margin:14px 0 4px}input{font
 <div class="foot"><button class="btn" id="back">Back</button><button class="btn p" id="next">Next</button></div>
 </main>
 <script>
-const DOC="NeSL RECORD OF DEFAULT (FORM D)\nDebtor: Meridian Textiles Pvt Ltd\nForm C submitted by Western Plains Bank on 02 February 2024\nDate of default: 14 March 2024\nAmount in default: Rs. 41,85,00,000\nRecord date on NeSL: 18 March 2024";
+const BASE="NeSL RECORD OF DEFAULT (FORM D)\nDebtor: Meridian Textiles Pvt Ltd\nForm C submitted by Western Plains Bank on 02 February 2024\nDate of default: 14 March 2024\nAmount in default: Rs. 41,85,00,000\nRecord date on NeSL: 18 March 2024";
+const NODEF=BASE.replace("Date of default: 14 March 2024\n","");
+const Q={d:"Date of default: 14 March 2024",c:"Amount in default: Rs. 41,85,00,000",r:"Record date on NeSL: 18 March 2024"};
+const AGENTS=["Intake","Eligibility","Consistency","Limitation","Report"];
 const CASES={
- a:{name:"Meridian Textiles",id:"WPB-TL-2019-0457",res:"WARNING",
-  facts:[["default_date","2024-03-14","ok","verified","Date of default: 14 March 2024",1],["claim_amount","418500000","ok","verified","Amount in default: Rs. 41,85,00,000",1],["nesl_record_date","2024-03-18","ok","verified","Record date on NeSL: 18 March 2024",1],["loan_account_number","WPB-TL-2019-0457","ok","verified","",0],["npa_date","2023-12-31","ok","verified","",0]],
-  checks:[["Intake","READY","All five critical fields have a verified source quote."],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm."],["Consistency","READY","No conflicts found between documents."],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027."]]},
- b:{name:"Case with missing default date",id:"WPB-TL-2019-0460",res:"BLOCKER",
-  facts:[["default_date","not found","bad","UNKNOWN","",0],["claim_amount","418500000","ok","verified","Amount in default: Rs. 41,85,00,000",1],["nesl_record_date","2024-03-18","ok","verified","Record date on NeSL: 18 March 2024",1],["loan_account_number","WPB-TL-2019-0460","ok","verified","",0],["npa_date","2023-12-31","ok","verified","",0]],
-  checks:[["Intake","BLOCKER","default_date is UNKNOWN: no verified quote."],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm."],["Consistency","READY","No conflicts found between documents."],["Limitation","BLOCKER","No verified default date, so no period can be worked out."]]},
- c:{name:"Case with conflicting claim amount",id:"WPB-TL-2019-0461",res:"BLOCKER",
-  facts:[["default_date","2024-03-14","ok","verified","Date of default: 14 March 2024",1],["claim_amount","two values","warn","conflict","Amount in default: Rs. 41,85,00,000",1],["nesl_record_date","2024-03-18","ok","verified","Record date on NeSL: 18 March 2024",1],["loan_account_number","WPB-TL-2019-0461","ok","verified","",0],["npa_date","2023-12-31","ok","verified","",0]],
-  checks:[["Intake","READY","All five critical fields have a verified source quote."],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm."],["Consistency","BLOCKER","claim_amount has two different values across documents."],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027."]]}};
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+ a:{name:"Meridian Textiles",id:"WPB-TL-2019-0457",res:"WARNING",doc:BASE,
+  facts:[["default_date","2024-03-14","ok","verified",Q.d],["claim_amount","418500000","ok","verified",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0457","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
+  checks:[["Intake","READY","All five critical fields have a verified source quote.",0],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","READY","No conflicts found between documents.",1],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027.",0]]},
+ b:{name:"Case with missing default date",id:"WPB-TL-2019-0460",res:"BLOCKER",doc:NODEF,
+  facts:[["default_date","not found","bad","UNKNOWN",""],["claim_amount","418500000","ok","verified",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0460","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
+  checks:[["Intake","BLOCKER","default_date is UNKNOWN: no verified quote.",0],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","READY","No conflicts found between documents.",1],["Limitation","BLOCKER","No verified default date, so no period can be worked out.",0]]},
+ c:{name:"Case with conflicting claim amount",id:"WPB-TL-2019-0461",res:"BLOCKER",doc:BASE,
+  facts:[["default_date","2024-03-14","ok","verified",Q.d],["claim_amount","two values","warn","conflict",Q.c],["nesl_record_date","2024-03-18","ok","verified",Q.r],["loan_account_number","WPB-TL-2019-0461","ok","verified",""],["npa_date","2023-12-31","ok","verified",""]],
+  checks:[["Intake","READY","All five critical fields have a verified source quote.",0],["Eligibility","WARNING","No draft affidavit found in the file. Officer to confirm.",-1],["Consistency","BLOCKER","claim_amount has two different values across documents.",1],["Limitation","READY","Illustrative 3-year period ends 14 Mar 2027.",0]]}};
+// what the people have done, per case
+const ST={};Object.keys(CASES).forEach(k=>ST[k]={f:{},vals:{},edit:null,showQ:CASES[k].facts[0][4],dec:null,reason:"",override:false,handed:false});
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const lab=r=>r==="READY"?"READY FOR OFFICER REVIEW":r;
 const tone={READY:"background:var(--gbg);color:var(--green)",WARNING:"background:var(--abg);color:var(--amber)",BLOCKER:"background:var(--rbg);color:var(--red)"};
-let s=Math.min(3,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)),cur="a";
-function docHtml(q){let h=esc(DOC);if(q)h=h.replace(esc(q),m=>"<mark>"+m+"</mark>");return h;}
+let s=Math.min(3,Math.max(0,(parseInt(location.hash.slice(1))||1)-1)),cur="a",running=false;
+const handled=k=>Object.keys(ST[k].f).length;
+const unknowns=k=>CASES[k].facts.filter((f,i)=>ST[k].f[i]==="unknown"||(f[3]==="UNKNOWN"&&!ST[k].f[i])).length;
+
 function drawCases(){const ks=Object.keys(CASES);$("n").textContent=ks.length;
- $("cases").innerHTML=ks.map(k=>'<button class="case '+(k===cur?"sel":"")+'" data-k="'+k+'"><small>'+CASES[k].id+'</small><b>'+CASES[k].name+'</b><br><span class="chip '+CASES[k].res+'">'+CASES[k].res+'</span></button>').join("");}
-function drawFacts(q){const c=CASES[cur],bl=c.facts.filter(f=>f[2]==="bad").length,cf=c.facts.filter(f=>f[2]==="warn").length;
- $("sum").innerHTML='<span class="chip '+(bl?"BLOCKER":"READY")+'">'+bl+' blocker'+(bl==1?"":"s")+'</span><span class="chip '+(cf?"WARNING":"READY")+'">'+cf+' conflict</span><span class="chip READY">0 low confidence</span>';
- $("doc").innerHTML=docHtml(q);
- $("facts").innerHTML=c.facts.map((f,i)=>'<div class="fact"><div><span class="chip crit">critical</span> <b>'+f[0]+'</b><div class="v">'+esc(f[1])+' &middot; <span class="chip '+f[2]+'">'+f[3]+'</span></div></div><div><button class="btn sm" data-q="'+i+'">Show source</button> <button class="btn sm g">Confirm</button></div></div>').join("");}
-function drawChecks(){const c=CASES[cur];
- $("c2").innerHTML='<div class="big" style="'+tone[c.res]+'"><div>'+lab(c.res)+'<small>'+c.name+' ('+c.id+'). Not a decision to file.</small></div></div>'+
-  c.checks.map(k=>'<div class="row"><b>'+k[0]+'</b><span class="chip '+k[1]+'">'+k[1]+'</span><span>'+esc(k[2])+'</span><a>See evidence</a></div>').join("")+
-  '<div class="acts"><button class="btn g">Approve</button><button class="btn">Override with reason</button></div>';
- $("c3").innerHTML='<div class="big" style="'+tone[c.res]+'"><div>'+lab(c.res)+'<small>'+c.name+'</small></div></div><div class="row" style="grid-template-columns:200px 1fr"><b>Check 1 (officer)</b><span>Facts confirmed</span></div><div class="row" style="grid-template-columns:200px 1fr"><b>Check 2 (legal officer)</b><span>Checklist approved</span></div>'+
-  '<div class="acts"><button class="btn p">Download readiness report (PDF)</button><button class="btn">Mark as handed to the filing team</button></div><p class="sub" style="margin-top:12px">PreFile does not file. The authorised signatory files outside this tool.</p>';}
+ $("cases").innerHTML=ks.map(k=>'<button class="case '+(k===cur?"sel":"")+'" data-k="'+k+'"><small>'+CASES[k].id+'</small><b>'+CASES[k].name+'</b><br><span class="chip '+CASES[k].res+'">'+CASES[k].res+'</span> <span class="chip neu">'+handled(k)+'/5 handled</span></button>').join("");}
+function drawFacts(){const c=CASES[cur],t=ST[cur],bl=c.facts.filter(f=>f[2]==="bad").length,cf=c.facts.filter(f=>f[2]==="warn").length;
+ $("sum").innerHTML='<span class="chip '+(bl?"BLOCKER":"READY")+'">'+bl+' blocker'+(bl==1?"":"s")+'</span><span class="chip '+(cf?"WARNING":"READY")+'">'+cf+' conflict</span><span class="chip READY">0 low confidence</span><span class="chip neu">'+handled(cur)+' of 5 handled by you</span>';
+ let h=esc(c.doc);if(t.showQ)h=h.replace(esc(t.showQ),m=>"<mark>"+m+"</mark>");$("doc").innerHTML=h;
+ $("facts").innerHTML=c.facts.map((f,i)=>{const st=t.f[i],val=t.vals[i]!==undefined?t.vals[i]:f[1];
+  const status=st==="confirmed"?'<span class="chip ok">confirmed</span>':st==="edited"?'<span class="chip ok">edited and confirmed</span>':st==="unknown"?'<span class="chip bad">left UNKNOWN (blocker)</span>':'<span class="chip '+f[2]+'">'+f[3]+'</span>';
+  const body=t.edit===i?'<div class="acts2"><input id="ev" value="'+esc(val)+'"><button class="btn sm g" data-save="'+i+'">Save</button><button class="btn sm" data-cancel="1">Cancel</button></div>':
+   '<div class="acts2"><button class="btn sm" data-q="'+i+'">Show source</button><button class="btn sm '+(st==="confirmed"?"done":"g")+'" data-ok="'+i+'">'+(st==="confirmed"?"Confirmed":"Confirm")+'</button><button class="btn sm" data-edit="'+i+'">Edit</button><button class="btn sm" data-unk="'+i+'">Leave UNKNOWN</button></div>';
+  return '<div class="fact"><div class="top"><div><span class="chip crit">critical</span> <b>'+f[0]+'</b></div>'+status+'</div><div class="v">'+esc(val)+'</div>'+body+'</div>';}).join("");}
+function drawChecks(){const c=CASES[cur],t=ST[cur];
+ const dec=t.dec==="approved"?'<div class="msg" style="background:var(--gbg);color:var(--green)">Approved by the legal officer.</div>':t.dec==="overridden"?'<div class="msg" style="background:var(--abg);color:var(--amber)">Overridden by the legal officer. Reason: '+esc(t.reason)+'</div>':"";
+ $("c2").innerHTML='<div class="hd">Reviewing: '+c.name+' ('+c.id+')</div><div class="big" style="'+tone[c.res]+'"><div>'+lab(c.res)+'<small>Not a decision to file.</small></div></div>'+
+  c.checks.map((k,i)=>'<div class="row"><b>'+k[0]+'</b><span class="chip '+k[1]+'">'+k[1]+'</span><span>'+esc(k[2])+'</span><a data-ev="'+i+'">See evidence</a></div>').join("")+
+  (t.override&&!t.dec?'<label>Reason for the override (required)</label><textarea id="reason" placeholder="Write why the checklist is being overridden"></textarea><div class="acts"><button class="btn p" id="saveov">Save override</button><button class="btn" id="cancelov">Cancel</button></div>':
+  '<div class="acts"><button class="btn g" id="appr" '+(t.dec?"disabled":"")+'>Approve</button><button class="btn" id="ovr" '+(t.dec?"disabled":"")+'>Override with reason</button></div>')+dec;
+ const u=unknowns(cur),blocked=c.res==="BLOCKER"&&t.dec!=="overridden",can=t.dec&&!blocked&&u===0&&!t.handed;
+ const why=!t.dec?"Check 2 is not done yet.":(blocked?"Blocked: this case is a BLOCKER. The legal officer must override with a reason first.":u?"Blocked: "+u+" critical field(s) are still UNKNOWN.":"");
+ $("c3").innerHTML='<div class="hd">Case: '+c.name+' ('+c.id+')</div><div class="big" style="'+tone[c.res]+'"><div>'+lab(c.res)+'<small>'+c.name+'</small></div></div>'+
+  '<div class="row2"><b>Check 1 (officer)</b><span>'+handled(cur)+' of 5 critical fields handled'+(u?", "+u+" still UNKNOWN":"")+'</span></div>'+
+  '<div class="row2"><b>Check 2 (legal officer)</b><span>'+(t.dec==="approved"?"Approved":t.dec==="overridden"?"Overridden with a reason":"Not done yet")+'</span></div>'+
+  '<div class="acts"><button class="btn p" id="dl">Download readiness report (PDF)</button><button class="btn '+(t.handed?"done":"")+'" id="hand" '+(can?"":"disabled")+'>'+(t.handed?"Handed to the filing team":"Mark as handed to the filing team")+'</button></div>'+
+  (why&&!t.handed?'<div class="msg" style="background:var(--rbg);color:var(--red)">'+why+'</div>':"")+
+  '<p class="sub" style="margin-top:12px">PreFile does not file. The authorised signatory files outside this tool.</p>';}
 function draw(){for(let i=0;i<4;i++)$("p"+i).classList.toggle("hide",i!==s);
  document.querySelectorAll("#stepper div").forEach((d,i)=>d.classList.toggle("on",i===s));
- $("back").style.visibility=s?"visible":"hidden";$("next").style.visibility=s===3||s===0?"hidden":"visible";
- drawCases();drawFacts(CASES[cur].facts[0][4]);drawChecks();}
-$("stepper").onclick=e=>{const d=e.target.closest("[data-s]");if(d){s=+d.dataset.s;draw();}};
-$("back").onclick=()=>{s=Math.max(0,s-1);draw();};$("next").onclick=()=>{s=Math.min(3,s+1);draw();};
-document.querySelector("[data-go]").onclick=()=>{s=1;draw();};
-$("cases").onclick=e=>{const b=e.target.closest("[data-k]");if(b){cur=b.dataset.k;draw();}};
-$("facts").onclick=e=>{const b=e.target.closest("[data-q]");if(b){drawFacts(CASES[cur].facts[+b.dataset.q][4]);}};
+ $("back").style.visibility=s?"visible":"hidden";$("next").style.visibility=(s===3||s===0)?"hidden":"visible";
+ drawCases();drawFacts();drawChecks();}
+function go(n){if(running)return;s=n;draw();}
+$("stepper").onclick=e=>{const d=e.target.closest("[data-s]");if(d)go(+d.dataset.s);};
+$("back").onclick=()=>go(Math.max(0,s-1));$("next").onclick=()=>go(Math.min(3,s+1));
+$("runbtn").onclick=()=>{if(running)return;running=true;$("runbtn").disabled=true;$("run").classList.remove("hide");let i=0;
+ const tick=()=>{$("run").innerHTML=AGENTS.map((a,j)=>'<div><span>'+a+'</span><span class="chip '+(j<i?"ok":j===i?"neu":"neu")+'">'+(j<i?"done":j===i?"running":"waiting")+'</span></div>').join("");
+  if(i<AGENTS.length){i++;setTimeout(tick,350);}else{running=false;$("runbtn").disabled=false;go(1);}};tick();};
+$("cases").onclick=e=>{const b=e.target.closest("[data-k]");if(b){cur=b.dataset.k;ST[cur].edit=null;draw();}};
+$("facts").onclick=e=>{const t=ST[cur],a=e.target.dataset;
+ if(a.q!==undefined){t.showQ=CASES[cur].facts[+a.q][4];}
+ else if(a.ok!==undefined){t.f[+a.ok]="confirmed";t.edit=null;}
+ else if(a.unk!==undefined){t.f[+a.unk]="unknown";t.edit=null;}
+ else if(a.edit!==undefined){t.edit=+a.edit;}
+ else if(a.save!==undefined){const v=$("ev").value.trim();if(v){t.vals[+a.save]=v;t.f[+a.save]="edited";t.edit=null;}}
+ else if(a.cancel!==undefined){t.edit=null;}
+ else return;draw();};
+$("c2").onclick=e=>{const t=ST[cur],id=e.target.id,ev=e.target.dataset.ev;
+ if(id==="appr"){t.dec="approved";}else if(id==="ovr"){t.override=true;}else if(id==="cancelov"){t.override=false;}
+ else if(id==="saveov"){const r=$("reason").value.trim();if(!r)return;t.reason=r;t.dec="overridden";t.override=false;}
+ else if(ev!==undefined){const k=CASES[cur].checks[+ev],fi=k[3];if(fi>=0){t.showQ=CASES[cur].facts[fi][4];}else{t.showQ="";}s=1;}
+ else return;draw();};
+$("c3").onclick=e=>{const t=ST[cur];if(e.target.id==="hand"){t.handed=true;draw();}if(e.target.id==="dl"){e.target.textContent="Report downloaded (mockup)";}};
 draw();
 </script></body></html>

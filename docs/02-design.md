@@ -18,7 +18,7 @@ Four steps with Back and Next:
 3. **Check 2: review checklist.** The legal officer sees one case's readiness checklist and approves or overrides it with a reason.
 4. **Check 3: hand off.** The authorised signatory sees a summary and downloads the report. PreFile does not file.
 
-Website mockup of the same four steps, with navigation bar, colours and sample synthetic cases: [prefile-website-mockup.html](wireframes/prefile-website-mockup.html). Screenshots are in `docs/wireframes/` (`website-mockup-step-*.png`).
+Working website mockup of the same four steps (confirm, edit and leave-UNKNOWN in Check 1, approve or override in Check 2, hand-off blocked until the case is allowed through in Check 3), with sample synthetic cases: [prefile-website-mockup.html](wireframes/prefile-website-mockup.html). Screenshots are in `docs/wireframes/` (`website-mockup-step-*.png`).
 
 Known cost: evidence is one step away from the checklist, so each checklist row must link back to its source quote.
 
