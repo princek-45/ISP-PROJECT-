@@ -3,14 +3,26 @@
 .frame{max-width:1100px;margin:16px auto;background:#fff;border:2px solid #444;border-radius:6px}
 .bar{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:2px solid #444;background:#f4f4f4;font-weight:700}.bar span{font-weight:400;color:#666;font-size:12px}
 .steps{display:flex;border-bottom:2px solid #444}.steps div{flex:1;padding:10px;text-align:center;border-right:1px solid #bbb;color:#777;font-size:13px;cursor:pointer}.steps div.on{background:#222;color:#fff;font-weight:700}
-.body{padding:16px;min-height:420px}h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#555}
+.body{padding:16px;min-height:440px}h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#555}
 .empty{border:1.5px dashed #888;border-radius:4px;background:#fafafa;color:#888;padding:14px;text-align:center;margin-bottom:10px}
 .tall{padding:50px 14px}.hdr{border:2.5px solid #222;border-radius:4px;padding:14px;margin-bottom:10px;color:#888}
-.row{display:grid;gap:10px;margin-bottom:8px}.c4{grid-template-columns:1fr 1fr 1fr 1fr}.c2{grid-template-columns:1.2fr 1fr}.c3{grid-template-columns:100px 90px 1fr}
+.row{display:grid;gap:10px;margin-bottom:8px}.c2{grid-template-columns:1.2fr 1fr}.c3{grid-template-columns:100px 90px 1fr}
 .split{display:grid;grid-template-columns:1fr 1.1fr;gap:12px}
-.nav{display:flex;justify-content:space-between;padding:12px 16px;border-top:2px solid #444}.nav div{padding:7px 16px;border:1.5px solid #222;border-radius:4px;color:#555}.nav .go{background:#222;color:#fff}
+.nav{display:flex;justify-content:space-between;padding:12px 16px;border-top:2px solid #444}.nav div{padding:7px 16px;border:1.5px solid #222;border-radius:4px;color:#555;cursor:pointer}.nav .go{background:#222;color:#fff}
 .hide{display:none}
-@media(max-width:800px){.split,.c4,.c2{grid-template-columns:1fr}}
+/* Check 2: cases as folders */
+.cases{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px}
+.list{border:1.5px solid #777;border-radius:4px;padding:10px;background:#fff}
+.list .hd{font-size:12px;color:#555;margin-bottom:8px;display:flex;justify-content:space-between}
+.search{border:1.5px dashed #888;border-radius:4px;padding:6px;color:#888;font-size:12px;margin-bottom:8px;background:#fafafa}
+.folder{display:flex;align-items:center;gap:8px;padding:8px;border:1.5px solid #999;border-radius:4px;margin-bottom:6px;cursor:pointer;background:#fff}
+.folder.sel{border:2.5px solid #222;background:#f0f0f0}
+.ico{position:relative;width:26px;height:18px;border:2px solid #444;border-radius:2px;background:#ddd;flex:none}.ico:before{content:"";position:absolute;top:-6px;left:-2px;width:11px;height:5px;border:2px solid #444;border-bottom:0;border-radius:2px 2px 0 0;background:#ddd}
+.folder .nm{flex:1;color:#555}.folder .st{border:1.5px solid #333;border-radius:3px;font-size:11px;padding:0 6px;color:#555}
+.inner{margin:-2px 0 8px 22px;padding-left:10px;border-left:2px dashed #999;font-size:12px;color:#666}.inner div{padding:3px 0}
+.panel{border:1.5px solid #777;border-radius:4px;padding:12px}
+.crumb{font-size:12px;color:#666;margin-bottom:8px}
+@media(max-width:800px){.split,.cases{grid-template-columns:1fr}}
 </style></head><body>
 <div class="frame">
  <div class="bar">PreFile <span>Wireframe B: guided steps (empty). Click a step to view it.</span></div>
@@ -24,13 +36,28 @@
   <div class="empty">[ Summary line: blockers, conflicts, low confidence ]</div>
   <div class="split"><div class="empty tall">[ Document tabs and page text with highlighted quote ]</div><div class="empty tall">[ Fact list: field, value, status, Confirm / Edit / Leave UNKNOWN ]</div></div></div>
 
- <div class="body hide" id="s2"><h3>Legal officer: review the checklist</h3>
-  <div class="hdr">[ Overall result ]</div>
-  <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
-  <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
-  <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
-  <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
-  <div class="row c2"><div class="empty">[ Approve ]</div><div class="empty">[ Override with reason ]</div></div></div>
+ <div class="body hide" id="s2"><h3>Legal officer: review the checklist for each case</h3>
+  <div class="cases">
+   <div class="list">
+    <div class="hd"><b>Cases (all open at once)</b><span>[ n ]</span></div>
+    <div class="search">[ Search or filter: BLOCKER, WARNING, READY ]</div>
+    <div class="folder sel" data-f="1"><span class="ico"></span><span class="nm">[ Case folder 1 ]</span><span class="st">[ Result ]</span></div>
+    <div class="inner" id="inner"><div>- Documents (5)</div><div>- Facts confirmed in Check 1</div><div>- Readiness checklist</div></div>
+    <div class="folder" data-f="2"><span class="ico"></span><span class="nm">[ Case folder 2 ]</span><span class="st">[ Result ]</span></div>
+    <div class="folder" data-f="3"><span class="ico"></span><span class="nm">[ Case folder 3 ]</span><span class="st">[ Result ]</span></div>
+    <div class="folder" data-f="4"><span class="ico"></span><span class="nm">[ Case folder 4 ]</span><span class="st">[ Result ]</span></div>
+    <div class="empty" style="margin:6px 0 0;padding:8px;font-size:12px">[ + more case folders ]</div>
+   </div>
+   <div class="panel">
+    <div class="crumb" id="crumb">Cases &gt; [ Case folder 1 ] &gt; Readiness checklist</div>
+    <div class="hdr">[ Overall result for this case ]</div>
+    <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
+    <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
+    <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
+    <div class="row c3"><div class="empty">[ Check ]</div><div class="empty">[ Result ]</div><div class="empty">[ Reason and evidence link ]</div></div>
+    <div class="row c2"><div class="empty">[ Approve this case ]</div><div class="empty">[ Override with reason ]</div></div>
+   </div>
+  </div></div>
 
  <div class="body hide" id="s3"><h3>Authorised signatory</h3>
   <div class="empty tall">[ Summary for sign-off: case, overall result, Check 1 and Check 2 status ]</div>
@@ -39,10 +66,16 @@
  <div class="nav"><div id="back">Back</div><div class="go" id="next">Next</div></div>
 </div>
 <script>
-let s=Math.min(3,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));const draw=()=>{for(let i=0;i<4;i++){document.getElementById("s"+i).classList.toggle("hide",i!==s);}
+let s=Math.min(3,Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+const draw=()=>{for(let i=0;i<4;i++){document.getElementById("s"+i).classList.toggle("hide",i!==s);}
 document.querySelectorAll("#steps div").forEach((d,i)=>d.classList.toggle("on",i===s));};
 draw();
 document.getElementById("steps").onclick=e=>{if(e.target.dataset.s){s=+e.target.dataset.s;draw();}};
 document.getElementById("back").onclick=()=>{s=Math.max(0,s-1);draw();};
 document.getElementById("next").onclick=()=>{s=Math.min(3,s+1);draw();};
+// Check 2: opening a folder selects it and moves the contents list under it
+document.querySelector(".list").onclick=e=>{const f=e.target.closest(".folder");if(!f)return;
+ document.querySelectorAll(".folder").forEach(x=>x.classList.toggle("sel",x===f));
+ f.after(document.getElementById("inner"));
+ document.getElementById("crumb").textContent="Cases > [ Case folder "+f.dataset.f+" ] > Readiness checklist";};
 </script></body></html>
