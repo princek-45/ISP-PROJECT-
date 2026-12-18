@@ -1,0 +1,40 @@
+{
+  "case": "case 2",
+  "checked_on": "2026-12-18",
+  "overall": "BLOCKER",
+  "path": "DENIED AT CHECK 1",
+  "reader": "rule-based stand-in for the model (not live AI output); real verification code",
+  "agents": [
+    {
+      "agent": "Intake",
+      "result": "BLOCKER",
+      "reason": "Missing or unverified critical field: default_date.",
+      "status": "real verification code, stand-in reader"
+    },
+    {
+      "agent": "Routing (Eligibility)",
+      "result": "NOT RUN",
+      "reason": "Case denied at Check 1, so it is not passed on.",
+      "status": ""
+    },
+    {
+      "agent": "Consistency",
+      "result": "NOT RUN",
+      "reason": "Case denied at Check 1, so it is not passed on.",
+      "status": ""
+    },
+    {
+      "agent": "Limitation",
+      "result": "NOT RUN",
+      "reason": "Case denied at Check 1, so it is not passed on.",
+      "status": ""
+    },
+    {
+      "agent": "Report",
+      "result": "BLOCKER",
+      "reason": "Collected the results above. Adds no facts.",
+      "status": "illustrative demo logic, not a built agent, not legal advice"
+    }
+  ],
+  "synthetic": true
+}

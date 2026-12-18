@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works | PreFile</title>
+<meta name="description" content="How PreFile's five agents check a defaulted-loan case before filing, and where a person approves.">
+<style>
+  :root{--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#e5604f;--text:#eef2fa;--muted:#9aa8c0;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1)}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font:18px/1.6 system-ui,"Segoe UI",sans-serif;overflow-x:hidden;animation:arrive .8s cubic-bezier(.2,.7,.2,1) both}
+  body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 15% -5%,rgba(232,163,61,.14),transparent 60%),radial-gradient(900px 600px at 90% 10%,rgba(43,182,115,.10),transparent 60%),var(--bg)}
+  @keyframes arrive{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,18,32,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:32px;height:68px;max-width:1180px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+  .logo span{color:var(--amber)}.logo svg{filter:drop-shadow(0 4px 10px rgba(232,163,61,.4))}
+  .back{margin-left:auto;color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--text)}
+  a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  header{text-align:center;padding:56px 0 8px}
+  .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1{font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-.03em;margin:6px 0 14px}
+  .lead{color:var(--muted);max-width:680px;margin:0 auto}
+  h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;margin:64px 0 8px;text-align:center}
+  .sub{color:var(--muted);text-align:center;max-width:640px;margin:0 auto 28px;font-size:16px}
+  /* flow diagram */
+  .flow{display:flex;flex-wrap:wrap;gap:14px 34px;justify-content:center;align-items:stretch}
+  .node{position:relative;flex:1 1 190px;max-width:230px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.35)}
+  .node .n{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  .node h3{font-size:20px;margin:2px 0 4px}.node p{font-size:15px;line-height:1.45;color:var(--muted)}
+  .node.human{border-color:rgba(43,182,115,.55);background:linear-gradient(160deg,rgba(43,182,115,.16),rgba(43,182,115,.04))}
+  .node.human .n{color:var(--green)}
+  .node:not(:last-child):after{content:"\2192";position:absolute;right:-27px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:22px}
+  .pair{display:flex;flex-direction:column;gap:14px;flex:1 1 190px;max-width:230px;position:relative}
+  .pair .node{flex:1;max-width:none}.pair .node:after{display:none}
+  .pair:after{content:"\2192";position:absolute;right:-27px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:22px}
+  .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+  /* cards */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .card h3{font-size:20px;margin-bottom:6px}.card p{color:var(--muted);font-size:16px}
+  .card.g h3{color:var(--green)}
+  .gloss{list-style:none;padding:0;display:grid;gap:10px;font-size:16px;color:var(--muted)}
+  .gloss b{color:var(--text)}
+  .cta{text-align:center;margin-top:48px}
+  .btn{display:inline-block;background:linear-gradient(180deg,#f2b552,#e8a33d 55%,#d4912c);color:#1a1204;font-weight:700;font-size:17px;padding:13px 28px;border-radius:12px;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #a8701c,0 12px 30px rgba(232,163,61,.28)}
+  .btn.ghost{background:rgba(255,255,255,.04);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 24px rgba(0,0,0,.3);margin-left:10px}
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:760px){
+    .two{grid-template-columns:1fr}
+    .flow{flex-direction:column;align-items:center;gap:34px}
+    .node,.pair{max-width:420px;width:100%}
+    .node:not(:last-child):after,.pair:after{content:"\2193";right:auto;left:50%;top:auto;bottom:-31px;transform:translateX(-50%)}
+    .btn.ghost{margin:12px 0 0}
+  }
+  @media(prefers-reduced-motion:reduce){body{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="original_version2.html" aria-label="PreFile home">
+    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>Pre<span>File</span></div>
+  </a>
+  <a class="back" href="original_version2.html#team">&larr; Home</a>
+</div></nav>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">How it works</div>
+    <h1>Check the case before you file it</h1>
+    <p class="lead">When a borrower stops repaying, a bank can ask a tribunal to start insolvency proceedings. Before it does, someone must check the whole case file by hand. PreFile does that first pass, and people make every decision.</p>
+  </header>
+
+  <h2>The path of one case</h2>
+  <p class="sub">A case moves left to right. Green boxes are the points where a person must approve.</p>
+  <div class="flow">
+    <div class="node"><div class="n">Agent 1</div><h3>Intake</h3><p>Reads the case documents into a fact sheet. Every fact cites its document, page and exact quote.</p></div>
+    <div class="node human"><div class="n">Person · Check 1</div><h3>Officer confirms the facts</h3><p>A case with a missing fact is held back here.</p></div>
+    <div class="node"><div class="n">Agent 2</div><h3>Routing</h3><p>Checks the case can be filed under Section 7, then sends it on.</p></div>
+    <div class="pair">
+      <div class="node"><div class="n">Agent 3</div><h3>Consistency</h3><p>Compares documents and finds amounts that disagree.</p></div>
+      <div class="node"><div class="n">Agent 4</div><h3>Limitation</h3><p>Works out the time limit from the verified dates.</p></div>
+    </div>
+    <div class="node"><div class="n">Agent 5</div><h3>Report</h3><p>Rolls every result into one checklist: ready for officer review, warning or blocker.</p></div>
+    <div class="node human"><div class="n">Person · Check 2</div><h3>Legal officer decides</h3><p>Approves the case or overrides the checklist.</p></div>
+    <div class="node human"><div class="n">Person · Check 3</div><h3>Signatory files</h3><p>An authorised signatory files the case. PreFile never does.</p></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--amber)"></i>Agent: prepares and flags</span><span><i style="background:var(--green)"></i>Person: approves or decides</span></div>
+
+  <h2>What it uses</h2>
+  <p class="sub">All demo cases are synthetic. No real bank files or account details are used.</p>
+  <div class="two">
+    <div class="card"><h3>A language model, for reading</h3><p>The Intake agent uses it to read the documents and pull out dates and amounts. Each fact must come with a quote that supports it, otherwise it is rejected.</p></div>
+    <div class="card"><h3>Plain code, for the maths</h3><p>The Limitation agent works out time limits with ordinary tested code from the verified dates. The model only reads text; it never does the calculation.</p></div>
+    <div class="card"><h3>The case documents</h3><p>The loan agreement, notices and statements in one case file, in the form a bank would hold them.</p></div>
+    <div class="card"><h3>The fact sheet</h3><p>One shared record that each later agent builds on, so every result can be traced back to a quote.</p></div>
+  </div>
+
+  <h2>Where a person approves</h2>
+  <p class="sub">Three points, no exceptions.</p>
+  <div class="two">
+    <div class="card g"><h3>Check 1: the facts</h3><p>The stressed-asset officer confirms the fact sheet, including anything marked UNKNOWN.</p></div>
+    <div class="card g"><h3>Check 2: the case</h3><p>The legal officer reads the checklist and approves it or overrides it.</p></div>
+    <div class="card g"><h3>Check 3: the filing</h3><p>An authorised signatory files. PreFile says "ready for officer review", never "ready to file".</p></div>
+  </div>
+
+  <h2>Words you may not know</h2>
+  <ul class="gloss">
+    <li><b>NCLT</b>: the National Company Law Tribunal, the court where these cases are filed.</li>
+    <li><b>Section 7</b>: the part of India's insolvency law that lets a lender start proceedings against a borrower in default.</li>
+    <li><b>Limitation</b>: the legal time limit for filing. A claim made too late can be rejected.</li>
+    <li><b>Blocker</b>: a problem serious enough that the case must stop until a person fixes it.</li>
+  </ul>
+
+  <div class="cta"><a class="btn" href="login.html">Sign in / Sign up</a><a class="btn ghost" href="original_version2.html#contact">Contact us</a></div>
+</main>
+
+<footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files. This is not financial or legal advice.</div></footer>
+</body>
+</html>
