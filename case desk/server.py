@@ -84,7 +84,7 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/":
             self.send_response(302)
-            self.send_header("Location", "/original_version2.html")
+            self.send_header("Location", "/index.html")
             self.end_headers()
         elif url.path == "/api/me":
             u = self.user()

@@ -171,11 +171,11 @@
 // One entry per hotspot: box is [left, top, width, height] in % of the 16:9 stage.
 const WHO=[
  {box:[3,32,19,52],page:"agent-intake.html",role:"Agent 1",name:"Intake",solves:"Wrong or missing dates",text:"Reads the case documents into a fact sheet. Every fact cites the document, page and exact quote. A fact it cannot find is marked UNKNOWN and shown as a BLOCKER.",st:""},
- {box:[22,33,19,40],role:"Agent 2",name:"Routing",solves:"Case not fileable under Section 7",text:"Checks that the case can be filed under Section 7, then sends it to the Consistency and Limitation agents.",st:""},
- {box:[41.5,31,13,45],role:"Agent 3",name:"Consistency",solves:"Amounts that disagree",text:"Compares the documents and finds gaps and contradictions, such as two different claim amounts.",st:""},
- {box:[62.5,33,15.5,45],role:"Agent 4",name:"Limitation",solves:"Claims filed out of time",text:"Works out time limits from the verified dates, in plain tested code. The model only reads text.",st:""},
- {box:[78,32,20,52],role:"Agent 5",name:"Report",solves:"Checking spread over five or more files",text:"Rolls every result into one readiness checklist: READY FOR OFFICER REVIEW, WARNING or BLOCKER.",st:""},
- {box:[54.5,28,8,24],role:"The humans",name:"Officers check and decide",solves:"",text:"Check 1: the stressed-asset officer confirms the facts. Check 2: the legal officer approves or overrides. Check 3: an authorised signatory files. PreFile never says ready to file.",st:"",man:1}
+ {box:[22,33,19,40],page:"agent-routing.html",role:"Agent 2",name:"Routing",solves:"Case not fileable under Section 7",text:"Checks that the case can be filed under Section 7, then sends it to the Consistency and Limitation agents.",st:""},
+ {box:[41.5,31,13,45],page:"agent-consistency.html",role:"Agent 3",name:"Consistency",solves:"Amounts that disagree",text:"Compares the documents and finds gaps and contradictions, such as two different claim amounts.",st:""},
+ {box:[62.5,33,15.5,45],page:"agent-limitation.html",role:"Agent 4",name:"Limitation",solves:"Claims filed out of time",text:"Works out time limits from the verified dates, in plain tested code. The model only reads text.",st:""},
+ {box:[78,32,20,52],page:"agent-report.html",role:"Agent 5",name:"Report",solves:"Checking spread over five or more files",text:"Rolls every result into one readiness checklist: READY FOR OFFICER REVIEW, WARNING or BLOCKER.",st:""},
+ {box:[54.5,28,8,24],page:"agent-humans.html",role:"The humans",name:"Officers check and decide",solves:"",text:"Check 1: the stressed-asset officer confirms the facts. Check 2: the legal officer approves or overrides. Check 3: an authorised signatory files. PreFile never says ready to file.",st:"",man:1}
 ];
 const stage=document.getElementById("stage"),tip=document.getElementById("tip"),vid=document.getElementById("vid"),zoomer=document.getElementById("zoomer"),fade=document.getElementById("fade");
 let cur=null,leaving=false;
