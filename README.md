@@ -1,48 +1,86 @@
-# ISP-PROJECT-
-Creating Viable AI agents in the field of Finance with the help of vibe coding.
+# PreFile
 
-## PreFile: IBC pre-filing check (our chosen project)
+**Five AI agents that check a bank's defaulted-loan case before it is filed at the NCLT under Section 7 of the IBC.**
+The agents prepare and flag. People decide and file.
 
-Group 2, ISP project, due **23 December 2026**.
+Group 2, ISP Project 2026, Ahmedabad University.
 
-PreFile is five AI agents that check a bank's defaulted-loan case before it is filed at the NCLT under Section 7 of the IBC. The agents prepare and flag. The bank's people decide and file.
+![PreFile poster](docs/poster/prefile-workflow-poster.png)
+
+## The problem
+
+When a borrower stops repaying, a bank can ask the National Company Law Tribunal (NCLT) to start insolvency proceedings under Section 7 of the Insolvency and Bankruptcy Code (IBC). Before it does, a person checks the whole case by hand, across five or more documents: the loan agreement, sanction letter, account statement, recall notice and the NeSL record.
+
+One mistake can cost months. Three kinds of mistake matter most:
+
+| What goes wrong | Why it hurts |
+|---|---|
+| **Wrong or missing dates** | With no verified default date, no time limit can be worked out |
+| **Amounts that disagree** | The claim amount differs between documents in the same file |
+| **Claims filed out of time** | A claim outside the limitation period can be rejected |
+
+## How PreFile solves it
+
+One agent for each part of the problem. A case moves through them in order, and people approve at three points.
+
+```
+Intake -> Check 1 -> Routing -> Consistency + Limitation -> Report -> Check 2 -> Check 3
+             |
+             +-- missing data: the case stops here
+```
 
 | Agent | Job |
 |---|---|
-| Intake | Reads the documents and builds a fact sheet. Every fact cites document, page and exact quote |
-| Eligibility | Checks that the case can be filed under Section 7 |
-| Consistency | Finds gaps and contradictions between documents |
-| Limitation | Works out time limits from dates, in code |
-| Report | Rolls every result into one readiness checklist |
+| **1. Intake** | Reads the documents into a fact sheet. Every fact cites its document, page and exact quote. A fact it cannot find is marked UNKNOWN and shown as a BLOCKER |
+| **2. Routing** | Checks that the case can be filed under Section 7, then sends it on |
+| **3. Consistency** | Finds gaps and contradictions between documents, such as two different claim amounts |
+| **4. Limitation** | Works out time limits from the verified dates, in plain tested code. The model only reads text |
+| **5. Report** | Rolls every result into one readiness checklist: READY FOR OFFICER REVIEW, WARNING or BLOCKER |
 
-### Progress (updated 16 December 2026)
+| Human check | Who | Decides |
+|---|---|---|
+| **Check 1** | Stressed-asset officer | Confirms the facts. A case with a missing critical fact is held here |
+| **Check 2** | Legal officer | Approves the case, or overrides a result with a written reason |
+| **Check 3** | Authorised signatory | Files the case |
 
-| Part | State |
+## Principles
+
+- **Agents prepare and flag. People decide and file.**
+- **Every fact has a source.** A fact is kept only if its quote supports its value.
+- **No guessing.** A critical fact that is not found stays UNKNOWN and blocks the case.
+- **The maths is plain code.** Time limits are counted by ordinary code, not by the language model, so the same dates always give the same answer.
+- **PreFile never says "ready to file".** The most it says is "ready for officer review".
+
+## The website and case desk
+
+The `website design/` folder is the PreFile site: a home page, a page and an animation for each agent and for the human checks, how it works, our demo work, and an about page.
+
+The `case desk/` folder runs the five agents on an uploaded case and writes a report PDF. A small local server provides sign-up and sign-in. Accounts, uploaded cases and reports are stored in folders on the local computer, one per username. Nothing is sent to the internet.
+
+## Run it
+
+Needs Python 3 with `pypdf`, and the Edge browser for the report PDF. The code is on the [`agent-work`](https://github.com/princek-45/ISP-PROJECT-/tree/agent-work) branch.
+
+```
+cd "case desk"
+py server.py
+```
+
+Then open http://127.0.0.1:8000, create an account, upload a case as PDFs and press "Run the agents". The server only listens on the local computer. Tests: `py -m pytest tests` from the project root.
+
+## Repository
+
+| Folder | What is in it |
 |---|---|
-| Project docs (product, design, architecture, engineering, planning, decisions) | Written, in `docs/` |
-| Intake Agent | Built and tested on recorded model replies. **Live model run not done yet** |
-| Ten synthetic cases with planted defects, and a scorer | Built |
-| Offline Check 1 viewer (source-first split view) | Built |
-| Demo page of the whole flow | Built. Only Intake is real; the other four agents run illustrative demo logic |
-| Eligibility, Consistency, Limitation, Report agents | **Not built yet** |
-| Single command that runs all five | Not built yet |
-| Sourced legal rules sheet | Not started |
-| Deck fixes | Not done |
+| `intake.py`, `fields.py`, `score.py`, `report.py` | The Intake agent, the list of fields, the scorer and the results report |
+| `cases/` | Ten synthetic cases, each with five PDFs and an answer key |
+| `case desk/` | Runs all five agents on an uploaded case; accounts and the local server |
+| `website design/` | The website, with the animations and the poster |
+| `demo/` | The offline viewer and the demo page |
+| `tests/` | The automated tests |
+| `docs/` | Product, design, architecture, engineering, planning and decisions; the wireframes and the workflow poster |
 
-The agent code, cases and demo are in the group's local agent folder and are not in this repository yet.
-
-### What to know
-
-- All case data is synthetic. Results are from a synthetic test set, not real bank files.
-- No accuracy numbers exist yet, because the live model has not been run.
-- Demand is untested. No bank officer has been interviewed.
-- The result never says "ready to file". It says READY FOR OFFICER REVIEW, WARNING or BLOCKER.
-
-### Plan
-
-Seven days to 23 December, with the day-by-day table and owners in [docs/05-planning.md](docs/05-planning.md).
-
-### Docs
+## Docs
 
 1. [Product](docs/01-product.md)
 2. [Design](docs/02-design.md)
@@ -51,33 +89,20 @@ Seven days to 23 December, with the day-by-day table and owners in [docs/05-plan
 5. [Planning](docs/05-planning.md)
 6. [Decision log](docs/06-decision.md)
 
-### Wireframes
+Wireframes: [docs/wireframes/README.md](docs/wireframes/README.md). Poster: [PDF](docs/poster/prefile-workflow-poster.pdf).
 
-**See all screens at once: [docs/wireframes/README.md](docs/wireframes/README.md)**
+## Team
 
-[PreFile wireframes (A, B, C)](docs/wireframes/prefile-wireframes.html): three whole-product layouts. **B, guided steps, is chosen.** GitHub shows the file as code, so download it and open it in a browser.
+| Name | Role |
+|---|---|
+| Mohit Khatri | Agent building, website design |
+| Lakshmi Nepali | Agent building, wireframing |
+| Ravi Kishan | Agent building, planning |
+| Prince Kumar | Agent building, website design |
 
-Blank version of the chosen layout, to fill in: [PreFile wireframe B (empty)](docs/wireframes/prefile-wireframe-b-empty.html).
+Contact: Room 003, GICT Building, Ahmedabad University, Ahmedabad, 380006.
 
----
+## Good to know
 
-## Original project ideas
-
-IBC compliance AI agent 
-
-Problem statement - So it's a very lengthy process that makes banks face problems regarding default cases and complying with the provisions of the insolvency and bankruptcy.
-
-Reason for choosing- This process is very complex in nature and also involves complex legal requirements and lots of documentation process and as I learned about this recently and  I am very curious about how AI agents can make this work simplify that will reduce the compliance errors and will probably improve efficiency.
-
-Loan Disbursement AI agent 
-
-Problem- Often loan appraisal gets delayed due to incomplete documentation, requires verification and so many processes makes it difficult.
-
-Reason for choosing- As lending is an asset for the bank that earns them interest and it is one of the  major functions of the bank, I want to explore how AI agents can work in this process and make it an easy and fast process by identifying missing information and preparing reports for the bank officials to refer.
-
-
-SWIFT Payment verification AI agent 
-
-Problem- As this process involves international remittances that involve multiple procedures for the verification and requires regulatory compliance and also carry a risk of incorrect payment instructions.
-
-Reason to choose- I am interested in exploring this opportunity that I have learned in theory like how AI can reduce transaction failure and error and at the same time helps in identifying misconduct and discrepancies.
+- All case data is synthetic. No real bank, borrower or loan is used. Never enter real account details.
+- PreFile is a student project. It is not financial or legal advice. The three-year time limit used in the demo is an example, not the legal rule.
