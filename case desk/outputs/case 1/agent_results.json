@@ -1,0 +1,40 @@
+{
+  "case": "case 1",
+  "checked_on": "2026-12-18",
+  "overall": "BLOCKER",
+  "path": "BLOCKER",
+  "reader": "rule-based stand-in for the model (not live AI output); real verification code",
+  "agents": [
+    {
+      "agent": "Intake",
+      "result": "READY",
+      "reason": "All five critical fields have a verified source quote.",
+      "status": "real verification code, stand-in reader"
+    },
+    {
+      "agent": "Routing (Eligibility)",
+      "result": "WARNING",
+      "reason": "No draft affidavit found in the file. Officer to confirm it exists.",
+      "status": "illustrative demo logic, not a built agent, not legal advice"
+    },
+    {
+      "agent": "Consistency",
+      "result": "BLOCKER",
+      "reason": "Critical field has conflicting values across documents: claim_amount.",
+      "status": "illustrative demo logic, not a built agent, not legal advice"
+    },
+    {
+      "agent": "Limitation",
+      "result": "READY",
+      "reason": "Period ends 2027-03-14 (86 days left). Illustrative 3-year rule from the NeSL default date. Acknowledgments are not applied. The sourced rules sheet is pending.",
+      "status": "illustrative demo logic, not a built agent, not legal advice"
+    },
+    {
+      "agent": "Report",
+      "result": "BLOCKER",
+      "reason": "Collected the results above. Adds no facts.",
+      "status": "illustrative demo logic, not a built agent, not legal advice"
+    }
+  ],
+  "synthetic": true
+}

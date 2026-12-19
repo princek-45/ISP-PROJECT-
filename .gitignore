@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+results/
+
+# accounts and each account's own files stay on this computer
+case desk/accounts.db
+case desk/uploads/*/
+case desk/outputs/*/
+!case desk/uploads/case */
+!case desk/outputs/case */

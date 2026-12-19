@@ -1,0 +1,118 @@
+{
+  "case": "meridian",
+  "note": "synthetic test set, not real bank files. Dates ISO, amounts in rupees as digits.",
+  "facts": [
+    {
+      "field": "default_date",
+      "value": "2024-03-14",
+      "document": "nesl_form_d.pdf",
+      "page": 1,
+      "quote": "Date of default: 14 March 2024"
+    },
+    {
+      "field": "claim_amount",
+      "value": "418500000",
+      "document": "nesl_form_d.pdf",
+      "page": 1,
+      "quote": "Amount in default: Rs. 41,85,00,000"
+    },
+    {
+      "field": "loan_account_number",
+      "value": "WPB-TL-2019-0457",
+      "document": "sanction_letter.pdf",
+      "page": 1,
+      "quote": "Loan account number: WPB-TL-2019-0457"
+    },
+    {
+      "field": "nesl_record_date",
+      "value": "2024-03-18",
+      "document": "nesl_form_d.pdf",
+      "page": 1,
+      "quote": "Record date on NeSL: 18 March 2024"
+    },
+    {
+      "field": "npa_date",
+      "value": "2023-12-31",
+      "document": "recall_notice.pdf",
+      "page": 1,
+      "quote": "The above account was classified as a Non-Performing Asset on 31 December 2023."
+    },
+    {
+      "field": "recall_notice_date",
+      "value": "2024-03-09",
+      "document": "recall_notice.pdf",
+      "page": 1,
+      "quote": "Date: 09 March 2024"
+    },
+    {
+      "field": "borrower_name",
+      "value": "Meridian Textiles Pvt Ltd",
+      "document": "sanction_letter.pdf",
+      "page": 1,
+      "quote": "To: Meridian Textiles Pvt Ltd"
+    },
+    {
+      "field": "lender_name",
+      "value": "Western Plains Bank",
+      "document": "sanction_letter.pdf",
+      "page": 1,
+      "quote": "Western Plains Bank, Corporate Banking Branch, Ahmedabad"
+    },
+    {
+      "field": "sanctioned_amount",
+      "value": "500000000",
+      "document": "sanction_letter.pdf",
+      "page": 1,
+      "quote": "We are pleased to sanction a term loan of Rs. 50,00,00,000 (Rupees fifty crore only)."
+    },
+    {
+      "field": "disbursal_date",
+      "value": "2019-06-20",
+      "document": "loan_agreement.pdf",
+      "page": 1,
+      "quote": "The loan was disbursed on 20 June 2019."
+    },
+    {
+      "field": "interest_rate",
+      "value": "11.25",
+      "document": "sanction_letter.pdf",
+      "page": 1,
+      "quote": "Rate of interest: 11.25% per annum"
+    },
+    {
+      "field": "last_part_payment_date",
+      "value": "2022-06-30",
+      "document": "account_statement.pdf",
+      "page": 1,
+      "quote": "Part payment received on 30 June 2022"
+    },
+    {
+      "field": "last_acknowledgment_date",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null
+    },
+    {
+      "field": "security_or_guarantor",
+      "value": "first charge on the plant and machinery at Surat; personal guarantee of Mr R. Mehta",
+      "document": "loan_agreement.pdf",
+      "page": 2,
+      "quote": "Security: first charge on the plant and machinery at Surat; personal guarantee of Mr R. Mehta."
+    },
+    {
+      "field": "affidavit_present",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null
+    },
+    {
+      "field": "nesl_form_c_present",
+      "value": "true",
+      "document": "nesl_form_d.pdf",
+      "page": 1,
+      "quote": "Form C submitted by Western Plains Bank on 02 February 2024"
+    }
+  ]
+}

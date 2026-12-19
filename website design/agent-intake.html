@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intake agent | PreFile</title>
+<meta name="description" content="The Intake agent reads a loan case file into a fact sheet. Every fact cites its document, page and exact quote.">
+<style>
+  :root{--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#e5604f;--text:#eef2fa;--muted:#9aa8c0;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1)}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font:18px/1.6 system-ui,"Segoe UI",sans-serif;overflow-x:hidden;animation:arrive .8s cubic-bezier(.2,.7,.2,1) both}
+  body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 15% -5%,rgba(232,163,61,.14),transparent 60%),radial-gradient(900px 600px at 90% 10%,rgba(43,182,115,.10),transparent 60%),var(--bg)}
+  @keyframes arrive{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,18,32,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:32px;height:68px;max-width:1180px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+  .logo span{color:var(--amber)}
+  .back{margin-left:auto;color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--text)}
+  a:focus-visible,video:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  header{text-align:center;padding:56px 0 28px}
+  .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1{font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:6px 0 12px}
+  .lead{color:var(--muted);max-width:640px;margin:0 auto 14px}
+  .st{display:inline-block;font-size:13px;font-weight:800;padding:3px 12px;border-radius:999px;background:rgba(43,182,115,.16);color:var(--green)}
+  .player{border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px rgba(0,0,0,.55),0 0 0 8px rgba(255,255,255,.025);aspect-ratio:16/9;background:#000}
+  .player video{width:100%;height:100%;display:block;object-fit:cover}
+  h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;margin:64px 0 18px;text-align:center}
+  .steps{list-style:none;padding:0;display:grid;gap:14px;counter-reset:s}
+  .steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 24px 20px 72px;position:relative}
+  .steps li:before{content:counter(s);position:absolute;left:22px;top:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(232,163,61,.15);color:var(--amber);font-weight:800}
+  .steps b{display:block;font-size:20px}.steps span{color:var(--muted);font-size:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+  .card h3{font-size:20px;margin-bottom:6px}.card p{color:var(--muted);font-size:16px}
+  .card.no h3{color:#ffb4a9}
+  .cta{text-align:center;margin-top:48px}
+  .btn{display:inline-block;background:var(--amber);color:#1a1204;font-weight:700;font-size:17px;padding:13px 28px;border-radius:12px;text-decoration:none}
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:700px){.two{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){body{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="original_version2.html" aria-label="PreFile home">
+    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>Pre<span>File</span></div>
+  </a>
+  <a class="back" href="original_version2.html#team">&larr; All agents</a>
+</div></nav>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Agent 1</div>
+    <h1>Intake</h1>
+    <p class="lead">Reads the case documents into a fact sheet. Every fact cites the document, page and exact quote.</p>
+  </header>
+
+  <div class="player">
+    <video id="v" src="intake.mp4" muted loop playsinline controls preload="metadata" aria-label="Animation: the Intake robot reads a case file and builds a fact sheet"></video>
+  </div>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Reads the case file</b><span>Every page of every document in the case is read.</span></li>
+    <li><b>Picks out the facts</b><span>Dates and amounts that matter for the filing are pulled out.</span></li>
+    <li><b>Cites the source</b><span>Each fact carries its document, page and the exact quote it came from. A quote that does not support the value is rejected.</span></li>
+    <li><b>Flags what is missing</b><span>A fact it cannot find is marked UNKNOWN and shown as a BLOCKER, so a person sees the gap at Check 1.</span></li>
+  </ol>
+
+  <h2>What it solves, and what it leaves alone</h2>
+  <div class="two">
+    <div class="card"><h3>Solves</h3><p>Wrong or missing dates. Without a verified default date, no time limit can be worked out.</p></div>
+    <div class="card no"><h3>Does not</h3><p>Decide anything or file anything. The stressed-asset officer confirms the fact sheet at Check 1.</p></div>
+  </div>
+
+  <div class="cta"><a class="btn" href="original_version2.html#team">Back to all agents</a></div>
+</main>
+
+<footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files.</div></footer>
+
+<script>
+// Autoplay the animation unless the visitor asked for reduced motion; the controls stay either way.
+const v=document.getElementById("v");
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)v.play().catch(()=>{});
+</script>
+</body>
+</html>

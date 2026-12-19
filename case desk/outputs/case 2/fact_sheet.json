@@ -1,0 +1,149 @@
+{
+  "facts": [
+    {
+      "field": "default_date",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "low",
+      "status": "UNKNOWN"
+    },
+    {
+      "field": "claim_amount",
+      "value": "264000000",
+      "document": "account statement.pdf",
+      "page": 1,
+      "quote": "Amount in default as on 14 May 2024: Rs. 26,40,00,000",
+      "confidence": "high"
+    },
+    {
+      "field": "claim_amount",
+      "value": "264000000",
+      "document": "nesl record (form d).pdf",
+      "page": 1,
+      "quote": "Amount in default: Rs. 26,40,00,000",
+      "confidence": "high"
+    },
+    {
+      "field": "loan_account_number",
+      "value": "SYN-TL-2022-0002",
+      "document": "loan agreement.pdf",
+      "page": 1,
+      "quote": "Loan account number: SYN-TL-2022-0002",
+      "confidence": "high"
+    },
+    {
+      "field": "loan_account_number",
+      "value": "SYN-TL-2022-0002",
+      "document": "sanction letter.pdf",
+      "page": 1,
+      "quote": "Loan account number: SYN-TL-2022-0002",
+      "confidence": "high"
+    },
+    {
+      "field": "nesl_record_date",
+      "value": "2024-05-14",
+      "document": "nesl record (form d).pdf",
+      "page": 1,
+      "quote": "Record date on NeSL: 14 May 2024",
+      "confidence": "high"
+    },
+    {
+      "field": "npa_date",
+      "value": "2024-08-08",
+      "document": "account statement.pdf",
+      "page": 2,
+      "quote": "classified as NPA on 8 August 2024",
+      "confidence": "high"
+    },
+    {
+      "field": "recall_notice_date",
+      "value": "2024-05-12",
+      "document": "recall notice.pdf",
+      "page": 1,
+      "quote": "Date: 12 May 2024",
+      "confidence": "high"
+    },
+    {
+      "field": "borrower_name",
+      "value": "Sundar Agro Foods Pvt Ltd",
+      "document": "nesl record (form d).pdf",
+      "page": 1,
+      "quote": "Debtor: Sundar Agro Foods Pvt Ltd",
+      "confidence": "high"
+    },
+    {
+      "field": "lender_name",
+      "value": "Synthetic Eastern Finance",
+      "document": "nesl record (form d).pdf",
+      "page": 1,
+      "quote": "Creditor: Synthetic Eastern Finance",
+      "confidence": "high"
+    },
+    {
+      "field": "sanctioned_amount",
+      "value": "250000000",
+      "document": "sanction letter.pdf",
+      "page": 1,
+      "quote": "term loan of Rs. 25,00,00,000",
+      "confidence": "high"
+    },
+    {
+      "field": "disbursal_date",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "high"
+    },
+    {
+      "field": "interest_rate",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "high"
+    },
+    {
+      "field": "last_part_payment_date",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "high"
+    },
+    {
+      "field": "last_acknowledgment_date",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "high"
+    },
+    {
+      "field": "security_or_guarantor",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "high"
+    },
+    {
+      "field": "affidavit_present",
+      "value": null,
+      "document": null,
+      "page": null,
+      "quote": null,
+      "confidence": "high"
+    },
+    {
+      "field": "nesl_form_c_present",
+      "value": "true",
+      "document": "nesl record (form d).pdf",
+      "page": 1,
+      "quote": "Form C submitted by Synthetic Eastern Finance on 12 May 2024",
+      "confidence": "high"
+    }
+  ]
+}

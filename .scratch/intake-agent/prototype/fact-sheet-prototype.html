@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>PROTOTYPE (throwaway): Fact sheet / Check 1 screen</title>
+<!-- PROTOTYPE, wipe me. Question: what should the Fact sheet look like to the Stressed-asset officer in Check 1?
+     Three variants, switch with the bottom bar, the arrow keys, or ?variant=A|B|C. Data is synthetic (Meridian Textiles / Western Plains Bank). -->
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#1d2433;background:#f5f6f8;padding-bottom:70px}
+h1{font-size:18px;margin:0}.top{padding:14px 24px;background:#fff;border-bottom:1px solid #dde1e8}.top small{color:#667}
+.wrap{padding:20px 24px;max-width:1100px;margin:auto}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.ok{background:#dff3e4;color:#17692f}.low{background:#fff0c9;color:#8a5a00}.unk{background:#fbdada;color:#a21b1b}.conf{background:#e5e0fb;color:#4b2fb0}.crit{background:#1d2433;color:#fff}
+q,.quote{font-family:Consolas,monospace;font-size:12.5px;background:#f0f2f6;padding:2px 6px;border-radius:4px;quotes:none}
+button{font:inherit;cursor:pointer}
+#bar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#111;color:#fff;border-radius:24px;padding:6px 10px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 16px #0005;z-index:9}
+#bar button{background:#333;color:#fff;border:0;border-radius:50%;width:30px;height:30px}
+.note{color:#667;font-size:12px}
+/* A */
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dde1e8}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eceff3;vertical-align:top}
+th{background:#eef0f4;font-size:12px;text-transform:uppercase;letter-spacing:.04em}tr.row{cursor:pointer}tr.row:hover{background:#f8f9fb}tr.detail td{background:#fafbfc}
+/* B */
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:16px}.pane{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;max-height:75vh;overflow:auto}
+.doc{white-space:pre-wrap;font-family:Georgia,serif;font-size:13.5px}mark{background:#ffe066;padding:0 2px}mark.bad{background:#ffb3b3}
+.fact{padding:8px;border-radius:6px;cursor:pointer;border:1px solid transparent}.fact:hover{background:#f3f5f9}.fact.sel{border-color:#1d2433;background:#f3f5f9}
+.tabs button{border:1px solid #ccd;background:#fff;border-radius:6px 6px 0 0;padding:4px 10px}.tabs button.on{background:#1d2433;color:#fff}
+/* C */
+.prog{height:8px;background:#dde1e8;border-radius:4px;overflow:hidden;margin:8px 0 18px}.prog i{display:block;height:100%;background:#2e7d4f}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:24px;max-width:700px;margin:auto}
+.big{font-size:28px;font-weight:700;margin:6px 0}.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.actions button{padding:8px 16px;border-radius:6px;border:1px solid #1d2433;background:#fff}.actions button.p{background:#1d2433;color:#fff}
+.verdict{margin-top:14px;padding:12px 16px;border-radius:8px;font-weight:600}
+</style></head><body>
+<div class="top"><h1>Check 1: Fact sheet <small>&nbsp;Meridian Textiles Pvt Ltd v Western Plains Bank · synthetic test case, not a real bank file</small></h1></div>
+<div class="wrap" id="root"></div>
+<div id="bar"><button onclick="go(-1)">&larr;</button><span id="lab"></span><button onclick="go(1)">&rarr;</button></div>
+<script>
+// status: ok | low (quote failed code check) | conflict (documents disagree) | null (not stated) ; critical => UNKNOWN when null/failed
+const D={
+ "recall.pdf":"WESTERN PLAINS BANK\nRECALL NOTICE\n\nDate: 09 March 2024\nTo: Meridian Textiles Pvt Ltd\nLoan account number: WPB-TL-2019-0457\n\nWe hereby recall the term loan sanctioned on 12 June 2019 and demand the outstanding amount of Rs. 41,85,00,000 (Rupees forty one crore eighty five lakh only).\nThe account was classified as NPA on 31 December 2023.",
+ "nesl_form_d.pdf":"NeSL RECORD OF DEFAULT (Form D)\n\nDebtor: Meridian Textiles Pvt Ltd\nCreditor: Western Plains Bank\nDate of default: 14 March 2024\nAmount in default: Rs. 41,20,00,000\nLoan account: WPB-TL-2019-0457",
+ "sanction.pdf":"SANCTION LETTER\n\nWestern Plains Bank sanctions to Meridian Textiles Pvt Ltd a term loan of Rs. 50,00,00,000.\nRate of interest: 11.25% per annum.\nSecurity: first charge on plant at Surat; personal guarantee of Mr R. Mehta.\nDisbursed on 20 June 2019.",
+ "statement.pdf":"ACCOUNT STATEMENT WPB-TL-2019-0457\n\n... \n(no part payment entries after 2022)\n",
+ "affidavit.pdf":"AFFIDAVIT UNDER SECTION 7(3)(c)\nI, Authorised Signatory of Western Plains Bank, affirm that no proceeding is pending against the corporate debtor ..."};
+const F=[
+ {f:"default_date",v:"14 Mar 2024",d:"nesl_form_d.pdf",p:1,q:"Date of default: 14 March 2024",s:"ok",c:1},
+ {f:"claim_amount",v:"Rs. 41,20,00,000",d:"nesl_form_d.pdf",p:1,q:"Amount in default: Rs. 41,20,00,000",s:"conflict",c:1,alt:{v:"Rs. 41,85,00,000",d:"recall.pdf",p:1,q:"outstanding amount of Rs. 41,85,00,000"}},
+ {f:"loan_account_number",v:"WPB-TL-2019-0457",d:"recall.pdf",p:1,q:"Loan account number: WPB-TL-2019-0457",s:"ok",c:1},
+ {f:"nesl_record_date",v:null,d:null,p:null,q:null,s:"null",c:1},
+ {f:"npa_date",v:"31 Dec 2023",d:"recall.pdf",p:1,q:"classified as NPA on 31 December 2023",s:"ok",c:1},
+ {f:"recall_notice_date",v:"09 Mar 2024",d:"recall.pdf",p:1,q:"Date: 09 March 2024",s:"ok"},
+ {f:"borrower_name",v:"Meridian Textiles Pvt Ltd",d:"sanction.pdf",p:1,q:"Meridian Textiles Pvt Ltd a term loan",s:"ok"},
+ {f:"lender_name",v:"Western Plains Bank",d:"sanction.pdf",p:1,q:"Western Plains Bank sanctions",s:"ok"},
+ {f:"sanctioned_amount",v:"Rs. 50,00,00,000",d:"sanction.pdf",p:1,q:"term loan of Rs. 50,00,00,000",s:"ok"},
+ {f:"disbursal_date",v:"12 Jun 2019",d:"sanction.pdf",p:1,q:"Disbursed on 12 June 2019",s:"low",why:"Quote not found word for word (document says 20 June 2019)"},
+ {f:"interest_rate",v:"11.25% p.a.",d:"sanction.pdf",p:1,q:"Rate of interest: 11.25% per annum",s:"ok"},
+ {f:"last_part_payment_date",v:null,d:null,p:null,q:null,s:"null"},
+ {f:"last_acknowledgment_date",v:null,d:null,p:null,q:null,s:"null"},
+ {f:"security_or_guarantor",v:"First charge on plant at Surat; guarantee of Mr R. Mehta",d:"sanction.pdf",p:1,q:"first charge on plant at Surat; personal guarantee of Mr R. Mehta",s:"ok"},
+ {f:"affidavit_present",v:"Yes",d:"affidavit.pdf",p:1,q:"AFFIDAVIT UNDER SECTION 7(3)(c)",s:"ok"},
+ {f:"nesl_form_c_present",v:"No",d:null,p:null,q:null,s:"null"}
+];
+// what the officer must look at: critical null/failed = UNKNOWN blocker, conflicts, low confidence
+const unk=x=>x.c&&(x.s==="null"||x.s==="low");
+const needs=x=>unk(x)||x.s==="conflict"||x.s==="low";
+const chip=x=>unk(x)?'<span class="chip unk">UNKNOWN (blocker)</span>':x.s==="conflict"?'<span class="chip conf">2 values conflict</span>':x.s==="low"?'<span class="chip low">low confidence</span>':x.s==="null"?'<span class="chip" style="background:#eee">not stated</span>':'<span class="chip ok">verified</span>';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const val=x=>x.v==null?'<i style="color:#999">empty</i>':esc(x.v);
+const V=["A","B","C"],N={A:"Ledger table",B:"Source-first split view",C:"One-at-a-time review"};
+let cur=(new URLSearchParams(location.search).get("variant")||"A").toUpperCase();
+const st={open:{},sel:F[1],doc:"nesl_form_d.pdf",i:0,ack:{}};
+function A(){
+ const rows=[...F].sort((a,b)=>(!!b.c-!!a.c)).map((x,i)=>`<tr class="row" onclick="st.open['${x.f}']=!st.open['${x.f}'];draw()"><td>${x.c?'<span class="chip crit">critical</span>':''}</td><td><b>${x.f}</b></td><td>${val(x)}</td><td>${chip(x)}</td><td class="note">${x.d?x.d+' p.'+x.p:''}</td></tr>`
+ +(st.open[x.f]?`<tr class="detail"><td></td><td colspan="4">${x.q?`<q>${esc(x.q)}</q>`:'<span class="note">No quote: the documents do not state this.</span>'}${x.why?`<div class="note">${x.why}</div>`:''}${x.alt?`<div style="margin-top:6px">Other value: <b>${x.alt.v}</b> from ${x.alt.d} p.${x.alt.p}: <q>${esc(x.alt.q)}</q></div>`:''}</td></tr>`:'')).join("");
+ const b=F.filter(unk).length;
+ return `<p><b>${b} blocker${b==1?'':'s'}</b> · ${F.filter(x=>x.s==="conflict").length} conflict · ${F.filter(x=>x.s==="low").length} low confidence · click a row for its quote</p><table><tr><th></th><th>Field</th><th>Value</th><th>Status</th><th>Source</th></tr>${rows}</table>`;}
+function B(){
+ const hl=(t,q,bad)=>{const i=q?t.indexOf(q):-1;return i<0?esc(t):esc(t.slice(0,i))+`<mark class="${bad}">`+esc(q)+'</mark>'+esc(t.slice(i+q.length));};
+ const s=st.sel,docText=D[st.doc];
+ const tabs=Object.keys(D).map(k=>`<button class="${k==st.doc?'on':''}" onclick="st.doc='${k}';draw()">${k}</button>`).join("");
+ const q=(s.d==st.doc?s.q:(s.alt&&s.alt.d==st.doc?s.alt.q:null));
+ const list=F.map(x=>`<div class="fact ${x===st.sel?'sel':''}" onclick="st.sel=F.find(y=>y.f==='${x.f}');st.doc=st.sel.d||st.doc;draw()"><b>${x.f}</b> ${chip(x)}<br>${val(x)}</div>`).join("");
+ return `<div class="split"><div class="pane"><div class="tabs">${tabs}</div><div class="doc" style="margin-top:8px">${hl(docText,q,s.s==='low'?'bad':'')}</div>${q?'':'<p class="note">Selected fact has no quote in this document.</p>'}</div><div class="pane">${list}</div></div>`;}
+function C(){
+ const q=F.filter(needs),done=Object.keys(st.ack).length,x=q[Math.min(st.i,q.length-1)];
+ const all=q.every(y=>st.ack[y.f]);
+ return `<div class="card"><div class="note">Items needing you: ${done} of ${q.length} resolved</div><div class="prog"><i style="width:${done/q.length*100}%"></i></div>
+ <div>${x.c?'<span class="chip crit">critical</span> ':''}${chip(x)}</div><div class="note" style="margin-top:10px">${x.f}</div><div class="big">${val(x)}</div>
+ ${x.q?`<div>Source: ${x.d} p.${x.p}<br><q>${esc(x.q)}</q></div>`:'<div class="note">Not found in any document.</div>'}
+ ${x.why?`<p class="note">${x.why}</p>`:''}${x.alt?`<div style="margin-top:8px">Also found: <b>${x.alt.v}</b> in ${x.alt.d} p.${x.alt.p}<br><q>${esc(x.alt.q)}</q></div>`:''}
+ <div class="actions"><button class="p" onclick="st.ack['${x.f}']='confirmed';nxt()">${x.alt?'Use '+esc(x.v):'Confirm value'}</button>${x.alt?`<button onclick="st.ack['${x.f}']='alt';nxt()">Use ${esc(x.alt.v)}</button>`:''}<button onclick="st.ack['${x.f}']='unknown';nxt()">Leave UNKNOWN</button><button onclick="st.i=(st.i+1)%${q.length};draw()">Skip</button></div>
+ <div class="note" style="margin-top:10px">${st.ack[x.f]?'You chose: '+st.ack[x.f]:''}</div></div>
+ <div class="verdict" style="max-width:700px;margin:16px auto;background:${all&&!Object.values(st.ack).includes('unknown')?'#dff3e4':'#fbdada'}">${all?(Object.values(st.ack).includes('unknown')?'BLOCKER remains: a critical field is UNKNOWN':'Check 1 complete. Case moves to the Consistency Agent.'):'Check 1 not complete.'}</div>`;}
+function nxt(){const q=F.filter(needs);st.i=Math.min(st.i+1,q.length-1);draw();}
+function draw(){document.getElementById("root").innerHTML={A,B,C}[cur]();document.getElementById("lab").textContent=cur+" ("+N[cur]+")";}
+function go(d){cur=V[(V.indexOf(cur)+d+V.length)%V.length];draw();try{history.replaceState(null,"","?variant="+cur)}catch(e){}}
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1);});
+if(!V.includes(cur))cur="A";draw();
+</script></body></html>

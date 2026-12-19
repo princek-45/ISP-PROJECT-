@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our demo work | PreFile</title>
+<meta name="description" content="How we tested PreFile, what it scored, what it gets wrong, and the limits we set.">
+<style>
+  :root{--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#e5604f;--text:#eef2fa;--muted:#9aa8c0;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1)}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font:18px/1.6 system-ui,"Segoe UI",sans-serif;overflow-x:hidden;animation:arrive .8s cubic-bezier(.2,.7,.2,1) both}
+  body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 15% -5%,rgba(232,163,61,.14),transparent 60%),radial-gradient(900px 600px at 90% 10%,rgba(43,182,115,.10),transparent 60%),var(--bg)}
+  @keyframes arrive{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,18,32,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:32px;height:68px;max-width:1180px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+  .logo span{color:var(--amber)}.logo svg{filter:drop-shadow(0 4px 10px rgba(232,163,61,.4))}
+  .back{margin-left:auto;color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--text)}
+  a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  header{text-align:center;padding:56px 0 8px}
+  .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1{font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-.03em;margin:6px 0 14px}
+  .lead{color:var(--muted);max-width:680px;margin:0 auto}
+  h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;margin:64px 0 8px;text-align:center}
+  .sub{color:var(--muted);text-align:center;max-width:660px;margin:0 auto 28px;font-size:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.35)}
+  .big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .big small{font-size:20px;color:var(--muted);font-weight:600}
+  .card h3{font-size:18px;margin:6px 0 4px}.card p{color:var(--muted);font-size:15px;line-height:1.5}
+  .g{color:var(--green)}.a{color:var(--amber)}.r{color:#ffb4a9}
+  .note{color:var(--muted);font-size:14px;text-align:center;margin-top:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .list{list-style:none;padding:0;display:grid;gap:12px}
+  .list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:16px;color:var(--muted)}
+  .list li b{color:var(--text)}
+  .warn li{border-color:rgba(229,96,79,.3)}.ok li{border-color:rgba(43,182,115,.3)}
+  .disc{margin-top:64px;text-align:center;border:1px solid rgba(232,163,61,.3);background:rgba(232,163,61,.06);border-radius:18px;padding:22px;font-size:16px;color:var(--muted)}
+  .disc b{color:var(--text)}
+  .cta{text-align:center;margin-top:40px}
+  .btn{display:inline-block;background:linear-gradient(180deg,#f2b552,#e8a33d 55%,#d4912c);color:#1a1204;font-weight:700;font-size:17px;padding:13px 28px;border-radius:12px;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #a8701c,0 12px 30px rgba(232,163,61,.28)}
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){body{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="original_version2.html" aria-label="PreFile home">
+    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>Pre<span>File</span></div>
+  </a>
+  <a class="back" href="original_version2.html#team">&larr; Home</a>
+</div></nav>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Our demo work</div>
+    <h1>What we tested, and what we found</h1>
+    <p class="lead">Here is how we checked our demo, the scores from our first test run, and the areas we are still improving.</p>
+  </header>
+
+  <h2>The scores</h2>
+  <p class="sub">We ran the reading step on ten synthetic cases whose correct answers we already knew.</p>
+  <div class="stats">
+    <div class="card"><div class="big a">99<small> / 160</small></div><h3>Facts read correctly</h3><p>About 62%. A fact counts when its value matches the answer key.</p></div>
+    <div class="card"><div class="big a">56<small> / 139</small></div><h3>Quotes that matched the source</h3><p>About 40%. Each fact must point to the exact words it came from.</p></div>
+    <div class="card"><div class="big g">40<small> / 50</small></div><h3>Critical facts handled correctly</h3><p>80%. A critical fact is right, or is honestly marked UNKNOWN when it is missing.</p></div>
+    <div class="card"><div class="big g">0</div><h3>Missing facts wrongly filled in</h3><p>Where a critical fact was planted as missing, the demo never made one up.</p></div>
+  </div>
+  <div class="stats" style="margin-top:18px">
+    <div class="card"><div class="big">0.01<small> s</small></div><h3>Speed: reading a case</h3><p>Reading and checking all five documents. The report PDF adds about 2.5 seconds.</p></div>
+    <div class="card"><div class="big">Rs 0</div><h3>Cost per case</h3><p>The demo's reader runs on this computer. It makes no paid calls.</p></div>
+  </div>
+  <p class="note">Measured on 18 December 2026 with the demo's rule-based reader. All ten cases are synthetic, not real bank files.</p>
+
+  <h2>How we tested it</h2>
+  <p class="sub">The method is simple, so you can judge it yourself.</p>
+  <ul class="list">
+    <li><b>Ten invented cases.</b> Each has five documents and one planted problem, such as a missing date, two different claim amounts or a wrong sanctioned amount.</li>
+    <li><b>An answer key for each.</b> It lists every fact that should be found, with the document and page it sits on.</li>
+    <li><b>A scorer.</b> It compares what the reading step found with the key: values, quotes, and whether a missing critical fact was left as UNKNOWN.</li>
+    <li><b>Automated tests.</b> The project's tests run on every save, covering the verification rules and the accounts on this site.</li>
+  </ul>
+
+  <h2>Where we are still improving</h2>
+  <p class="sub">The gaps we found in the same run. Finding them is the point of testing.</p>
+  <ul class="list warn">
+    <li><b>Reading accuracy is a work in progress.</b> About 62% of facts were read correctly and about 40% of quotes matched. The demo's reader is rule-based, so documents worded in ways it was not written for are the main gap.</li>
+    <li><b>The NPA date is our biggest gap.</b> The reader did not pick it up in the 9 cases that contain it. This is why the Meridian case stops at Check 1: when a critical fact is missing, the case is held for a person rather than guessed.</li>
+    <li><b>Conflicts are not always caught at the reading step.</b> In the case with two different claim amounts, the reader found one of them.</li>
+    <li><b>A live AI model is the next step to score.</b> The numbers above are for the rule-based reader. We will share model accuracy once we have measured it.</li>
+    <li><b>The time limit is an example.</b> The three-year period used in the demo is not the legal rule. Real limitation rules will come from a sourced rules sheet.</li>
+  </ul>
+
+  <h2>Controls and limits</h2>
+  <p class="sub">What PreFile is allowed to do, and what it is not.</p>
+  <ul class="list ok">
+    <li><b>It prepares and flags. It never decides or files.</b> An officer confirms the facts, a legal officer approves or overrides, and an authorised signatory files.</li>
+    <li><b>Wording:</b> the most it says is "ready for officer review", never "ready to file".</li>
+    <li><b>No guessing.</b> A critical fact it cannot find is shown as UNKNOWN and blocks the case.</li>
+    <li><b>Every fact needs proof.</b> A fact is kept only if the quote it cites supports its value.</li>
+    <li><b>Synthetic data only.</b> The site asks visitors never to enter real account details.</li>
+    <li><b>Data stays on this computer.</b> Accounts and files are stored locally, passwords are stored scrambled, and an account locks for five minutes after five wrong tries.</li>
+    <li><b>Upload limits.</b> PDF, PNG or JPG files only, up to 20 MB each.</li>
+  </ul>
+
+  <div class="disc"><b>Not financial or legal advice.</b> PreFile is a student project (Group 2, ISP 2026). Its results are checks for a person to review. They do not tell anyone what to do or whether to file a case.</div>
+
+  <div class="cta"><a class="btn" href="login.html">Sign in / Sign up</a></div>
+</main>
+
+<footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files.</div></footer>
+</body>
+</html>
