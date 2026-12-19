@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>PreFile wireframe v2: customer and staff</title><style>
+:root{--ink:#eef2fa;--mut:#9aa8c0;--line:rgba(255,255,255,.1);--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#ff8f80;--card:#111b30;--card2:#0f1830;--on:#1a1204}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);width:1280px}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 15% -5%,rgba(232,163,61,.14),transparent 60%),radial-gradient(900px 600px at 90% 10%,rgba(43,182,115,.10),transparent 60%),var(--bg)}
+.scr{display:none}.scr.on{display:block}
+header{background:rgba(11,18,32,.9);border-bottom:1px solid var(--line)}
+.nav{padding:12px 40px;display:flex;align-items:center;gap:26px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:10px}.logo i{font-style:normal;color:var(--amber)}
+.nav a{color:var(--mut);font-size:14px}.nav a.on{color:var(--ink);font-weight:600;border-bottom:2px solid var(--amber);padding-bottom:3px}.sp{flex:1}
+.role{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(43,182,115,.16);color:var(--green)}.role.staff{background:rgba(232,163,61,.18);color:var(--amber)}
+.avatar{width:32px;height:32px;border-radius:50%;background:rgba(232,163,61,.18);color:var(--amber);display:grid;place-items:center;font-weight:700;font-size:13px}
+.out{border:1px solid var(--line);border-radius:8px;padding:5px 14px;color:var(--mut);font-size:14px}
+.banner{background:rgba(232,163,61,.12);color:#f0b95a;text-align:center;font-size:13px;padding:6px;border-bottom:1px solid rgba(232,163,61,.25)}
+.note{background:rgba(255,255,255,.05);border-bottom:1px solid var(--line);color:var(--mut);font-size:13px;padding:7px 40px}.note b{color:var(--ink)}
+main{padding:28px 40px 44px}
+h1{font-size:26px;letter-spacing:-.02em;margin-bottom:4px}h2{font-size:18px;margin-bottom:6px}h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.sub{color:var(--mut);margin-bottom:18px}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.btn{display:inline-block;font-weight:600;padding:9px 18px;border-radius:9px;border:1px solid rgba(255,255,255,.2);color:var(--ink)}
+.btn.p{background:var(--amber);border-color:var(--amber);color:var(--on)}.btn.g{background:var(--green);border-color:var(--green);color:#04170d}.btn.sm{padding:3px 10px;font-size:13px}.btn.off{opacity:.4}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.READY,.ok{background:rgba(43,182,115,.16);color:var(--green)}.WARNING,.warn{background:rgba(232,163,61,.16);color:#f0b95a}.BLOCKER,.bad{background:rgba(229,96,79,.17);color:var(--red)}.neu{background:rgba(255,255,255,.08);color:var(--mut)}
+.field{margin-top:14px}.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}.inp{background:var(--card2);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 12px;color:var(--mut)}
+.drop{border:2px dashed rgba(232,163,61,.45);background:rgba(232,163,61,.05);border-radius:12px;padding:34px;text-align:center;color:var(--mut)}.drop b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.dl{list-style:none;padding:0}.dl li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.dl li:last-child{border:0}
+.yes:before{content:"\2713  ";color:var(--green);font-weight:700}.no:before{content:"\25CB  ";color:var(--mut)}
+table{width:100%;border-collapse:collapse}th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}tr:last-child td{border:0}
+.stepper{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.stepper div{flex:1;padding:14px;display:flex;gap:10px;align-items:center;border-right:1px solid var(--line);color:var(--mut);font-size:14px}.stepper div:last-child{border:0}
+.stepper b{width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;border:1px solid var(--line);flex:none}
+.stepper small{display:block;font-size:12px;color:var(--mut)}
+.stepper .done{color:var(--ink)}.stepper .done b{background:var(--green);color:#04170d;border-color:var(--green)}
+.stepper .now{background:rgba(232,163,61,.1);color:var(--ink);font-weight:600}.stepper .now b{background:var(--amber);color:var(--on);border-color:var(--amber)}
+.stepper .stop{background:rgba(229,96,79,.1);color:var(--ink);font-weight:600}.stepper .stop b{background:#e5604f;color:#fff;border-color:#e5604f}
+.callout{border-radius:12px;padding:14px 16px;border:1px solid;margin-bottom:18px}
+.callout.bad{background:rgba(229,96,79,.12);border-color:rgba(229,96,79,.45);color:var(--ink)}.callout.ok{background:rgba(43,182,115,.1);border-color:rgba(43,182,115,.35)}.callout.warn{background:rgba(232,163,61,.1);border-color:rgba(232,163,61,.35)}
+.callout b{display:block;font-size:16px}.callout span{color:var(--mut);font-size:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.tile b{font-size:28px;display:block;line-height:1.1}.tile span{color:var(--mut);font-size:13px}
+.lay{display:grid;grid-template-columns:270px 1fr;gap:18px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px}.case small{display:block;color:var(--mut);font-size:12px}.case.sel{border:2px solid var(--amber);background:rgba(232,163,61,.1)}.case.offc{opacity:.5}
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}
+.doc{font-family:Georgia,serif;font-size:14px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:14px;line-height:1.8}mark{background:var(--amber);color:var(--on);padding:1px 3px;border-radius:3px}
+.fact{padding:10px 0;border-bottom:1px solid var(--line)}.fact:last-child{border:0}.fact .t{display:flex;justify-content:space-between;align-items:center}.fact .v{color:var(--mut);font-size:13px}.fact .a{display:flex;gap:6px;margin-top:6px}
+.row{display:grid;grid-template-columns:120px 100px 1fr 100px;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.row a{color:var(--amber);font-size:13px}
+.lnk{color:var(--amber)}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.prog i{display:block;height:100%;background:var(--amber)}
+.tabs{display:inline-flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:18px}.tabs span{padding:8px 22px;border-radius:9px;color:var(--mut);font-weight:600}.tabs .on{background:rgba(232,163,61,.16);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(232,163,61,.4)}
+.tick{color:var(--green);font-weight:700}.cross{color:var(--red);font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px;color:var(--mut);font-size:13px;text-align:center}
+</style></head><body><div id="root"></div><script>
+const logoSvg='<svg width="30" height="30" viewBox="0 0 34 34"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const logo='<div class="logo">'+logoSvg+'<span>Pre<i>File</i></span></div>';
+const banner='<div class="banner">Wireframe v2. Sample cases are synthetic, not real bank files.</div>';
+const foot='<footer>PreFile is a student project (Group 2, ISP 2026). It prepares and flags. People decide and file.</footer>';
+const chip=(c,t)=>'<span class="chip '+c+'">'+(t||c)+'</span>';
+const shell=(who,active,note,body)=>{
+  const links=who==='cust'?['My case','How it works','Help']:['Dashboard','All cases','Customers','Reports'];
+  const user=who==='cust'?'<span class="role">CUSTOMER</span><div class="avatar">MT</div><span class="out">Sign out</span>':'<span class="role staff">STAFF</span><div class="avatar">RK</div><span class="out">Sign out</span>';
+  return banner+'<header><div class="nav">'+logo+links.map(l=>'<a class="'+(l===active?'on':'')+'">'+l+'</a>').join('')+'<div class="sp"></div>'+user+'</div></header>'+(note?'<div class="note">'+note+'</div>':'')+'<main>'+body+'</main>'+foot;
+};
+const custNote='<b>Customer view.</b> This person sees only their own case. They can upload documents, run the check and read the progress. They cannot confirm, override or hand off.';
+const staffNote='<b>Staff view.</b> Staff see every case in the system, and do the confirming, reviewing and hand-off.';
+const stepper=(a)=>{ // a: array of [state,title,sub]
+  return '<div class="stepper">'+a.map((s,i)=>'<div class="'+s[0]+'"><b>'+(s[0]==='done'?'✓':s[0]==='stop'?'!':i+1)+'</b><span>'+s[1]+'<small>'+s[2]+'</small></span></div>').join('')+'</div>';
+};
+const docs=['Loan agreement','Sanction letter','Account statement','Recall notice','NeSL record (Form D)'];
+const agentsRow=(rows)=>'<table><thead><tr><th>Agent</th><th>Result</th><th>What it found</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+chip(r[1])+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table>';
+
+const S={};
+// 01 role chooser
+S.s1='<div style="min-height:760px;display:flex">'+
+'<div style="flex:1;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between">'+logo+
+'<div style="max-width:470px"><div class="eyebrow">Pre-filing check</div><h1 style="font-size:46px;line-height:1.08;margin:8px 0 14px;letter-spacing:-.03em">Is the case ready <span style="color:var(--amber)">before</span> it reaches the tribunal?</h1><p style="color:var(--mut);font-size:17px">Five AI agents check a defaulted-loan case. People decide and file.</p></div>'+
+'<small style="color:var(--green)">Synthetic data only.</small></div>'+
+'<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px"><div class="card" style="width:460px;padding:34px"><h1 style="font-size:28px">Sign in</h1><p class="sub">Choose how you are signing in.</p>'+
+'<div class="card" style="background:var(--card2);margin-bottom:14px;border-color:rgba(43,182,115,.4)"><div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:44px;height:44px;background:rgba(43,182,115,.16);color:var(--green)">☺</div><div style="flex:1"><b style="font-size:17px">I am a customer</b><div style="color:var(--mut);font-size:14px">Upload my documents and follow my case.</div></div><span class="lnk">&rarr;</span></div></div>'+
+'<div class="card" style="background:var(--card2);border-color:rgba(232,163,61,.4)"><div style="display:flex;gap:14px;align-items:center"><div class="avatar" style="width:44px;height:44px">⚖</div><div style="flex:1"><b style="font-size:17px">I am bank staff</b><div style="color:var(--mut);font-size:14px">Review and manage all cases.</div></div><span class="lnk">&rarr;</span></div></div>'+
+'<p style="color:var(--mut);font-size:13px;margin-top:18px">New customer? <span class="lnk">Create an account</span></p></div></div></div>';
+// 02 customer sign in
+const signin=(staff)=>'<div style="min-height:760px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:40px">'+logo+
+'<div class="card" style="width:480px;padding:34px"><div class="tabs"><span class="'+(staff?'':'on')+'">Customer</span><span class="'+(staff?'on':'')+'">Staff</span></div>'+
+'<h1 style="font-size:28px">'+(staff?'Staff sign in':'Customer sign in')+'</h1><p class="sub">'+(staff?'Use your bank staff ID. Access depends on your role.':'See your own case only.')+'</p>'+
+'<div class="field"><label>'+(staff?'Staff ID':'Email or username')+'</label><div class="inp">'+(staff?'e.g. STF-1042':'you@company.example')+'</div></div>'+
+'<div class="field"><label>Password</label><div class="inp">•••••••• <span style="float:right;color:var(--amber)">Show</span></div></div>'+
+(staff?'<div class="field"><label>Your role</label><div class="inp">Stressed-asset officer &#9662;</div><div style="font-size:12px;color:var(--mut);margin-top:4px">Roles: stressed-asset officer, legal officer, authorised signatory, admin</div></div>':'')+
+'<div style="margin-top:20px"><span class="btn p" style="display:block;text-align:center;padding:12px">Sign in</span></div>'+
+'<p style="font-size:13px;margin-top:14px;display:flex;justify-content:space-between"><span class="lnk">Forgot password?</span>'+(staff?'<span style="color:var(--mut)">Staff accounts are created by the bank admin.</span>':'<span class="lnk">Create an account</span>')+'</p></div>'+
+'<div style="color:var(--green);font-size:14px;background:rgba(43,182,115,.1);border:1px solid rgba(43,182,115,.3);border-radius:999px;padding:4px 16px">Synthetic data only. Never enter real account details.</div></div>';
+S.s2=signin(false);S.s3=signin(true);
+
+// customer dashboards
+const upBox=(n)=>'<div class="card"><h2>1. Upload your documents</h2><p class="sub" style="margin-bottom:12px">PDF files. All five are needed before you can run the check.</p>'+
+'<div class="drop"><b>Drag files here, or click to choose</b>PDF only. Synthetic documents only.</div>'+
+'<h3 style="margin-top:18px">Required documents ('+n+' of 5)</h3><ul class="dl">'+docs.map((d,i)=>'<li><span class="'+(i<n?'yes':'no')+'">'+d+'</span><span style="color:var(--mut);font-size:13px">'+(i<n?'uploaded':'not yet')+'</span></li>').join('')+'</ul></div>';
+const runBox=(ready)=>'<div class="card"><h2>2. Run the check</h2><p class="sub">The five agents read your documents and prepare the case for bank staff. Takes a few seconds.</p>'+
+'<div class="field" style="margin-top:0"><label>Case name</label><div class="inp">Meridian Textiles</div></div>'+
+'<div style="margin-top:18px"><span class="btn p '+(ready?'':'off')+'">Run pre-filing check</span></div>'+
+(ready?'':'<p style="color:var(--mut);font-size:13px;margin-top:10px">Upload all five documents to turn this on.</p>')+
+'<h3 style="margin-top:22px">Your outputs</h3><p style="color:var(--mut);font-size:14px">'+(ready?'Nothing yet. Your report appears here after the check.':'Nothing here yet.')+'</p></div>';
+const hello='<div class="eyebrow">Your workspace</div><h1>Welcome, Meridian Textiles</h1><p class="sub">Upload your case documents and follow your case. You can only see your own case.</p>';
+S.s4=shell('cust','My case',custNote,hello+stepper([['now','Upload','You are here'],['','Check 1','Bank confirms facts'],['','Check 2','Legal review'],['','Check 3','Hand-off']])+'<div class="two">'+upBox(0)+runBox(false)+'</div>');
+S.s5=shell('cust','My case',custNote,hello+stepper([['now','Upload','All five added'],['','Check 1','Bank confirms facts'],['','Check 2','Legal review'],['','Check 3','Hand-off']])+'<div class="two">'+upBox(5)+runBox(true)+'</div>');
+// 06 running
+S.s6=shell('cust','My case',custNote,'<h1>Running the check</h1><p class="sub">Case: Meridian Textiles. Please keep this page open.</p>'+stepper([['done','Upload','Five documents'],['now','Check 1','Agents running'],['','Check 2','Legal review'],['','Check 3','Hand-off']])+
+'<div class="card"><div class="prog" style="margin-bottom:6px"><i style="width:58%"></i></div><p style="color:var(--mut);font-size:13px;margin-bottom:10px">3 of 5 agents finished</p><ul class="dl">'+
+[['Intake','done','Read all five documents'],['Eligibility / Routing','done','Checked the case is eligible for the tribunal route'],['Consistency','done','Compared figures across documents'],['Limitation','running','Working out the time limit...'],['Report','waiting','Waiting for the others']].map(a=>'<li><span>'+a[0]+'<div style="color:var(--mut);font-size:13px">'+a[2]+'</div></span>'+(a[1]==='done'?chip('READY','Finished'):a[1]==='running'?chip('WARNING','Running'):chip('neu','Waiting'))+'</li>').join('')+'</ul></div>');
+// 07 progress good
+S.s7=shell('cust','My case',custNote,'<h1>Your case: Meridian Textiles</h1><p class="sub">Case MT-2026-001. Last updated today, 11:20.</p>'+
+stepper([['done','Upload','Done'],['done','Check 1','Bank confirmed the facts'],['now','Check 2','With the legal officer'],['','Check 3','Hand-off']])+
+'<div class="callout ok"><b>No problems found so far</b><span>Your case is waiting for legal review. You do not need to do anything.</span></div>'+
+'<div class="two"><div class="card"><h2>What the agents found</h2><p class="sub">Plain-language summary. Bank staff see the full detail.</p>'+agentsRow([['Intake','READY','All five key facts found'],['Eligibility','READY','Case qualifies for this route'],['Consistency','READY','Figures match across documents'],['Limitation','READY','Within the time limit'],['Report','READY','Report prepared']])+'</div>'+
+'<div class="card"><h2>Your documents</h2><ul class="dl">'+docs.map(d=>'<li><span class="yes">'+d+'</span><span class="lnk">View</span></li>').join('')+'</ul><h3 style="margin-top:16px">Your outputs</h3><ul class="dl"><li><span>Readiness report (PDF)</span><span class="lnk">Download</span></li></ul></div></div>'+
+'<p style="color:var(--mut);font-size:13px;margin-top:16px">This is a readiness check for officer review. It is not a decision to file.</p>');
+// 08 denied at check1 (missing)
+S.s8=shell('cust','My case',custNote,'<h1>Your case: Harbor Spinning Mills</h1><p class="sub">Case HS-2026-002. Last updated today, 10:05.</p>'+
+stepper([['done','Upload','Done'],['stop','Check 1','Stopped: missing information'],['','Check 2','Not started'],['','Check 3','Not started']])+
+'<div class="callout bad"><b>We could not find your default date</b><span>The case cannot move to legal review until this is supplied. Your bank team will contact you, or you can upload a corrected document.</span></div>'+
+'<div class="two"><div class="card"><h2>What is missing</h2><ul class="dl"><li><span class="cross">✗ &nbsp;Default date</span>'+chip('BLOCKER','Missing')+'</li><li><span class="tick">✓ &nbsp;Claim amount</span>'+chip('READY','Found')+'</li><li><span class="tick">✓ &nbsp;Loan account number</span>'+chip('READY','Found')+'</li><li><span class="tick">✓ &nbsp;NeSL record date</span>'+chip('READY','Found')+'</li><li><span class="tick">✓ &nbsp;NPA date</span>'+chip('READY','Found')+'</li></ul></div>'+
+'<div class="card"><h2>What you can do</h2><p style="color:var(--mut);margin-bottom:14px">Upload a document that shows the date the loan went into default (for example, a recall notice).</p><div class="drop" style="padding:22px"><b>Upload replacement document</b>PDF only</div><div style="margin-top:14px"><span class="btn p">Upload and re-run check</span></div></div></div>');
+// 09 blocker
+S.s9=shell('cust','My case',custNote,'<h1>Your case: Orbit Packaging</h1><p class="sub">Case OP-2026-003. Last updated today, 09:40.</p>'+
+stepper([['done','Upload','Done'],['done','Check 1','Bank confirmed the facts'],['stop','Check 2','Issue found by legal review'],['','Check 3','On hold']])+
+'<div class="callout bad"><b>A problem needs attention: the claim amount does not match</b><span>Your documents show two different amounts. The legal officer is reviewing. The case cannot be handed off until this is resolved.</span></div>'+
+'<div class="two"><div class="card"><h2>What the agents found</h2>'+agentsRow([['Intake','READY','Facts found'],['Eligibility','READY','Eligible'],['Consistency','BLOCKER','Claim amount differs between two documents'],['Limitation','WARNING','Close to the time limit'],['Report','WARNING','Report has open issues']])+'</div>'+
+'<div class="card"><h2>The two figures</h2><ul class="dl"><li><span>Recall notice</span><b>Rs 4,82,00,000</b></li><li><span>NeSL record (Form D)</span><b>Rs 4,28,00,000</b></li></ul><p style="color:var(--mut);font-size:14px;margin-top:12px">You cannot change this yourself. Bank staff will confirm the correct figure and may ask you for a corrected document.</p></div></div>');
+
+// staff
+S.s10=shell('staff','Dashboard',staffNote,'<div class="eyebrow">Staff workspace</div><h1>All cases</h1><p class="sub">Every case in the system, from every customer.</p>'+
+'<div class="four" style="margin-bottom:20px"><div class="tile"><b>12</b><span>Cases in system</span></div><div class="tile"><b style="color:var(--amber)">4</b><span>Waiting for Check 1 (facts)</span></div><div class="tile"><b style="color:var(--amber)">3</b><span>Waiting for Check 2 (legal)</span></div><div class="tile"><b style="color:var(--red)">2</b><span>Stopped: missing data or BLOCKER</span></div></div>'+
+'<div class="card"><div style="display:flex;gap:10px;margin-bottom:12px;align-items:center"><div class="inp" style="width:280px">Search customer or case no.</div><div class="inp">Step: All &#9662;</div><div class="inp">Result: All &#9662;</div><div class="sp" style="flex:1"></div><span class="btn sm">Export list</span></div>'+
+'<table><thead><tr><th>Case</th><th>Customer</th><th>Current step</th><th>Check 1</th><th>Check 2</th><th>Overall</th><th>Updated</th><th></th></tr></thead><tbody>'+
+[['MT-2026-001','Meridian Textiles','Check 2, legal','READY','WARNING','READY FOR OFFICER REVIEW','11:20'],
+['HS-2026-002','Harbor Spinning Mills','Denied at Check 1','BLOCKER','neu','Missing: default date','10:05'],
+['OP-2026-003','Orbit Packaging','Check 2, legal','READY','BLOCKER','Claim amount conflict','09:40'],
+['KR-2026-004','Kaveri Rubber Works','Check 1, facts','neu','neu','Waiting for officer','Yesterday'],
+['NS-2026-005','Northstar Steel','Check 3, hand-off','READY','READY','Ready to hand off','Yesterday'],
+['LT-2026-006','Lotus Textiles','Upload','neu','neu','Documents incomplete','Mon']].map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+chip(r[3]==='neu'?'neu':r[3],r[3]==='neu'?'—':r[3])+'</td><td>'+chip(r[4]==='neu'?'neu':r[4],r[4]==='neu'?'—':r[4])+'</td><td style="color:var(--mut);font-size:13px">'+r[5]+'</td><td style="color:var(--mut)">'+r[6]+'</td><td><span class="lnk">Open</span></td></tr>').join('')+'</tbody></table></div>');
+const caseList=(sel,off)=>'<div><h3>Cases</h3>'+[['Meridian Textiles','MT-2026-001'],['Harbor Spinning Mills','HS-2026-002'],['Orbit Packaging','OP-2026-003'],['Northstar Steel','NS-2026-005']].map((c,i)=>'<div class="case '+(i===sel?'sel':'')+' '+(off.includes(i)?'offc':'')+'"><small>'+c[1]+'</small><b>'+c[0]+'</b></div>').join('')+'<p style="color:var(--mut);font-size:12px">Showing 4 of 12. <span class="lnk">View all</span></p></div>';
+const staffStep=(n)=>stepper([[n>1?'done':'now','Upload','Customer upload'],[n>2?'done':n===2?'now':'','Check 1','Confirm facts'],[n>3?'done':n===3?'now':'','Check 2','Review checklist'],[n===4?'now':'','Check 3','Hand off']]);
+S.s11=shell('staff','All cases',staffNote,'<h1>Check 1: confirm the facts</h1><p class="sub">Stressed-asset officer. Confirm what the agent read from the documents.</p>'+staffStep(2)+'<div class="lay">'+caseList(0,[])+
+'<div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Meridian Textiles</h2><span style="color:var(--mut);font-size:13px">Customer: Meridian Textiles &middot; uploaded 5 documents</span></div>'+chip('READY','4 of 5 confirmed')+'</div>'+
+'<div class="split" style="margin-top:14px"><div><h3>Source: Recall notice</h3><div class="doc">Notice of recall. The loan account <b>LA-77-40291</b> was classified as NPA on <b>31 March 2025</b>. The borrower defaulted on <mark>30 June 2024</mark>. Amount claimed: <b>Rs 4,28,00,000</b>.</div></div>'+
+'<div><h3>Five critical facts</h3>'+[['default_date','30 Jun 2024','ok'],['claim_amount','Rs 4,28,00,000','ok'],['loan_account_number','LA-77-40291','ok'],['nesl_record_date','12 Jan 2025','ok'],['npa_date','31 Mar 2025','ok']].map((f,i)=>'<div class="fact"><div class="t"><b>'+f[0]+'</b>'+chip(i===0?'warn':'ok',i===0?'To confirm':'Confirmed')+'</div><div class="v">'+f[1]+'</div>'+(i===0?'<div class="a"><span class="btn sm">Show source</span><span class="btn sm g">Confirm</span><span class="btn sm">Edit</span><span class="btn sm">Leave UNKNOWN</span></div>':'')+'</div>').join('')+'</div></div>'+
+'<p style="color:var(--mut);font-size:13px;margin-top:14px">A case with any missing critical field is denied here and does not go on to Check 2.</p></div></div></div>');
+S.s12=shell('staff','All cases',staffNote,'<h1>Check 1: case denied</h1><p class="sub">Stressed-asset officer.</p>'+staffStep(2)+'<div class="lay">'+caseList(1,[])+
+'<div><div class="callout bad"><b>Denied at Check 1: default_date is missing</b><span>This case does not go to Check 2. The bank team must supply the missing information. The customer has been notified.</span></div><div class="card"><h2>Harbor Spinning Mills</h2><div style="margin-top:10px">'+[['default_date','Not found in any document','bad'],['claim_amount','Rs 1,96,00,000','ok'],['loan_account_number','LA-31-88120','ok'],['nesl_record_date','03 Feb 2025','ok'],['npa_date','28 Feb 2025','ok']].map(f=>'<div class="fact"><div class="t"><b>'+f[0]+'</b>'+chip(f[2],f[2]==='bad'?'Missing':'Found')+'</div><div class="v">'+f[1]+'</div></div>').join('')+'</div><div style="margin-top:14px;display:flex;gap:10px"><span class="btn p">Request information from bank team</span><span class="btn">Leave UNKNOWN</span></div></div></div></div>');
+S.s13=shell('staff','All cases',staffNote,'<h1>Check 2: review the checklist</h1><p class="sub">Legal officer. Legal and consistency issues only, never missing data.</p>'+staffStep(3)+'<div class="lay">'+caseList(2,[1])+
+'<div><div class="callout bad"><b>BLOCKER: claim amount conflicts between documents</b><span>Hand-off stays blocked unless you override with a written reason.</span></div><div class="card"><h2>Orbit Packaging</h2>'+
+[['Eligibility','READY','Case qualifies under Section 7.'],['Consistency','BLOCKER','Recall notice says Rs 4,82,00,000. NeSL record says Rs 4,28,00,000.'],['Limitation','WARNING','Filing window closes in 41 days.']].map(r=>'<div class="row"><b>'+r[0]+'</b>'+chip(r[1])+'<span style="color:var(--mut)">'+r[2]+'</span><a>See evidence</a></div>').join('')+
+'<div class="field"><label>Reason (required to override)</label><div class="inp" style="min-height:64px">Type your written reason here...</div></div><div style="margin-top:14px;display:flex;gap:10px"><span class="btn g">Approve</span><span class="btn p">Override with reason</span></div></div></div></div>');
+S.s14=shell('staff','All cases',staffNote,'<h1>Check 3: hand off</h1><p class="sub">Authorised signatory. PreFile does not file. The authorised signatory files outside this tool.</p>'+staffStep(4)+'<div class="lay">'+caseList(3,[1])+
+'<div><div class="big callout ok" style="font-size:20px"><b>READY FOR OFFICER REVIEW</b><span>Northstar Steel</span></div><div class="two"><div class="card"><h2>Outcomes so far</h2><ul class="dl"><li><span>Check 1, facts</span>'+chip('READY','Confirmed by R. Kapoor')+'</li><li><span>Check 2, legal review</span>'+chip('READY','Approved by A. Desai')+'</li><li><span>Open BLOCKERs</span>'+chip('READY','None')+'</li></ul></div>'+
+'<div class="card"><h2>Hand-off</h2><p style="color:var(--mut);margin-bottom:14px">Hand-off is blocked while a BLOCKER stands, unless the legal officer overrode it with a reason.</p><div style="display:flex;flex-direction:column;gap:10px"><span class="btn" style="text-align:center">Download readiness report (PDF)</span><span class="btn p" style="text-align:center">Mark as handed to the filing team</span></div></div></div></div></div>');
+S.s15=shell('staff','Customers',staffNote,'<h1>Customers</h1><p class="sub">Staff can open any customer and see their case, uploads and history.</p>'+
+'<div class="two"><div class="card"><h2>Customer accounts</h2><table><thead><tr><th>Customer</th><th>Case</th><th>Status</th></tr></thead><tbody>'+[['Meridian Textiles','MT-2026-001','Check 2'],['Harbor Spinning Mills','HS-2026-002','Denied'],['Orbit Packaging','OP-2026-003','BLOCKER'],['Kaveri Rubber Works','KR-2026-004','Check 1']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></div>'+
+'<div class="card"><h2>Activity log for Orbit Packaging</h2><ul class="dl"><li><span>09:40 &nbsp;Agents finished: Consistency BLOCKER</span></li><li><span>09:12 &nbsp;R. Kapoor confirmed 5 facts</span></li><li><span>08:55 &nbsp;Customer ran the check</span></li><li><span>08:50 &nbsp;Customer uploaded 5 documents</span></li></ul></div></div>');
+// 16 access map
+const yn=(a)=>a?'<span class="tick">✓ Yes</span>':'<span class="cross">✗ No</span>';
+S.s16='<div style="padding:40px"><div class="logo" style="margin-bottom:6px">'+logoSvg+'<span>Pre<i>File</i></span></div><h1>Who can see and do what</h1><p class="sub">The main difference between the two sign-ins is access.</p>'+
+'<div class="card"><table><thead><tr><th style="width:44%">Action</th><th>Customer</th><th>Staff</th></tr></thead><tbody>'+
+[['See their own case and progress',1,1],['Upload documents to their own case',1,1],['Run the pre-filing check on their own case',1,1],['See problems and defaults in their own case (plain words)',1,1],['See other customers\' cases',0,1],['See every case in the system and filter them',0,1],['Confirm, edit or leave UNKNOWN (Check 1)',0,1],['Approve or override with reason (Check 2)',0,1],['Download report and mark as handed off (Check 3)',0,1],['See activity log and customer list',0,1],['File at the tribunal',0,0]].map(r=>'<tr><td>'+r[0]+'</td><td>'+yn(r[1])+'</td><td>'+(r[0].startsWith('File')?'<span class="cross">✗ No, done outside PreFile</span>':yn(r[2]))+'</td></tr>').join('')+'</tbody></table></div>'+foot+'</div>';
+// 00 map
+S.s0='<div style="padding:40px"><div class="logo" style="margin-bottom:6px">'+logoSvg+'<span>Pre<i>File</i></span></div><h1>Site map and flow</h1><p class="sub">How the screens connect. Numbers match the PNG file names.</p>'+
+'<div class="card" style="text-align:center;margin-bottom:20px"><b>01 Sign in (choose)</b></div><div class="two"><div class="card" style="border-color:rgba(43,182,115,.4)"><span class="role">CUSTOMER</span><h2 style="margin-top:8px">02 Customer sign in</h2><ul class="dl"><li>04 Dashboard, empty: upload</li><li>05 Dashboard, five documents ready</li><li>06 Agents running</li><li>07 Case progress: no problems</li><li>08 Case progress: missing information</li><li>09 Case progress: BLOCKER found</li></ul></div>'+
+'<div class="card" style="border-color:rgba(232,163,61,.4)"><span class="role staff">STAFF</span><h2 style="margin-top:8px">03 Staff sign in</h2><ul class="dl"><li>10 Staff dashboard: all cases</li><li>11 Check 1: confirm facts</li><li>12 Check 1: case denied</li><li>13 Check 2: review checklist</li><li>14 Check 3: hand off</li><li>15 Customers and activity log</li></ul></div></div>'+
+'<div class="card" style="margin-top:20px;text-align:center"><b>16 Access: who can do what</b></div></div>';
+const id=(location.hash||'#s1').slice(1);document.getElementById('root').innerHTML=S[id]||S.s1;
+document.documentElement.dataset.h=document.documentElement.scrollHeight;
+</script></body></html>
