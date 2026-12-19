@@ -77,3 +77,29 @@ The **Legal officer** approves or overrides the **Readiness checklist**.
 
 **Check 3**:
 The **Authorised signatory** files. This is the only step that files.
+
+## Agents 2 to 5 (the group's vocabulary, built as code in `ibc/`)
+
+The Route, Consistency, Limitation and Report agents use these terms, taken from the group's skills. Where they differ from the terms above, these win for those four agents.
+
+**Corporate Debtor**: The borrower. "Borrower", "Debtor" and "Customer" all mean it.
+
+**Financial Creditor**: A lender owed a financial debt (bank, NBFC, asset reconstruction company). Route sends it to Section 7.
+
+**Amount in Default**: The amount the documents state as owed. A sanctioned facility amount or a fee is not one.
+_Avoid_: Claim amount (for these four agents)
+
+**Date of Default**: The first date the debt went unpaid (first missed instalment, information utility record). Never the NPA date or a recall notice "due since" date.
+_Avoid_: NPA date as a synonym
+
+**Rules File**: The one sheet of legal rules R1 to R9 (`ibc/rules.py`). Agents never use a rule from memory. Its values are DEMO until an Advocate verifies them; Report raises a Blocker if "Last verified" is over 90 days old.
+
+**Route**: The filing section picked by rule R9 from who is filing and the kind of debt. Only Section 7 has rules loaded; any other section is NOT ELIGIBLE.
+
+**Bench**: The NCLT bench for the debtor's registered office city (R5). A city not in R5 is UNKNOWN; the nearest bench is never used.
+
+**Known Defects**: The seven checks Report repeats: minimum amount, limitation, information utility record, Form 2 consent, bench, other annexures and fee, consistency.
+
+**Recovery Officer / Advocate**: The people at the checkpoints. Only the Advocate can override a Blocker, with a written reason.
+
+**Filing Package**: A draft Section 7 summary, written only when no Blocker is open. Always marked "DRAFT - NOT FILED".

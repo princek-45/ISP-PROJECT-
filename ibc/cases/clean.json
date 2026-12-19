@@ -1,0 +1,39 @@
+{
+ "checkpoint1": "approved",
+ "docs": {
+  "filing-details": {
+   "debtor_name": "Sunrise Textiles Pvt Ltd",
+   "amount_owed": 42000000,
+   "date_of_default": "2024-06-15",
+   "registered_office_city": "Ahmedabad",
+   "bench_named": "Ahmedabad Bench"
+  },
+  "loan-agreement": {
+   "debtor_name": "Sunrise Textiles Pvt Ltd",
+   "lender_name": "Demo National Bank",
+   "lender_type": "bank",
+   "debt_kind": "financial",
+   "registered_office_city": "Ahmedabad",
+   "sanctioned_amount": 50000000
+  },
+  "account-statement": {
+   "debtor_name": "Sunrise Textiles Pvt Ltd",
+   "amount_owed": 42000000,
+   "first_missed_instalment": "2024-06-15",
+   "npa_date": "2024-09-14"
+  },
+  "iu-record": {
+   "debtor_name": "Sunrise Textiles Pvt Ltd",
+   "amount_owed": 42000000,
+   "date_of_default": "2024-06-15"
+  },
+  "recall-notice": {
+   "debtor_name": "Sunrise Textiles Pvt Ltd",
+   "amount_owed": 42000000,
+   "due_since": "2024-06-15"
+  },
+  "authority-letter": {},
+  "fee-receipt": {},
+  "rp-consent": {}
+ }
+}

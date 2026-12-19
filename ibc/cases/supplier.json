@@ -1,0 +1,13 @@
+{
+ "checkpoint1": "approved",
+ "docs": {
+  "supply-agreement": {
+   "lender_name": "Sunrise Packaging LLP",
+   "lender_type": "supplier",
+   "debt_kind": "operational"
+  },
+  "demand-notice": {
+   "amount_owed": 9000000
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "checkpoint1": "approved",
+ "docs": {
+  "agreement": {
+   "lender_name": "Cobalt Holdings"
+  },
+  "statement": {
+   "amount_owed": 15000000
+  }
+ }
+}

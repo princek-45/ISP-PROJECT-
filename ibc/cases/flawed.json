@@ -1,0 +1,31 @@
+{
+ "checkpoint1": "override",
+ "docs": {
+  "filing-details": {
+   "debtor_name": "Moonrise Exports Pvt Ltd",
+   "amount_owed": 8500000,
+   "date_of_default": "2021-05-11",
+   "registered_office_city": "Ahmedabad",
+   "bench_named": "Mumbai Bench"
+  },
+  "loan-agreement": {
+   "debtor_name": "Moonrise Exports Pvt Ltd",
+   "lender_name": "Demo National Bank",
+   "lender_type": "bank",
+   "debt_kind": "financial",
+   "registered_office_city": "Ahmedabad",
+   "sanctioned_amount": 10000000
+  },
+  "account-statement": {
+   "debtor_name": "Moonrise Exports Pvt Ltd",
+   "amount_owed": 8500000,
+   "first_missed_instalment": "2021-02-10",
+   "npa_date": "2021-05-11"
+  },
+  "recall-notice": {
+   "debtor_name": "Moonrise Export Pvt Ltd",
+   "amount_owed": 8800000,
+   "due_since": "2021-05-11"
+  }
+ }
+}

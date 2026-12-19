@@ -6,47 +6,34 @@ Writes into outputs/case N:  fact_sheet.json, agent_results.json, "case N report
 Records the report in case-desk.db when the case is registered there.
 
 HONEST LABELS (they are repeated inside every output):
-  * Intake uses the project's real verification code (intake.build_sheet) but a rule-based stand-in
-    reader instead of the model, because no ANTHROPIC_API_KEY is set. It is NOT live AI output.
-  * Routing, Consistency, Limitation and Report are the demo's illustrative logic, not built agents
-    and not legal advice. The sourced rules sheet is still pending.
+  * Intake and the four ibc agents (Routing, Consistency, Limitation, Report) are the built agents. Code decides;
+    a model, when GEMINI_API_KEY is set, only proposes facts that code then verifies. Without a key a rule-based
+    reader is used and fields it cannot read stay UNKNOWN.
+  * The rules R1 to R9 are DEMO values, not verified by an advocate, and not legal advice.
 All case data is synthetic.
 """
 import html
 import json
+import os
 import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))  # the ibc agents
 sys.path.insert(0, str(HERE.parent / "intake agent"))  # the Intake agent: intake.py, fields.py, and the reader for every file format
 from fields import CRITICAL, FIELDS  # noqa: E402
 from make_db import print_pdf  # noqa: E402
-from run import check_folder  # noqa: E402
+from ibc.live import read_sheet, run_folder  # noqa: E402
 
 DB = HERE / "case-desk.db"
 RANK = {"READY": 0, "WARNING": 1, "BLOCKER": 2}
-READER = "rule-based stand-in for the model (not live AI output); real verification code"
-NOTE_ILLUSTRATIVE = "illustrative demo logic, not a built agent, not legal advice"
 
 
 # ---------------- the other four agents: the demo's illustrative logic, in Python ----------------
 def is_unknown(f):
     return f.get("status") == "UNKNOWN"
-
-
-def good(facts, field):
-    return [f for f in facts if f["field"] == field and f["value"] is not None
-            and f["confidence"] == "high" and not is_unknown(f)]
-
-
-def conflicts(facts):
-    seen = {}
-    for f in facts:
-        if f["value"] is not None:
-            seen.setdefault(f["field"], set()).add(f["value"])
-    return [k for k, v in seen.items() if len(v) > 1]
 
 
 def run_intake(facts):
@@ -59,82 +46,54 @@ def run_intake(facts):
     return "READY", "All five critical fields have a verified source quote."
 
 
-def run_routing(facts):
-    need = ["lender_name", "borrower_name", "nesl_form_c_present"]
-    miss = [n for n in need if not good(facts, n)]
-    if miss:
-        return "BLOCKER", "Not found or not verified: " + ", ".join(miss) + "."
-    if not good(facts, "affidavit_present"):
-        return "WARNING", "No draft affidavit found in the file. Officer to confirm it exists."
-    return "READY", "Applicant, debtor, draft affidavit and NeSL Form C are present."
-
-
-def run_consistency(facts):
-    c = conflicts(facts)
-    crit = [k for k in c if k in CRITICAL]
-    if crit:
-        return "BLOCKER", "Critical field has conflicting values across documents: " + ", ".join(crit) + "."
-    if c:
-        return "WARNING", "Conflicting values: " + ", ".join(c) + "."
-    claim, sanc = good(facts, "claim_amount"), good(facts, "sanctioned_amount")
-    if claim and sanc and int(claim[0]["value"]) > int(sanc[0]["value"]):
-        return "WARNING", "Claim amount is larger than the sanctioned amount. Officer to confirm."
-    return "READY", "No conflicts found between documents."
-
-
-def run_limitation(facts, today):
-    if "default_date" in conflicts(facts):
-        return "BLOCKER", "Default date has conflicting values. Cannot count from it."
-    d = good(facts, "default_date")
-    if not d:
-        return "BLOCKER", "No verified default date, so no limitation date can be worked out."
-    start = date.fromisoformat(d[0]["value"])
-    try:
-        end = start.replace(year=start.year + 3)
-    except ValueError:  # 29 February
-        end = start.replace(year=start.year + 3, day=28)
-    note = " Illustrative 3-year rule from the NeSL default date. Acknowledgments are not applied. The sourced rules sheet is pending."
-    left = (end - today).days
-    if left < 0:
-        return "BLOCKER", f"Period would have ended on {end} ({-left} days ago)." + note
-    return "READY", f"Period ends {end} ({left} days left)." + note
-
-
 def worst(results):
     return max((r for r in results), key=RANK.get)
 
 
 # ---------------- the whole process for one case ----------------
+ROWS = (("route", "Routing (Eligibility)"), ("consistency", "Consistency"), ("limitation", "Limitation"), ("report", "Report"))
+
+
+def row_result(a):
+    if a["verdict"] == "NOT CHECKED":
+        return "NOT RUN"
+    return "BLOCKER" if a["blockers"] else "WARNING" if a["warnings"] else "READY"
+
+
+def row_reason(a):
+    if a["verdict"] == "NOT CHECKED":
+        return a["headline"]
+    text = "; ".join(d["defect"] for d in (a.get("merged") or a["defects"]) if d["level"] == "BLOCKER") or a["headline"]
+    return f"{a['verdict']}. {text}"
+
+
 def process(folder, today):
-    sheet = check_folder(folder)
+    model = "gemini" if os.environ.get("GEMINI_API_KEY") else "rules"
+    sheet = read_sheet(folder, model)
     facts = sheet["facts"]
     results = []
-
-    def add(agent, built, outcome):
-        results.append({"agent": agent, "result": outcome[0], "reason": outcome[1],
-                        "status": "real verification code, stand-in reader" if built else NOTE_ILLUSTRATIVE})
-
     outcome = run_intake(facts)
     note = ""
     if sheet["unreadable"]:
         note += " Not read: " + "; ".join(f"{n} ({why})" for n, why in sheet["unreadable"].items()) + "."
     if sheet["ocr_files"]:
         note += " Read by OCR, which can misread, so the officer checks the original: " + ", ".join(sheet["ocr_files"]) + "."
-    add("Intake", True, (outcome[0], outcome[1] + note))
+    results.append({"agent": "Intake", "result": outcome[0], "reason": outcome[1] + note, "status": "real verification code; " + sheet["reader"]})
     if results[0]["result"] == "BLOCKER":  # missing critical data: the officer denies the case at Check 1
-        path = "DENIED AT CHECK 1"
-        overall = "BLOCKER"
         for a in ("Routing (Eligibility)", "Consistency", "Limitation"):
             results.append({"agent": a, "result": "NOT RUN", "reason": "Case denied at Check 1, so it is not passed on.", "status": ""})
-    else:
-        add("Routing (Eligibility)", False, run_routing(facts))
-        add("Consistency", False, run_consistency(facts))
-        add("Limitation", False, run_limitation(facts, today))
-        overall = worst(r["result"] for r in results)
-        path = {"READY": "READY FOR OFFICER REVIEW"}.get(overall, overall)
-    results.append({"agent": "Report", "result": overall, "reason": "Collected the results above. Adds no facts.",
-                    "status": NOTE_ILLUSTRATIVE})
-    return sheet, results, overall, path
+        results.append({"agent": "Report", "result": "BLOCKER", "reason": "Collected the results above. Adds no facts.", "status": ""})
+        return sheet, results, "BLOCKER", "DENIED AT CHECK 1", None
+    # Check 1 is confirmed by the officer in the portal; the agents run ahead of it on the unconfirmed sheet
+    _, _, ibc, log = run_folder(folder, today, "approved", model, sheet=sheet)
+    basis = ("built agent (rules R1 to R9, DEMO values); code decides" +
+             ("; AI reader verified by code" if model == "gemini" else "; no AI reader here (no key), unstated fields are UNKNOWN"))
+    for key, label in ROWS:
+        a = ibc[key]
+        results.append({"agent": label, "result": row_result(a), "reason": row_reason(a), "status": basis})
+    overall = worst(r["result"] for r in results if r["result"] != "NOT RUN")
+    path = {"READY": "READY FOR OFFICER REVIEW"}.get(overall, overall)
+    return sheet, results, overall, path, ibc
 
 
 # ---------------- the report PDF ----------------
@@ -149,7 +108,8 @@ def chip(v):
 
 NEXT_STEP = {
     "Intake": "Ask the user for the missing or unclear document. The case waits at Check 1 until every critical field is found.",
-    "Routing (Eligibility)": "Ask the user for the missing item named above (for example the draft affidavit) or have the legal officer confirm it is not needed.",
+    "Routing (Eligibility)": "Ask the user for the missing item named above (for example the registered office city, the bench, or a Form 2 consent), or have the legal officer confirm it.",
+    "Report": "Ask the user for the missing documents named above. An Advocate decides anything the paperwork cannot fix.",
     "Consistency": "Ask the user which value is correct. The legal officer records the answer in Check 2, or overrides with a written reason.",
     "Limitation": "Have the legal officer confirm the date and the rule that applies. No filing should rely on this illustrative date.",
 }
@@ -197,7 +157,7 @@ ul{{margin:4px 0 0 18px;padding:0}}li{{margin-bottom:4px}}
 <span class="tag">SYNTHETIC TEST CASE. NOT A REAL BANK FILE.</span>
 <h1>Readiness report: {esc(case_name)}</h1>
 <p class="sub">Prepared for {esc(user)} &middot; checked on {today}</p>
-<div class="warn"><b>How this report was made.</b> Intake used the project's real verification code, but a rule-based stand-in reader replaced the model (no API key was set), so this is not live AI output. Routing, Consistency, Limitation and Report are illustrative demo logic, not built agents, and not legal advice. The sourced rules sheet is pending.</div>
+<div class="warn"><b>How this report was made.</b> Reader: {esc(sheet['reader'])}. Every fact the reader proposes is checked by code against a word-for-word quote. Routing, Consistency, Limitation and Report decide in code using the group's rules R1 to R9, which are DEMO values, not verified by an advocate and not legal advice. The agents ran ahead of Check 1, so the officer must confirm the facts.</div>
 {files_note}<div class="overall {tone}">{esc(path)}<small>This is not a decision to file. People decide and file.</small></div>
 <h2>Where the case stands</h2><table>{crow}</table>
 <h2>Result of each agent</h2><table><tr><th>Agent</th><th>Result</th><th>Reason</th><th>Basis</th></tr>{rows}</table>
@@ -215,12 +175,12 @@ def main(number, name=None, user_label=None):
     if not src.is_dir():
         return f"No folder {src}. Uploads are named 'case 1', 'case 2', ..."
     today = date.today()
-    sheet, results, overall, path = process(src, today)
+    sheet, results, overall, path, ibc = process(src, today)
     out.mkdir(parents=True, exist_ok=True)  # never emptied
     (out / "fact_sheet.json").write_text(json.dumps(sheet, indent=2), encoding="utf-8")
-    doc = {"case": name, "checked_on": str(today), "overall": overall, "path": path, "reader": READER,
-           "agents": results, "synthetic": True}
-    (out / "agent_results.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    doc = {"case": name, "checked_on": str(today), "overall": overall, "path": path, "reader": sheet["reader"],
+           "agents": results, "ibc": ibc, "synthetic": True}
+    (out / "agent_results.json").write_text(json.dumps(doc, indent=2, default=str), encoding="utf-8")
 
     user, case_id = user_label or "the user", None
     con = sqlite3.connect(DB) if DB.exists() else None
@@ -233,7 +193,7 @@ def main(number, name=None, user_label=None):
     if con and case_id:
         con.execute("DELETE FROM reports WHERE case_id=?", (case_id,))  # a re-run replaces the old record
         con.execute("INSERT INTO reports (case_id,generated_on,overall_result,reader,report_path,fact_sheet_path,results_path) VALUES (?,?,?,?,?,?,?)",
-                    (case_id, str(today), path, READER, f"outputs/{name}/{pdf.name}", f"outputs/{name}/fact_sheet.json", f"outputs/{name}/agent_results.json"))
+                    (case_id, str(today), path, sheet["reader"], f"outputs/{name}/{pdf.name}", f"outputs/{name}/fact_sheet.json", f"outputs/{name}/agent_results.json"))
         con.execute("UPDATE cases SET status='checked' WHERE case_id=?", (case_id,))
         con.commit()
     if con:

@@ -1,6 +1,6 @@
 {
   "case": "case 1",
-  "checked_on": "2026-12-18",
+  "checked_on": "2026-12-19",
   "overall": "BLOCKER",
   "path": "BLOCKER",
   "reader": "rule-based stand-in for the model (not live AI output); real verification code",
@@ -9,32 +9,274 @@
       "agent": "Intake",
       "result": "READY",
       "reason": "All five critical fields have a verified source quote.",
-      "status": "real verification code, stand-in reader"
+      "status": "real verification code; rule-based stand-in for the model (not live AI output); real verification code"
     },
     {
       "agent": "Routing (Eligibility)",
-      "result": "WARNING",
-      "reason": "No draft affidavit found in the file. Officer to confirm it exists.",
-      "status": "illustrative demo logic, not a built agent, not legal advice"
+      "result": "BLOCKER",
+      "reason": "BLOCKED (UNKNOWN). Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+      "status": "built agent (rules R1 to R9, DEMO values); code decides; no AI reader here (no key), unstated fields are UNKNOWN"
     },
     {
       "agent": "Consistency",
-      "result": "BLOCKER",
-      "reason": "Critical field has conflicting values across documents: claim_amount.",
-      "status": "illustrative demo logic, not a built agent, not legal advice"
+      "result": "NOT RUN",
+      "reason": "Route says the case cannot go under Section 7 yet (BLOCKED (UNKNOWN)), so no documents were passed on.",
+      "status": "built agent (rules R1 to R9, DEMO values); code decides; no AI reader here (no key), unstated fields are UNKNOWN"
     },
     {
       "agent": "Limitation",
-      "result": "READY",
-      "reason": "Period ends 2027-03-14 (86 days left). Illustrative 3-year rule from the NeSL default date. Acknowledgments are not applied. The sourced rules sheet is pending.",
-      "status": "illustrative demo logic, not a built agent, not legal advice"
+      "result": "NOT RUN",
+      "reason": "Route says the case cannot go under Section 7 yet (BLOCKED (UNKNOWN)), so no documents were passed on.",
+      "status": "built agent (rules R1 to R9, DEMO values); code decides; no AI reader here (no key), unstated fields are UNKNOWN"
     },
     {
       "agent": "Report",
       "result": "BLOCKER",
-      "reason": "Collected the results above. Adds no facts.",
-      "status": "illustrative demo logic, not a built agent, not legal advice"
+      "reason": "CANNOT BE FILED. Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+      "status": "built agent (rules R1 to R9, DEMO values); code decides; no AI reader here (no key), unstated fields are UNKNOWN"
     }
   ],
+  "ibc": {
+    "route": {
+      "agent": "ibc-route",
+      "verdict": "BLOCKED (UNKNOWN)",
+      "blockers": 1,
+      "warnings": 0,
+      "checks": [
+        {
+          "n": 1,
+          "name": "Who is filing",
+          "status": "UNKNOWN",
+          "found": "not found in any document",
+          "rule": "R9",
+          "source": "not found",
+          "defect": null,
+          "key": null,
+          "fix": null,
+          "fix_by": "intake"
+        },
+        {
+          "n": 2,
+          "name": "Kind of debt",
+          "status": "UNKNOWN",
+          "found": "not found in any document",
+          "rule": "R9",
+          "source": "not found",
+          "defect": null,
+          "key": null,
+          "fix": null,
+          "fix_by": "intake"
+        },
+        {
+          "n": 3,
+          "name": "Route and rules loaded",
+          "status": "UNKNOWN",
+          "found": "Route cannot be decided; no guess was made.",
+          "rule": "R9",
+          "source": "rules file",
+          "defect": "Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+          "key": "R9",
+          "fix": "The Bank or Advocate must supply a document that states both.",
+          "fix_by": "intake"
+        },
+        {
+          "n": 4,
+          "name": "Bench",
+          "status": "NOT CHECKED",
+          "found": "Route stopped here. no route.",
+          "rule": "R5",
+          "source": "rules file",
+          "defect": null,
+          "key": null,
+          "fix": null,
+          "fix_by": "intake"
+        },
+        {
+          "n": 5,
+          "name": "Minimum amount",
+          "status": "NOT CHECKED",
+          "found": "Route stopped here. no route.",
+          "rule": "R1",
+          "source": "rules file",
+          "defect": null,
+          "key": null,
+          "fix": null,
+          "fix_by": "intake"
+        }
+      ],
+      "defects": [
+        {
+          "level": "BLOCKER",
+          "rule": "R9",
+          "defect": "Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+          "source": "rules file",
+          "key": "R9",
+          "fix": "The Bank or Advocate must supply a document that states both.",
+          "fix_by": "intake",
+          "agent": "ibc-route"
+        }
+      ],
+      "headline": "Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+      "read": [
+        "account-statement",
+        "iu-record",
+        "loan-agreement",
+        "recall-notice",
+        "sanction-letter"
+      ],
+      "section": null,
+      "creditor": null
+    },
+    "consistency": {
+      "agent": "ibc-consistency",
+      "verdict": "NOT CHECKED",
+      "blockers": 0,
+      "warnings": 0,
+      "checks": [],
+      "defects": [],
+      "headline": "Route says the case cannot go under Section 7 yet (BLOCKED (UNKNOWN)), so no documents were passed on.",
+      "read": [
+        "account-statement",
+        "iu-record",
+        "loan-agreement",
+        "recall-notice",
+        "sanction-letter"
+      ]
+    },
+    "limitation": {
+      "agent": "ibc-limitation",
+      "verdict": "NOT CHECKED",
+      "blockers": 0,
+      "warnings": 0,
+      "checks": [],
+      "defects": [],
+      "headline": "Route says the case cannot go under Section 7 yet (BLOCKED (UNKNOWN)), so no documents were passed on.",
+      "read": [
+        "account-statement",
+        "iu-record",
+        "loan-agreement",
+        "recall-notice",
+        "sanction-letter"
+      ]
+    },
+    "report": {
+      "agent": "ibc-report",
+      "verdict": "CANNOT BE FILED",
+      "blockers": 1,
+      "warnings": 1,
+      "annexures": [],
+      "known_defects": [
+        {
+          "n": "1",
+          "defect": "Below threshold",
+          "rule": "R1",
+          "result": "NOT CHECKED"
+        },
+        {
+          "n": "2",
+          "defect": "Out of Limitation",
+          "rule": "R2",
+          "result": "NOT CHECKED"
+        },
+        {
+          "n": "3",
+          "defect": "Missing proof of Default",
+          "rule": "R3",
+          "result": "NOT CHECKED"
+        },
+        {
+          "n": "4",
+          "defect": "Missing Form 2 consent",
+          "rule": "R4",
+          "result": "NOT CHECKED"
+        },
+        {
+          "n": "5",
+          "defect": "Wrong bench",
+          "rule": "R5",
+          "result": "NOT CHECKED"
+        },
+        {
+          "n": "6",
+          "defect": "Missing annexure or fee",
+          "rule": "R6, R7",
+          "result": "NOT CHECKED"
+        },
+        {
+          "n": "7",
+          "defect": "Mismatched facts",
+          "rule": "R8",
+          "result": "NOT CHECKED"
+        }
+      ],
+      "merged": [
+        {
+          "level": "BLOCKER",
+          "rule": "R9",
+          "defect": "Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+          "source": "rules file",
+          "key": "R9",
+          "fix": "The Bank or Advocate must supply a document that states both.",
+          "fix_by": "intake",
+          "agent": "ibc-route",
+          "agents": [
+            "ibc-route",
+            "ibc-report"
+          ]
+        },
+        {
+          "level": "WARNING",
+          "rule": "Rules File",
+          "key": "rules-demo",
+          "source": "rules.md",
+          "agent": "ibc-report",
+          "fix_by": "advocate",
+          "defect": "Rules File holds DEMO values, not verified by a real advocate",
+          "fix": "Replace before real use.",
+          "agents": [
+            "ibc-report"
+          ]
+        }
+      ],
+      "loop_back_to_intake": [
+        {
+          "level": "BLOCKER",
+          "rule": "R9",
+          "defect": "Route UNKNOWN: the documents do not state who is filing or the kind of debt",
+          "source": "rules file",
+          "key": "R9",
+          "fix": "The Bank or Advocate must supply a document that states both.",
+          "fix_by": "intake",
+          "agent": "ibc-route",
+          "agents": [
+            "ibc-route",
+            "ibc-report"
+          ]
+        }
+      ],
+      "advocate_must_decide": [],
+      "checkpoints": [
+        {
+          "name": "Human Checkpoint 2",
+          "who": "Advocate",
+          "decision": "PENDING",
+          "question": "Blockers are open. Override with a written reason (it goes in audit-log.md), or send back?"
+        }
+      ],
+      "today": "2026-12-19",
+      "headline": "CANNOT BE FILED: 1 distinct Blockers and 1 Warnings.",
+      "explanation": null,
+      "read": [
+        "account-statement",
+        "iu-record",
+        "loan-agreement",
+        "recall-notice",
+        "sanction-letter"
+      ],
+      "defects": [],
+      "checks": [],
+      "filing_package": null
+    }
+  },
   "synthetic": true
 }

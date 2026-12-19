@@ -1,0 +1,29 @@
+{
+ "checkpoint1": "approved",
+ "docs": {
+  "filing-details": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "amount_owed": 25000000,
+   "date_of_default": "2026-06-01",
+   "registered_office_city": "Pune",
+   "bench_named": "Mumbai Bench"
+  },
+  "loan-agreement": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "lender_name": "Demo National Bank",
+   "lender_type": "bank",
+   "debt_kind": "financial",
+   "registered_office_city": "Pune",
+   "sanctioned_amount": 30000000
+  },
+  "account-statement": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "amount_owed": 25000000,
+   "first_missed_instalment": "2026-06-01"
+  },
+  "recall-notice": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "amount_owed": 25000000
+  }
+ }
+}

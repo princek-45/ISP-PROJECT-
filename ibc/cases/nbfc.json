@@ -1,0 +1,29 @@
+{
+ "checkpoint1": "approved",
+ "docs": {
+  "filing-details": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "amount_owed": 18000000,
+   "date_of_default": "2026-06-01",
+   "registered_office_city": "Ahmedabad",
+   "bench_named": "Ahmedabad Bench"
+  },
+  "loan-agreement": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "lender_name": "Demo Finserv Ltd",
+   "lender_type": "nbfc",
+   "debt_kind": "financial",
+   "registered_office_city": "Ahmedabad",
+   "sanctioned_amount": 20000000
+  },
+  "account-statement": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "amount_owed": 18000000,
+   "first_missed_instalment": "2026-06-01"
+  },
+  "recall-notice": {
+   "debtor_name": "Nimbus Foods Pvt Ltd",
+   "amount_owed": 18000000
+  }
+ }
+}

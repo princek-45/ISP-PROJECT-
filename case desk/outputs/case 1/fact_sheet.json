@@ -144,5 +144,15 @@
       "quote": "Form C submitted by Synthetic Western Bank on 17 March 2024",
       "confidence": "high"
     }
-  ]
+  ],
+  "reader": "rule-based stand-in for the model (not live AI output); real verification code",
+  "files_read": {
+    "account statement.pdf": 2,
+    "loan agreement.pdf": 1,
+    "nesl record (form d).pdf": 1,
+    "recall notice.pdf": 1,
+    "sanction letter.pdf": 1
+  },
+  "unreadable": {},
+  "ocr_files": []
 }

@@ -139,7 +139,8 @@ def test_facts_from_ocr_are_flagged_and_only_trusted_when_the_quote_matches(tmp_
 
 
 # ---------- the case desk uses this reader ----------
-def test_case_desk_process_reads_scans_and_reports_files_that_need_a_person(tmp_path):
+def test_case_desk_process_reads_scans_and_reports_files_that_need_a_person(tmp_path, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)  # no live model in tests
     from datetime import date
     sys.path.insert(0, str(REPO / "case desk"))
     import run_case
@@ -147,7 +148,7 @@ def test_case_desk_process_reads_scans_and_reports_files_that_need_a_person(tmp_
     d, _, _ = ocr_folder(tmp_path, ["form d scan.pdf"])
     (d / "loan agreement.txt").write_text("Loan account number: SYN-TL-9", encoding="utf-8")
     (d / "bad.xyz").write_bytes(b"?")
-    sheet, results, overall, path = run_case.process(d, date(2026, 12, 19))
+    sheet, results, overall, path, _ = run_case.process(d, date(2026, 12, 19))
     intake_row = results[0]
     assert intake_row["agent"] == "Intake" and "bad.xyz" in intake_row["reason"] and "form d scan.pdf" in intake_row["reason"]
     assert sheet["ocr_files"] == ["form d scan.pdf"] and list(sheet["unreadable"]) == ["bad.xyz"]
