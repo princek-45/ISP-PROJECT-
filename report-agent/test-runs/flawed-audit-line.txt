@@ -1,0 +1,1 @@
+2026-12-19 | ibc-report | read: case.md, filing-details.md, documents/*, rules.md, GLOSSARY.md | found: FAIL, 10 distinct Blockers, all 7 Known Defects fail; no Filing Package; stopped before Checkpoint 2 (no approval recorded)

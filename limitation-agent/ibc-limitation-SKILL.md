@@ -1,0 +1,24 @@
+---
+name: ibc-limitation
+description: Agent 4 of the IBC Section 7 filing demo. Works out whether the filing is within Limitation. Runs in parallel with ibc-consistency after ibc-route; the Report agent collects both.
+---
+# IBC Limitation Agent
+
+## Ground rules (all IBC agents)
+- Input: a case folder such as `ibc-demo/cases/flawed` (given as the argument). Read only that folder, `GLOSSARY.md` and the rules file `ibc-demo/rules.md`. Both are at the project root; use their full path when the case folder is elsewhere.
+- Legal rules come ONLY from `ibc-demo/rules.md`. Never use legal knowledge from memory (ADR 0001).
+- Write your result into `<case>/case.md` under your own heading. Never edit the source documents (read them only). Limitation and Consistency run at the same time, so only append to `case.md` and `audit-log.md`; never rewrite them.
+- List every Known Defect you find as `BLOCKER` or `WARNING` with the rule id and the document it came from. A Known Defect missing from the rules file is a WARNING.
+- Append one line to `<case>/audit-log.md` (create the file if missing), in this format: `YYYY-MM-DD | ibc-limitation | read: <files> | found: <verdict and Blocker count>`.
+- Read `GLOSSARY.md` first and use its terms (Amount in Default, Date of Default, never "NPA date").
+- Do not guess. If a fact is not in the documents, say "not found".
+
+## Do this
+1. Gate. Read `case.md` but ignore `## Consistency`: you run in parallel with it. Require Checkpoint 1 passed (approved by the Recovery Officer, or passed by an Advocate override; either counts) and a `## Route` section whose first line gives a verdict. If either is missing, stop and say so. Route's verdict is one of PASSED, BLOCKED, NOT ELIGIBLE or BLOCKED (UNKNOWN). If it is NOT ELIGIBLE or BLOCKED (UNKNOWN), write `## Limitation` with verdict NOT CHECKED and that reason, then stop: the rules for this section are not loaded. PASSED and BLOCKED do not stop you.
+2. Find the Date of Default: the first date the debt went unpaid, from the account statement's first missed instalment and the information utility record. Cite each document. Never use the NPA date or a recall notice due date ("due since ..."). A date that `filing-details.md` labels "Date of Default" but that is really the NPA date or a due date is not a competing first-non-payment date: ignore it for your working and say Consistency owns that mismatch. Read `filing-details.md` only, never edit it; where its date is correctly the first non-payment date you may cite it as corroboration. If no first-non-payment date is found, or two documents give different first-non-payment dates, the Date of Default is UNKNOWN: a BLOCKER under R2, never a guess. For the working, use the earliest date given. A missing information utility record is not your Blocker (the Report agent owns R3); work from the account statement and say so.
+3. Apply rule R2 from the Rules File: add its limitation period to the Date of Default by calendar years and show the working (start date + period = last day to file). If that date does not exist in the target year (29 February), use the day before and add a WARNING for the Advocate to confirm. If R2 is missing from the Rules File, the result is UNKNOWN: a BLOCKER. Do not use memory (ADR 0001).
+4. Look in every document for a written acknowledgement of the debt dated before that last day. If one exists, restart the period from the acknowledgement date, quote it and cite the document. If none, write "no acknowledgement found". Never assume one.
+5. Compare the last day with today's date (state the date you used). The last day itself is still in time (0 days left). Past it (today is later than the last day): EXPIRED, a BLOCKER. 0 to 90 days left: EXPIRING SOON, a WARNING. More than 90: WITHIN TIME.
+6. Verdict order. If the last day is past on every date the documents give, the verdict is EXPIRED, even when the Date of Default is also UNKNOWN; list the UNKNOWN as its own Blocker. The verdict is BLOCKED (UNKNOWN) only when the outcome would change depending on which date is right.
+7. Write `## Limitation` in `case.md` as the path walked (it is the handoff to the Report agent). Start with one line: the verdict (WITHIN TIME, EXPIRING SOON, EXPIRED, BLOCKED (UNKNOWN) or NOT CHECKED), the number of Blockers, and a one-sentence headline. Then number the checks in the order you ran them: 1 Date of Default, 2 Limitation period (R2), 3 Acknowledgement, 4 Result against today's date. Give each its own block: status (PASS, WARNING, BLOCKER, UNKNOWN or NOT CHECKED), what you found, the rule id, and the source document. End with the Known Defects table; if there are none, write one line: "Known Defects: none."
+8. Do not stop for a checkpoint. Tell the user the Report agent runs once both this and `/ibc-consistency` are done.
