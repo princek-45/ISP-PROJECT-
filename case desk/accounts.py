@@ -1,7 +1,9 @@
 """Accounts, sessions and per-account files for the PreFile website. Local only, standard library only.
 
   py accounts.py reset <username>     set a new password (there is no email, so the team does this)
-  py accounts.py list                 show usernames
+  py accounts.py list                 show usernames and roles
+  py accounts.py staff <id> <role>    create a bank staff account (the bank admin does this; there is no staff sign-up)
+                                      roles: officer, legal, signatory, admin
 
 Stored in accounts.db (its own file, so rebuilding case-desk.db never wipes accounts).
 Each account gets uploads/<username>/ and outputs/<username>/. All case data is synthetic.
@@ -31,6 +33,9 @@ EMAIL = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 MAGIC = {".pdf": b"%PDF", ".png": b"\x89PNG", ".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff"}
 
 
+ROLES = {"officer": "Stressed-asset officer", "legal": "Legal officer", "signatory": "Authorised signatory", "admin": "Admin"}
+
+
 class Refused(Exception):
     """A problem the user can fix. The message is safe to show."""
 
@@ -40,6 +45,8 @@ def connect():
     con.row_factory = sqlite3.Row
     con.execute("CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, "
                 "salt BLOB NOT NULL, pw_hash BLOB NOT NULL, created_on TEXT, fails INTEGER DEFAULT 0, locked_until REAL DEFAULT 0)")
+    if "role" not in [r[1] for r in con.execute("PRAGMA table_info(users)")]:  # accounts made before staff existed are customers
+        con.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'customer'")
     con.execute("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT NOT NULL, expires REAL NOT NULL)")
     return con
 
@@ -79,8 +86,25 @@ def signup(username, name, email, password):
     return token
 
 
-def login(identifier, password):
-    """identifier is a username or an email. Returns a session token."""
+def create_staff(staff_id, name, role, password):
+    """Bank staff accounts are made by the admin on this computer, never through the website."""
+    staff_id, name = staff_id.strip().lower(), name.strip()
+    if role not in ROLES:
+        raise Refused("Role must be one of: " + ", ".join(ROLES) + ".")
+    if not USERNAME.match(staff_id) or not name or len(password) < 8:
+        raise Refused("Staff ID: 3 to 30 characters (letters, digits, - and _). Give a name and a password of 8+ characters.")
+    salt = os.urandom(16)
+    with connect() as con:
+        try:
+            con.execute("INSERT INTO users (username,name,email,salt,pw_hash,created_on,role) VALUES (?,?,?,?,?,date('now'),?)",
+                        (staff_id, name, f"{staff_id}@staff.local", salt, _hash(password, salt), role))
+        except sqlite3.IntegrityError:
+            raise Refused("That staff ID is already in use.")
+
+
+def login(identifier, password, portal=None):
+    """identifier is a username or an email. portal is "customer" or "staff": the wrong door looks like a wrong password.
+    Returns (session token, role)."""
     ident = identifier.strip().lower()
     bad = Refused("The username, email or password is incorrect.")
     with connect() as con:
@@ -96,8 +120,10 @@ def login(identifier, password):
             con.execute("UPDATE users SET fails=?, locked_until=? WHERE username=?", (0 if lock else fails, lock, row["username"]))
             con.commit()  # an exception rolls the "with" back, so save the failed-attempt count first
             raise bad
+        if portal and (row["role"] == "customer") != (portal == "customer"):
+            raise bad
         con.execute("UPDATE users SET fails=0, locked_until=0 WHERE username=?", (row["username"],))
-        return _new_session(con, row["username"])
+        return _new_session(con, row["username"]), row["role"]
 
 
 def user_for(token):
@@ -105,7 +131,7 @@ def user_for(token):
     if not token:
         return None
     with connect() as con:
-        row = con.execute("SELECT u.username, u.name FROM sessions s JOIN users u USING(username) "
+        row = con.execute("SELECT u.username, u.name, u.role FROM sessions s JOIN users u USING(username) "
                           "WHERE s.token=? AND s.expires > ?", (token, time.time())).fetchone()
     return dict(row) if row else None
 
@@ -169,7 +195,13 @@ if __name__ == "__main__":
             sys.exit(str(e))
     elif sys.argv[1:] == ["list"]:
         with connect() as con:
-            for r in con.execute("SELECT username, name, created_on FROM users ORDER BY username"):
-                print(f"{r['username']:<20} {r['name']:<24} {r['created_on']}")
+            for r in con.execute("SELECT username, name, role, created_on FROM users ORDER BY username"):
+                print(f"{r['username']:<20} {r['name']:<24} {r['role']:<10} {r['created_on']}")
+    elif len(sys.argv) == 4 and sys.argv[1] == "staff":
+        try:
+            create_staff(sys.argv[2], input("Full name: "), sys.argv[3], getpass.getpass("Password: "))
+            print("Staff account created.")
+        except Refused as e:
+            sys.exit(str(e))
     else:
         sys.exit(__doc__)

@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE.parent))  # the ibc agents
 sys.path.insert(0, str(HERE.parent / "intake agent"))  # the Intake agent: intake.py, fields.py, and the reader for every file format
 from fields import CRITICAL, FIELDS  # noqa: E402
 from make_db import print_pdf  # noqa: E402
+import accounts  # noqa: E402
 from ibc.live import read_sheet, run_folder  # noqa: E402
 
 DB = HERE / "case-desk.db"
@@ -64,7 +65,7 @@ def row_reason(a):
     if a["verdict"] == "NOT CHECKED":
         return a["headline"]
     text = "; ".join(d["defect"] for d in (a.get("merged") or a["defects"]) if d["level"] == "BLOCKER") or a["headline"]
-    return f"{a['verdict']}. {text}"
+    return f"{a['verdict']}. {a.get('explanation') or text}"
 
 
 def process(folder, today):
@@ -115,7 +116,10 @@ NEXT_STEP = {
 }
 
 
-def report_html(case_name, user, results, sheet, overall, path, today):
+def report_html(case_name, user, results, sheet, overall, path, today, ibc=None):
+    said = (ibc or {}).get("report", {}).get("explanation")
+    summary = (f'<h2>In plain words</h2><p>{esc(said)}</p><p class="small">Worded by the AI. Code checked that every number in it is in the findings below. '
+               'It decides nothing.</p>') if said else ""
     rows = "".join(f"<tr><td><b>{esc(r['agent'])}</b></td><td>{chip(r['result'])}</td><td>{esc(r['reason'])}</td>"
                    f"<td class='small'>{esc(r['status'])}</td></tr>" for r in results)
     facts = [f for f in sheet["facts"] if f["value"] is not None or f["field"] in CRITICAL]
@@ -160,7 +164,7 @@ ul{{margin:4px 0 0 18px;padding:0}}li{{margin-bottom:4px}}
 <div class="warn"><b>How this report was made.</b> Reader: {esc(sheet['reader'])}. Every fact the reader proposes is checked by code against a word-for-word quote. Routing, Consistency, Limitation and Report decide in code using the group's rules R1 to R9, which are DEMO values, not verified by an advocate and not legal advice. The agents ran ahead of Check 1, so the officer must confirm the facts.</div>
 {files_note}<div class="overall {tone}">{esc(path)}<small>This is not a decision to file. People decide and file.</small></div>
 <h2>Where the case stands</h2><table>{crow}</table>
-<h2>Result of each agent</h2><table><tr><th>Agent</th><th>Result</th><th>Reason</th><th>Basis</th></tr>{rows}</table>
+{summary}<h2>Result of each agent</h2><table><tr><th>Agent</th><th>Result</th><th>Reason</th><th>Basis</th></tr>{rows}</table>
 <h2>What to do next</h2><ul>{todo}</ul>
 <h2>Facts found, with their source quotes</h2>
 <table><tr><th>Field</th><th>Value</th><th>Document</th><th>Page</th><th>Source quote</th><th>Confidence</th></tr>{frows}</table>
@@ -171,7 +175,7 @@ ul{{margin:4px 0 0 18px;padding:0}}li{{margin-bottom:4px}}
 def main(number, name=None, user_label=None):
     """name: folder under uploads/ and outputs/ (an account's username); default is 'case <number>'."""
     name = name or f"case {number}"
-    src, out = HERE / "uploads" / name, HERE / "outputs" / name
+    src, out = accounts.UPLOADS / name, accounts.OUTPUTS / name
     if not src.is_dir():
         return f"No folder {src}. Uploads are named 'case 1', 'case 2', ..."
     today = date.today()
@@ -189,7 +193,7 @@ def main(number, name=None, user_label=None):
         if row:
             case_id, user = row[0], f"{row[1]}, {row[2]}"
     pdf = out / f"{name} report.pdf"
-    ok = print_pdf(report_html(name, user, results, sheet, overall, path, today), pdf)
+    ok = print_pdf(report_html(name, user, results, sheet, overall, path, today, ibc), pdf)
     if con and case_id:
         con.execute("DELETE FROM reports WHERE case_id=?", (case_id,))  # a re-run replaces the old record
         con.execute("INSERT INTO reports (case_id,generated_on,overall_result,reader,report_path,fact_sheet_path,results_path) VALUES (?,?,?,?,?,?,?)",

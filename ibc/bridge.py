@@ -21,7 +21,8 @@ def doc_key(filename):
 
 
 def case_from_intake(sheet, details=None, checkpoint1=None):
-    docs = {doc_key(f): {} for f in sheet["files_read"]}
+    # a file the reader could not read is still a document the customer supplied (annexure present, no facts from it)
+    docs = {doc_key(f): {} for f in [*sheet["files_read"], *sheet.get("unreadable", {})]}
     for f in sheet["facts"]:
         if f["field"] in FIELD and f["value"] is not None and f.get("status") != "UNKNOWN":
             v = int(f["value"]) if f["field"] in ("claim_amount", "sanctioned_amount") else f["value"]

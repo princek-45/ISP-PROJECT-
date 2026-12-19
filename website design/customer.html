@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My case | PreFile</title>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div id="frame"></div>
+<main id="main" aria-live="polite"><p class="small">Loading your case...</p></main>
+<footer id="foot"></footer>
+<script src="portal.js"></script>
+<script>
+(function () {
+  var h = PF.h, user, view;
+  var EXT = /\.(pdf|png|jpe?g)$/i;
+  // The server finds each document by a word in the file name, so every upload is saved under a fixed name.
+  var SAVE = ["loan agreement", "sanction letter", "account statement", "recall notice", "nesl record (form d)", "form 2 consent", "fee receipt", "authority letter"];
+  var KEY = ["loan", "sanction", "statement", "recall", "nesl", "consent", "fee", "authority"];
+  var FIELD = { default_date: "Default date", claim_amount: "Claim amount", loan_account_number: "Loan account number", nesl_record_date: "NeSL record date", npa_date: "NPA date" };
+  var running = false;
+
+  function alertBox() { return h("div", { class: "alert", id: "alert", role: "alert" }); }
+  function fail(e) { var a = document.getElementById("alert"); if (a) { a.textContent = e.message; a.classList.add("show"); } }
+
+  function send(file, slot) {
+    var m = file.name.match(EXT);
+    if (!m) return Promise.reject(new Error("“" + file.name + "” is not a PDF, PNG or JPG file."));
+    return fetch("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(SAVE[slot] + m[0].toLowerCase()) }, body: file })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Upload failed."); }); });
+  }
+  function sendMany(files, fixedSlot) {
+    var jobs = Array.prototype.map.call(files, function (f) {
+      var slot = fixedSlot != null ? fixedSlot : KEY.findIndex(function (k) { return f.name.toLowerCase().indexOf(k) >= 0; });
+      if (slot < 0) return Promise.reject(new Error("Could not tell which document “" + f.name + "” is. Use the Choose file button next to the document."));
+      return send(f, slot);
+    });
+    return Promise.allSettled(jobs).then(function (r) {
+      var bad = r.find(function (x) { return x.status === "rejected"; });
+      return load().then(function () { if (bad) fail(bad.reason); });
+    });
+  }
+
+  function picker(slot, text, cls) {
+    var inp = h("input", { type: "file", accept: ".pdf,.png,.jpg,.jpeg", hidden: true, onchange: function () { if (inp.files.length) sendMany(inp.files, slot); } });
+    return [inp, h("button", { class: "btn " + (cls || "sm"), type: "button", onclick: function () { inp.click(); } }, text)];
+  }
+
+  /* ---------- views ---------- */
+  function stepList(v) {
+    var s = v.stage;
+    return [
+      [s === "upload" ? "now" : "done", "Upload", s === "upload" ? "You are here" : "Done"],
+      [s === "check1" ? "now" : s === "denied" ? "bad" : s === "upload" ? "todo" : "done", "Check 1",
+        s === "upload" ? "Bank confirms facts" : s === "check1" ? "With the bank officer" : s === "denied" ? "Stopped: missing information" : "Bank confirmed the facts"],
+      [s === "check2" ? "now" : ["check3", "done"].indexOf(s) >= 0 ? "done" : "todo", "Check 2",
+        s === "check2" ? "With the legal officer" : ["check3", "done"].indexOf(s) >= 0 ? "Legal review done" : s === "denied" ? "Not started" : "Legal review"],
+      [s === "check3" ? "now" : s === "done" ? "done" : "todo", "Check 3", s === "check3" ? "With the authorised signatory" : s === "done" ? "Handed to the filing team" : s === "denied" ? "Not started" : "Hand-off"]
+    ];
+  }
+
+  function uploadView(v) {
+    var have = v.docs.filter(function (d) { return d.file; }).length, ready = have === 5;
+    var drop = h("div", { class: "drop", tabindex: "0", role: "button", "aria-label": "Drag files here, or press Enter to choose",
+      ondragover: function (e) { e.preventDefault(); drop.classList.add("over"); },
+      ondragleave: function () { drop.classList.remove("over"); },
+      ondrop: function (e) { e.preventDefault(); drop.classList.remove("over"); sendMany(e.dataTransfer.files); },
+      onclick: function () { many.click(); }, onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); many.click(); } } },
+      h("b", null, "Drag files here, or click to choose"), h("span", null, "PDF files. Synthetic documents only."));
+    var many = h("input", { type: "file", multiple: true, accept: ".pdf,.png,.jpg,.jpeg", hidden: true, onchange: function () { sendMany(many.files); } });
+    var runBtn = h("button", { class: "btn amber", disabled: !ready, onclick: run }, "Run pre-filing check");
+    return h("div", null,
+      h("div", { class: "eyebrow" }, "Your workspace"), h("h1", null, "Welcome, " + user.name),
+      h("p", { class: "lede" }, "Upload your case documents and follow your case. You can only see your own case."),
+      PF.steps(stepList(v)), alertBox(),
+      h("div", { class: "grid2", style: "margin-top:0" },
+        h("section", { class: "card" }, h("h2", null, "1. Upload your documents"),
+          h("p", { class: "small" }, "All five are needed before you can run the check. Drop several at once, or use Choose file on each line."),
+          drop, many, h("div", { class: "label" }, "Required documents (" + have + " of 5)"),
+          h("ul", { class: "list" }, v.docs.map(function (d, i) {
+            return h("li", null, h("span", { class: d.file ? "ok" : "" }, (d.file ? "✓ " : "○ ") + d.label),
+              h("span", { class: "row" }, h("span", { class: "small" }, d.file ? "uploaded" : "not yet"), picker(i, d.file ? "Replace" : "Choose file")));
+          })),
+          h("div", { class: "label" }, "Also upload these if you have them"),
+          h("p", { class: "small" }, "Without them the agents will say the case cannot be filed, and list them as missing."),
+          h("ul", { class: "list" }, (v.extras || []).map(function (d, i) {
+            return h("li", null, h("span", { class: d.file ? "ok" : "" }, (d.file ? "✓ " : "○ ") + d.label),
+              h("span", { class: "row" }, h("span", { class: "small" }, d.file ? "uploaded" : "not yet"), picker(5 + i, d.file ? "Replace" : "Choose file")));
+          }))),
+        h("section", { class: "card" }, h("h2", null, "2. Run the check"),
+          h("p", { class: "small" }, "The agents read your documents and prepare the case for bank staff. This can take up to a minute."),
+          h("div", { style: "margin:16px 0 6px" }, h("label", null, "Case name"), h("input", { value: user.name, disabled: true, style: "width:100%" })),
+          h("div", { style: "margin:14px 0 6px" }, runBtn),
+          h("p", { class: "small" }, ready ? "Everything is uploaded. You can run the check." : "Upload all five documents to turn this on."),
+          h("div", { class: "label" }, "Your outputs"), h("p", { class: "small" }, "Nothing here yet."))));
+  }
+
+  function runningView() {
+    var names = ["Intake", "Eligibility", "Consistency", "Limitation", "Report"];
+    return h("div", null, h("div", { class: "eyebrow" }, "Your workspace"), h("h1", null, "Running the check"),
+      h("p", { class: "lede" }, "The agents are reading your documents. This can take up to a minute."),
+      h("section", { class: "card" }, h("table", null, h("tbody", null, names.map(function (n) {
+        return h("tr", null, h("td", null, h("b", null, n)), h("td", null, h("span", { class: "chip run" }, "Working")), h("td", null, h("span", { class: "spin" })));
+      })))));
+  }
+
+  function caseView(v) {
+    var denied = v.stage === "denied";
+    var docs = h("section", { class: "card" }, h("h2", null, "Your documents"),
+      h("ul", { class: "list" }, v.docs.map(function (d) {
+        return h("li", null, h("span", { class: d.file ? "ok" : "no" }, (d.file ? "✓ " : "✗ ") + d.label),
+          d.file ? h("a", { href: "/api/file?kind=uploads&name=" + encodeURIComponent(d.file), target: "_blank", rel: "noopener" }, "View") : "");
+      })),
+      h("div", { class: "label" }, "Your outputs"),
+      v.outputs.filter(function (f) { return /\.pdf$/i.test(f); }).map(function (f) {
+        return h("p", { class: "row", style: "justify-content:space-between" }, "Readiness report (PDF)",
+          h("a", { href: "/api/file?kind=outputs&name=" + encodeURIComponent(f), target: "_blank", rel: "noopener" }, "Download"));
+      }));
+    var left = denied
+      ? h("section", { class: "card" }, h("h2", null, "What is missing"), h("ul", { class: "list" }, v.facts.map(function (f) {
+          return h("li", null, h("span", { class: f.found ? "ok" : "no" }, (f.found ? "✓ " : "✗ ") + FIELD[f.field]), PF.chip(f.found ? "Found" : "Missing", f.found ? "green" : "red"));
+        })))
+      : h("section", { class: "card" }, h("h2", null, "What the agents found"), h("p", { class: "small" }, "Plain-language summary. Bank staff see the full detail."),
+          h("table", null, h("thead", null, h("tr", null, h("th", null, "Agent"), h("th", null, "Result"), h("th", null, "What it found"))),
+            h("tbody", null, v.agents.map(function (a) {
+              return h("tr", null, h("td", null, a.agent), h("td", null, PF.chip(a.result)), h("td", null, a.text));
+            }))));
+    var slot = h("select", { id: "slot" }, v.docs.map(function (d, i) { return h("option", { value: i, selected: i === 3 }, d.label); }));
+    var fix = h("section", { class: "card" }, h("h2", null, "What you can do"),
+      h("p", { class: "small" }, "Upload a document that shows the missing information (for example, a recall notice shows the default date)."),
+      h("div", { style: "margin:14px 0 8px" }, h("label", { for: "slot" }, "Which document is it?"), slot),
+      h("div", { class: "row", style: "margin:12px 0" }, picker(null, "Choose replacement file", "").map(function (n, i) {
+        if (i === 0) { n.onchange = function () { if (n.files.length) sendMany(n.files, +slot.value); }; }
+        return n;
+      })),
+      h("button", { class: "btn amber", onclick: run }, "Run the check again"));
+    return h("div", null,
+      h("h1", null, "Your case: " + user.name),
+      h("p", { class: "lede" }, "Case " + v.case_no + ". Last updated " + PF.when(v.updated) + "."),
+      PF.steps(stepList(v)), alertBox(),
+      v.banner ? h("div", { class: "note " + v.banner.tone }, h("b", null, v.banner.title), h("span", null, v.banner.text)) : "",
+      h("div", { class: "grid2", style: "margin-top:0" }, left, denied ? fix : docs),
+      denied ? h("div", { style: "margin-top:18px" }, docs) : "",
+      h("p", { class: "small", style: "margin-top:16px" }, "This is a readiness check for officer review. It is not a decision to file."));
+  }
+
+  function run() {
+    if (running) return;
+    running = true; PF.put(document.getElementById("main"), runningView());
+    var t0 = Date.now();
+    PF.api("/api/run", {}).then(function () { return new Promise(function (ok) { setTimeout(ok, Math.max(0, 1400 - (Date.now() - t0))); }); })
+      .then(function () { running = false; return load(); })
+      .catch(function (e) { running = false; return load().then(function () { fail(e); }); });
+  }
+
+  function load() {
+    return PF.api("/api/case").then(function (v) {
+      view = v;
+      PF.put(document.getElementById("main"), v.stage === "upload" ? uploadView(v) : caseView(v));
+    }).catch(function (e) { fail(e); });
+  }
+
+  PF.api("/api/me").then(function (u) {
+    if (u.role !== "customer") { location.href = "staff.html"; return; }
+    user = u;
+    PF.put(document.getElementById("frame"), PF.frame(u, "customer", [["My case", "customer.html"], ["How it works", "how-it-works.html"], ["Help", "about.html#contact"]], "customer.html", "Customer"));
+    document.getElementById("foot").textContent = PF.foot;
+    return load();
+  });
+})();
+</script>
+</body>
+</html>

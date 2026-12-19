@@ -3,6 +3,7 @@ Usage: py -m ibc.live <case_folder> --checkpoint1 approved [--model rules|gemini
 """
 import argparse
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -15,6 +16,19 @@ from run import check_folder  # noqa: E402
 from .bridge import case_from_intake  # noqa: E402
 from .pipeline import audit_lines, render, run  # noqa: E402
 from .reader import explain_gemini, make_reader, propose_gemini  # noqa: E402
+
+
+def load_key():
+    """Use GEMINI_API_KEY from the environment; if this process lacks it, take the user's Windows variable (set with setx).
+    Never reads a file and never prints or stores the value. Returns True when a key is available."""
+    if not os.environ.get("GEMINI_API_KEY") and sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+                os.environ["GEMINI_API_KEY"] = winreg.QueryValueEx(k, "GEMINI_API_KEY")[0]
+        except OSError:
+            pass
+    return bool(os.environ.get("GEMINI_API_KEY"))
 
 
 def read_sheet(folder, model="rules"):

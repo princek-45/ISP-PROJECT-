@@ -264,3 +264,26 @@ def test_case_desk_runs_the_ibc_agents_and_keeps_the_portal_shape(monkeypatch):
     assert set(r["result"] for r in results) <= {"READY", "WARNING", "BLOCKER", "NOT RUN"}
     assert results[2]["result"] == "NOT RUN" and "Route says" in results[2]["reason"]  # Route did not pass the case on
     assert ibc["report"]["verdict"] == "CANNOT BE FILED" and overall == "BLOCKER"
+
+
+def test_a_document_the_reader_could_not_read_still_counts_as_supplied():
+    from ibc.bridge import case_from_intake
+    c = case_from_intake({"files_read": {"loan agreement.pdf": 1}, "unreadable": {"fee receipt.pdf": "no text"}, "facts": []}, None, "approved")
+    assert "fee-receipt" in c["docs"] and "loan-agreement" in c["docs"]
+
+
+def test_load_key_uses_the_environment_and_never_returns_the_value(monkeypatch):
+    from ibc.live import load_key
+    monkeypatch.setenv("GEMINI_API_KEY", "not-a-real-key")
+    assert load_key() is True  # a bool, never the key itself
+
+
+def test_report_pdf_shows_the_ai_summary_when_there_is_one():
+    from datetime import date as d
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "case desk"))
+    import run_case
+    res = run(case("flawed"), TODAY, explain=lambda v, f: "The case cannot be filed because the bench is wrong. People decide.")
+    sheet = {"facts": [], "reader": "test reader", "unreadable": {}, "ocr_files": []}
+    html = run_case.report_html("case x", "a user", [], sheet, "BLOCKER", "BLOCKER", d(2026, 12, 19), res)
+    assert "In plain words" in html and "bench is wrong" in html
+    assert "In plain words" not in run_case.report_html("case x", "a user", [], sheet, "BLOCKER", "BLOCKER", d(2026, 12, 19), run(case("flawed"), TODAY))

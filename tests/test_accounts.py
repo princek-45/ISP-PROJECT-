@@ -24,8 +24,8 @@ def make(username="asha", email="asha@example.com", pw="longenough1"):
 def test_signup_then_login_remembers_the_account_and_makes_folders(desk):
     make()
     assert (desk / "uploads" / "asha").is_dir() and (desk / "outputs" / "asha").is_dir()
-    token = accounts.login("asha", "longenough1")
-    assert accounts.user_for(token) == {"username": "asha", "name": "Asha Rao"}
+    token, role = accounts.login("asha", "longenough1")
+    assert role == "customer" and accounts.user_for(token) == {"username": "asha", "name": "Asha Rao", "role": "customer"}
     assert accounts.login("ASHA@example.com", "longenough1")  # email works too, case does not matter
 
 
@@ -95,3 +95,19 @@ def test_one_account_cannot_reach_anothers_files():
     assert accounts.file_path("bina", "uploads", "secret.pdf") is None
     assert accounts.file_path("asha", "uploads", "../bina/x") is None
     assert accounts.file_path("asha", "uploads", "secret.pdf").name == "secret.pdf"
+
+
+def test_staff_and_customers_use_their_own_door():
+    make()
+    accounts.create_staff("stf-1042", "R Kapoor", "officer", "staffpass1")
+    assert accounts.login("stf-1042", "staffpass1", "staff")[1] == "officer"
+    for who, pw, door in [("asha", "longenough1", "staff"), ("stf-1042", "staffpass1", "customer")]:
+        with pytest.raises(accounts.Refused, match="incorrect"):
+            accounts.login(who, pw, door)
+
+
+def test_staff_accounts_need_a_known_role_and_are_not_made_by_signup():
+    with pytest.raises(accounts.Refused):
+        accounts.create_staff("stf-1", "X Y", "boss", "staffpass1")
+    make()
+    assert accounts.user_for(accounts.login("asha", "longenough1")[0])["role"] == "customer"

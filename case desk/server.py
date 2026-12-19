@@ -1,6 +1,7 @@
 """Local web server for the PreFile site and the case desk.  Run:  py server.py   then open http://127.0.0.1:8000
 
-Listens on 127.0.0.1 only, so no other computer can reach it, and it makes no calls to the internet.
+Listens on 127.0.0.1 only, so no other computer can reach it. It makes no calls to the internet unless GEMINI_API_KEY is
+set in its environment; then the agents send the uploaded (synthetic) documents to Gemini to read them.
 Serves the pages in ../website design and a small JSON API for accounts, uploads and running the agents.
 All case data is synthetic.
 """
@@ -13,7 +14,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 import accounts
+import cases
 import run_case
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the ibc agents
 
 SITE = (Path(__file__).parent.parent / "website design").resolve()
 PORT = 8000
@@ -97,6 +101,10 @@ class Handler(SimpleHTTPRequestHandler):
                             "outputs": accounts.list_files(u["username"], "outputs")})
         elif url.path == "/api/file":
             self.serve_account_file(url)
+        elif url.path == "/api/case":
+            self.guard(lambda: self.send_json(cases.customer_view(self.require_customer())))
+        elif url.path.startswith("/api/staff/"):
+            self.guard(lambda: self.staff_get(url))
         elif url.path.startswith("/api/"):
             self.send_json({"error": "Not found."}, 404)
         else:
@@ -106,7 +114,8 @@ class Handler(SimpleHTTPRequestHandler):
         if not self.host_ok():
             return
         routes = {"/api/signup": self.api_signup, "/api/login": self.api_login, "/api/logout": self.api_logout,
-                  "/api/upload": self.api_upload, "/api/run": self.api_run}
+                  "/api/upload": self.api_upload, "/api/run": self.api_run, "/api/staff/check1": self.api_check1,
+                  "/api/staff/check2": self.api_check2, "/api/staff/check3": self.api_check3}
         fn = routes.get(urlparse(self.path).path)
         self.guard(fn) if fn else self.send_json({"error": "Not found."}, 404)
 
@@ -123,7 +132,10 @@ class Handler(SimpleHTTPRequestHandler):
         if not u:
             return self.send_json({"error": "Not signed in."}, 401)
         q = parse_qs(url.query)
-        p = accounts.file_path(u["username"], (q.get("kind") or [""])[0], (q.get("name") or [""])[0])
+        owner = u["username"]
+        if u["role"] != "customer":  # staff may open any customer's files
+            owner = (q.get("u") or [owner])[0]
+        p = accounts.file_path(owner, (q.get("kind") or [""])[0], (q.get("name") or [""])[0])
         if not p:
             return self.send_json({"error": "No such file."}, 404)
         data = p.read_bytes()
@@ -142,6 +154,46 @@ class Handler(SimpleHTTPRequestHandler):
             raise accounts.Refused("Please sign in again.")
         return u
 
+    def require_customer(self):
+        u = self.require_user()
+        if u["role"] != "customer":
+            raise accounts.Refused("This page is for customers.")
+        return u
+
+    def require_staff(self):
+        u = self.require_user()
+        if u["role"] == "customer":
+            raise accounts.Refused("This page is for bank staff.")
+        return u
+
+    def staff_get(self, url):
+        self.require_staff()
+        q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/api/staff/cases":
+            data = cases.listing()
+        elif url.path == "/api/staff/case":
+            data = cases.detail(q.get("u", ""))
+        elif url.path == "/api/staff/customers":
+            data = {"customers": cases.customers()}
+        else:
+            return self.send_json({"error": "Not found."}, 404)
+        self.send_json(data)
+
+    def api_check1(self):
+        s, d = self.require_staff(), self.body_json()
+        cases.check1(s, str(d.get("u", "")), str(d.get("field", "")), str(d.get("action", "")), d.get("value"))
+        self.send_json({"ok": True})
+
+    def api_check2(self):
+        s, d = self.require_staff(), self.body_json()
+        cases.check2(s, str(d.get("u", "")), str(d.get("action", "")), str(d.get("reason", "")))
+        self.send_json({"ok": True})
+
+    def api_check3(self):
+        s, d = self.require_staff(), self.body_json()
+        cases.check3(s, str(d.get("u", "")))
+        self.send_json({"ok": True})
+
     def api_signup(self):
         d = self.body_json()
         t = accounts.signup(str(d.get("username", "")), str(d.get("name", "")), str(d.get("email", "")), str(d.get("password", "")))
@@ -149,8 +201,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def api_login(self):
         d = self.body_json()
-        t = accounts.login(str(d.get("id", "")), str(d.get("password", "")))
-        self.send_json({"ok": True}, 200, self.session_cookie(t))
+        portal = d.get("portal") if d.get("portal") in ("customer", "staff") else None
+        t, role = accounts.login(str(d.get("id", "")), str(d.get("password", "")), portal)
+        self.send_json({"ok": True, "role": role}, 200, self.session_cookie(t))
 
     def api_logout(self):
         t = self.token()
@@ -159,18 +212,21 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_json({"ok": True}, 200, self.session_cookie("", 0))
 
     def api_upload(self):
-        u = self.require_user()
+        u = self.require_customer()
         n = int(self.headers.get("Content-Length") or 0)
         if n > accounts.MAX_UPLOAD:
             raise accounts.Refused("The file is larger than 20 MB.")
         name = accounts.save_upload(u["username"], unquote(self.headers.get("X-Filename", "")), self.rfile.read(n))
+        cases.touch(u["username"], u["name"])
+        cases.log(u["username"], u["name"], f"Customer uploaded {name}")
         self.send_json({"ok": True, "name": name})
 
     def api_run(self):
-        u = self.require_user()
-        if not any(f.lower().endswith(".pdf") for f in accounts.list_files(u["username"], "uploads")):
-            raise accounts.Refused("Upload at least one PDF first.")
+        u = self.require_customer()
+        if not all(d["file"] for d in cases.docs(u["username"])):
+            raise accounts.Refused("Upload all five documents first.")
         run_case.main(None, name=u["username"], user_label=u["name"])
+        cases.new_run(u["username"], u["name"])
         doc = json.loads((accounts.OUTPUTS / u["username"] / "agent_results.json").read_text(encoding="utf-8"))
         self.send_json({"path": doc["path"], "overall": doc["overall"], "agents": doc["agents"]})
 
@@ -179,6 +235,9 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    from ibc.live import load_key
+    print("Gemini key found: the agents will use AI to read and word their answers." if load_key() else
+          "No GEMINI_API_KEY: the agents use the rule-based reader. Set one with setx in PowerShell, then restart.")
     accounts.UPLOADS.mkdir(exist_ok=True)
     accounts.OUTPUTS.mkdir(exist_ok=True)
     with ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as srv:

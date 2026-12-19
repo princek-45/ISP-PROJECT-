@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff workspace | PreFile</title>
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<div id="frame"></div>
+<main id="main" aria-live="polite"><p class="small">Loading...</p></main>
+<footer id="foot"></footer>
+<script src="portal.js"></script>
+<script>
+(function () {
+  var h = PF.h, user, ROLES = { officer: "Stressed-asset officer", legal: "Legal officer", signatory: "Authorised signatory", admin: "Admin" };
+  var FIELD = { default_date: "default_date", claim_amount: "claim_amount", loan_account_number: "loan_account_number", nesl_record_date: "nesl_record_date", npa_date: "npa_date" };
+  var ALLOWED = { check1: ["officer", "admin"], check2: ["legal", "admin"], check3: ["signatory", "admin"] };
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var data;  // last case list from the server
+
+  function can(check) { return ALLOWED[check].indexOf(user.role) >= 0; }
+  function alertBox() { return h("div", { class: "alert", id: "alert", role: "alert" }); }
+  function fail(e) { var a = document.getElementById("alert"); if (a) { a.textContent = e.message; a.classList.add("show"); } }
+  function act(path, body) { return PF.api(path, body).then(route).catch(function (e) { fail(e); }); }
+  function main(node) { PF.put(document.getElementById("main"), node); }
+  function dt(e) { return new Date(e * 1000).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); }
+
+  /* ---------- the four-step bar for one case ---------- */
+  function stepList(c) {
+    var s = c.stage, c1 = c.c1 ? "Confirmed by " + c.c1.by : "Confirm facts", c2 = c.c2 ? (c.c2.mode === "approved" ? "Approved by " : "Overridden by ") + c.c2.by : "Review checklist";
+    return [
+      [s === "upload" ? "now" : "done", "Upload", s === "upload" ? "Customer has not run the check" : "Customer upload"],
+      [s === "check1" ? "now" : s === "denied" ? "bad" : s === "upload" ? "todo" : "done", "Check 1", s === "denied" ? "Denied" : c1],
+      [s === "check2" ? "now" : ["check3", "done"].indexOf(s) >= 0 ? "done" : "todo", "Check 2", c2],
+      [s === "check3" ? "now" : s === "done" ? "done" : "todo", "Check 3", s === "done" ? "Handed off by " + c.handoff.by : "Hand off"]
+    ];
+  }
+
+  /* ---------- dashboard ---------- */
+  function stat(n, label, cls) { return h("div", { class: "stat" }, h("b", { style: cls ? "color:var(--" + cls + ")" : "" }, n), h("span", null, label)); }
+
+  function dashboard() {
+    var q = h("input", { type: "search", placeholder: "Search customer or case no.", "aria-label": "Search", style: "min-width:230px" });
+    var step = h("select", { "aria-label": "Step" }, [["", "Step: All"], ["upload", "Upload"], ["check1", "Check 1, facts"], ["check2", "Check 2, legal"], ["check3", "Check 3, hand-off"], ["denied", "Denied at Check 1"], ["done", "Handed off"]]
+      .map(function (o) { return h("option", { value: o[0] }, o[1]); }));
+    var body = h("tbody");
+    var STEP = { upload: "Upload", check1: "Check 1, facts", check2: "Check 2, legal", check3: "Check 3, hand-off", denied: "Denied at Check 1", done: "Handed off" };
+    function draw() {
+      var t = q.value.trim().toLowerCase();
+      var rows = data.cases.filter(function (c) {
+        return (!step.value || c.stage === step.value) && (!t || (c.customer + " " + c.case_no).toLowerCase().indexOf(t) >= 0);
+      });
+      body.replaceChildren.apply(body, rows.length ? rows.map(function (c) {
+        return h("tr", null, h("td", { class: "id" }, c.case_no), h("td", null, c.customer), h("td", null, STEP[c.stage]),
+          h("td", null, PF.chip(c.check1)), h("td", null, PF.chip(c.check2)), h("td", { class: "small" }, c.overall), h("td", { class: "small" }, PF.when(c.updated)),
+          h("td", null, h("a", { href: "#cases/" + c.username }, "Open")));
+      }) : [h("tr", null, h("td", { colspan: 8, class: "small" }, "No cases match."))]);
+    }
+    q.oninput = draw; step.onchange = draw;
+    var csv = function () {
+      var lines = [["Case", "Customer", "Step", "Check 1", "Check 2", "Overall"].join(",")].concat(data.cases.map(function (c) {
+        return [c.case_no, c.customer, STEP[c.stage], c.check1 || "", c.check2 || "", c.overall].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(",");
+      }));
+      var a = h("a", { href: URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })), download: "prefile-cases.csv" }); a.click();
+    };
+    draw();
+    main(h("div", null, h("div", { class: "eyebrow" }, "Staff workspace"), h("h1", null, "All cases"), h("p", { class: "lede" }, "Every case in the system, from every customer."),
+      h("div", { class: "stats" }, stat(data.total, "Cases in system"), stat(data.wait1, "Waiting for Check 1 (facts)", "amber"), stat(data.wait2, "Waiting for Check 2 (legal)", "amber"), stat(data.stopped, "Stopped: missing data or BLOCKER", "red")),
+      h("section", { class: "card" }, h("div", { class: "tools" }, q, step, h("span", { style: "flex:1" }), h("button", { class: "btn sm", onclick: csv }, "Export list")),
+        h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, ["Case", "Customer", "Current step", "Check 1", "Check 2", "Overall", "Updated", ""].map(function (t) { return h("th", null, t); }))), body)))));
+  }
+
+  /* ---------- the work area: list of cases on the left, the right check on the right ---------- */
+  function work(sel) {
+    var list = h("div", { class: "cases" }, h("div", { class: "label", style: "margin-top:0" }, "Cases"),
+      data.cases.map(function (c) {
+        var dim = ["denied", "done", "upload"].indexOf(c.stage) >= 0;
+        return h("button", { class: (c.username === sel ? "sel " : "") + (dim ? "dim" : ""), onclick: function () { location.hash = "cases/" + c.username; } }, h("small", null, c.case_no), h("b", null, c.customer));
+      }), data.cases.length ? "" : h("p", { class: "small" }, "No customer has uploaded a case yet."));
+    var right = h("div", null, h("p", { class: "small" }, "Select a case."));
+    var box = h("div", { class: "work" }, h("div", null, list), right);
+    main(h("div", null, box));
+    if (!sel) return;
+    PF.api("/api/staff/case?u=" + encodeURIComponent(sel)).then(function (c) {
+      var pg = { upload: ["Waiting for the customer", "The customer has not run the check yet."], check1: ["Check 1: confirm the facts", "Stressed-asset officer. Confirm what the agent read from the documents."],
+        denied: ["Check 1: denied", "Stressed-asset officer. A case with a missing critical fact stops here."], check2: ["Check 2: review the checklist", "Legal officer. Legal and consistency issues only, never missing data."],
+        check3: ["Check 3: hand off", "Authorised signatory. PreFile does not file. The authorised signatory files outside this tool."], done: ["Check 3: hand off", "Authorised signatory. PreFile does not file. The authorised signatory files outside this tool."] }[c.stage];
+      var panel = { upload: noRun, check1: check1, denied: denied, check2: check2, check3: check3, done: check3 }[c.stage](c);
+      box.replaceChildren(h("div", null, list), h("div", null, panel));
+      var head = h("div", null, h("h1", null, pg[0]), h("p", { class: "lede" }, pg[1]), PF.steps(stepList(c)), alertBox());
+      box.parentNode.insertBefore(head, box);
+    }).catch(function (e) { right.textContent = e.message; });
+  }
+
+  function roleNote(check) {
+    return can(check) ? "" : h("p", { class: "small", style: "margin-top:10px" }, "Your role (" + ROLES[user.role] + ") cannot do this check. You can read it.");
+  }
+  function noRun(c) {
+    var n = c.docs.filter(function (d) { return d.file; }).length;
+    return h("section", { class: "card" }, h("h2", null, c.customer), h("p", { class: "small" }, n + " of 5 documents uploaded. The check has not been run."), activityCard(c, true));
+  }
+
+  /* Check 1 */
+  function highlight(quote, f) {
+    var box = h("div", { class: "source" }), cands = [f.shown, f.value];
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f.value || "")) {
+      var p = f.value.split("-"), d = +p[2], m = MONTHS[+p[1] - 1];
+      cands = [d + " " + m + " " + p[0], d + " " + m.slice(0, 3) + " " + p[0], p[2] + " " + m + " " + p[0], f.shown];
+    } else if (/^\d+$/.test(f.value || "")) cands.unshift(f.shown.replace(/^Rs /, ""), "Rs. " + f.shown.replace(/^Rs /, ""));
+    var hit = cands.filter(Boolean).filter(function (x) { return quote.indexOf(x) >= 0; })[0];
+    if (!hit) { box.textContent = quote; return box; }
+    var i = quote.indexOf(hit);
+    box.append(quote.slice(0, i), h("mark", null, hit), quote.slice(i + hit.length));
+    return box;
+  }
+  var shownField;
+  function check1(c) {
+    var facts = c.facts, done = facts.filter(function (f) { return f.status === "confirmed" || f.status === "edited"; }).length;
+    var show = facts.filter(function (f) { return f.field === shownField; })[0] || facts.filter(function (f) { return f.status === "to_confirm"; })[0] || facts[0];
+    var src = show && show.quote ? h("div", null, h("div", { class: "label", style: "margin-top:0" }, "Source: " + show.document + (show.page ? ", page " + show.page : "")), highlight(show.quote, show))
+      : h("div", null, h("div", { class: "label", style: "margin-top:0" }, "Source"), h("p", { class: "small" }, "No source for this fact."));
+    var ok = can("check1");
+    var rows = facts.map(function (f) {
+      var tag = { confirmed: ["Confirmed", "green"], edited: ["Edited", "green"], to_confirm: ["To confirm", "amber"], missing: ["Missing", "red"], unknown: ["UNKNOWN", "red"] }[f.status];
+      var actions = f.status === "to_confirm" || f.status === "missing" ? h("div", { class: "row", style: "margin-top:8px" },
+        h("button", { class: "btn sm", onclick: function () { shownField = f.field; check1Draw(c); } }, "Show source"),
+        f.value ? h("button", { class: "btn sm green", disabled: !ok, onclick: function () { act("/api/staff/check1", { u: c.username, field: f.field, action: "confirm" }); } }, "Confirm") : "",
+        h("button", { class: "btn sm", disabled: !ok, onclick: function () { edit(f, this.parentNode); } }, "Edit"),
+        h("button", { class: "btn sm", disabled: !ok, onclick: function () { act("/api/staff/check1", { u: c.username, field: f.field, action: "unknown" }); } }, "Leave UNKNOWN")) : "";
+      return h("div", null, h("div", { class: "top" }, h("code", null, FIELD[f.field]), PF.chip(tag[0], tag[1])), h("div", { class: "small" }, f.shown || "Not found"), actions);
+    });
+    function edit(f, row) {
+      var inp = h("input", { "aria-label": "New value for " + f.field, placeholder: f.field.indexOf("date") >= 0 ? "YYYY-MM-DD" : f.field === "claim_amount" ? "digits only" : "value", value: f.value || "" });
+      row.replaceChildren(inp, h("button", { class: "btn sm amber", onclick: function () { act("/api/staff/check1", { u: c.username, field: f.field, action: "edit", value: inp.value }); } }, "Save"),
+        h("button", { class: "btn sm", onclick: function () { check1Draw(c); } }, "Cancel"));
+      inp.focus();
+    }
+    return h("section", { class: "card" }, h("div", { class: "row", style: "justify-content:space-between" }, h("div", null, h("h2", null, c.customer), h("p", { class: "small" }, "Customer: " + c.customer + " · uploaded " + c.docs.filter(function (d) { return d.file; }).length + " documents")), PF.chip(done + " of 5 confirmed", "green")),
+      h("div", { class: "grid2", style: "grid-template-columns:1fr 1fr;margin-top:10px" }, src, h("div", null, h("div", { class: "label", style: "margin-top:0" }, "Five critical facts"), h("div", { class: "facts" }, rows))),
+      h("p", { class: "small", style: "margin-top:14px" }, "A case with any missing critical field is denied here and does not go on to Check 2."), roleNote("check1"));
+  }
+  function check1Draw(c) { PF.put(document.querySelector(".work > div:last-child"), check1(c)); }
+
+  function denied(c) {
+    var miss = c.facts.filter(function (f) { return f.value === null; }).map(function (f) { return f.field; });
+    return h("div", null, h("div", { class: "note red" }, h("b", null, "Denied at Check 1" + (miss.length ? ": " + miss.join(", ") + " not found" : "")), h("span", null, "This case does not go on to Check 2. The customer can upload a corrected document and run the check again.")),
+      h("section", { class: "card" }, h("h2", null, c.customer), h("div", { class: "facts" }, c.facts.map(function (f) {
+        return h("div", null, h("div", { class: "top" }, h("code", null, f.field), PF.chip(f.value === null ? "Missing" : "Found", f.value === null ? "red" : "green")), h("div", { class: "small" }, f.shown || "Not found"));
+      }))), activityCard(c, true));
+  }
+
+  /* Check 2 */
+  function check2(c) {
+    var later = c.agents.filter(function (a) { return a.agent !== "Intake" && a.agent !== "Report"; });
+    var blocker = c.overall === "BLOCKER", reason = h("textarea", { id: "reason", placeholder: "Type your written reason here...", "aria-label": "Reason" });
+    var ok = can("check2");
+    var rows = later.map(function (a) {
+      var ev = h("div", { class: "evidence", hidden: true }, a.status || "", " Source documents: ",
+        c.docs.filter(function (d) { return d.file; }).map(function (d, i) { return [i ? ", " : "", h("a", { href: "/api/file?kind=uploads&u=" + encodeURIComponent(c.username) + "&name=" + encodeURIComponent(d.file), target: "_blank", rel: "noopener" }, d.label)]; }));
+      return h("div", null, h("b", null, a.agent.replace(" (Eligibility)", "").replace("Routing", "Eligibility")), PF.chip(a.result), h("span", { class: "small", style: "color:var(--text)" }, a.reason),
+        h("button", { class: "btn sm", onclick: function () { ev.hidden = !ev.hidden; } }, "See evidence"), ev);
+    });
+    return h("div", null,
+      blocker ? h("div", { class: "note red" }, h("b", null, "BLOCKER: " + (later.filter(function (a) { return a.result === "BLOCKER"; })[0] || { agent: "see below" }).agent), h("span", null, "Hand-off stays blocked unless you override with a written reason.")) : "",
+      h("section", { class: "card" }, h("h2", null, c.customer), h("div", { class: "rows" }, rows), h("div", { style: "margin-top:16px" }, h("label", { for: "reason" }, "Reason (required to override)"), reason),
+        h("div", { class: "row", style: "margin-top:12px" },
+          h("button", { class: "btn green", disabled: !ok || blocker, title: blocker ? "A BLOCKER stands. Override with a reason." : "", onclick: function () { act("/api/staff/check2", { u: c.username, action: "approve" }); } }, "Approve"),
+          h("button", { class: "btn amber", disabled: !ok, onclick: function () { act("/api/staff/check2", { u: c.username, action: "override", reason: reason.value }); } }, "Override with reason")), roleNote("check2")),
+      activityCard(c, true));
+  }
+
+  /* Check 3 */
+  function check3(c) {
+    var finished = c.stage === "done", stands = c.blocker_stands, ok = can("check3");
+    var report = c.report ? h("a", { class: "btn full", href: "/api/file?kind=outputs&u=" + encodeURIComponent(c.username) + "&name=" + encodeURIComponent(c.report), target: "_blank", rel: "noopener" }, "Download readiness report (PDF)") : "";
+    return h("div", null,
+      finished ? h("div", { class: "note green" }, h("b", null, "Handed to the filing team"), h("span", null, c.customer + ", by " + c.handoff.by + ", " + dt(c.handoff.at) + ". PreFile did not file anything."))
+        : stands ? h("div", { class: "note red" }, h("b", null, "BLOCKER stands"), h("span", null, c.customer + ". Hand-off is blocked."))
+        : h("div", { class: "note green" }, h("b", null, "READY FOR OFFICER REVIEW"), h("span", null, c.customer)),
+      h("div", { class: "grid2", style: "grid-template-columns:1fr 1fr;margin-top:0" },
+        h("section", { class: "card" }, h("h2", null, "Outcomes so far"), h("ul", { class: "list" },
+          h("li", null, "Check 1, facts", PF.chip("Confirmed by " + c.c1.by, "green")),
+          h("li", null, "Check 2, legal review", PF.chip((c.c2.mode === "approved" ? "Approved by " : "Overridden by ") + c.c2.by, c.c2.mode === "approved" ? "green" : "amber")),
+          h("li", null, "Open BLOCKERs", PF.chip(stands ? "Stands" : c.overall === "BLOCKER" ? "Overridden" : "None", stands ? "red" : "green"))),
+          c.c2.reason ? h("p", { class: "small" }, "Override reason: " + c.c2.reason) : ""),
+        h("section", { class: "card" }, h("h2", null, "Hand-off"), h("p", { class: "small", style: "margin-bottom:14px" }, "Hand-off is blocked while a BLOCKER stands, unless the legal officer overrode it with a reason."),
+          report, h("div", { style: "margin-top:10px" }, h("button", { class: "btn amber full", disabled: !ok || stands || finished, onclick: function () { act("/api/staff/check3", { u: c.username }); } }, finished ? "Handed to the filing team" : "Mark as handed to the filing team")), roleNote("check3"))),
+      activityCard(c, true));
+  }
+
+  function activityCard(c, flush) {
+    return h("section", { class: "card", style: flush ? "margin-top:18px" : "" }, h("h2", null, "Activity log for " + c.customer),
+      c.activity.length ? h("ul", { class: "log" }, c.activity.map(function (a) { return h("li", null, h("time", null, dt(a.at)), h("span", null, (a.who ? a.who + ": " : "") + a.text)); })) : h("p", { class: "small" }, "Nothing yet."));
+  }
+
+  /* ---------- customers and reports ---------- */
+  function customersPage(sel) {
+    var withCase = {}; data.cases.forEach(function (c) { withCase[c.username] = c; });
+    PF.api("/api/staff/customers").then(function (d) {
+      sel = sel || (d.customers.filter(function (x) { return withCase[x.username]; })[0] || {}).username;
+      var right = h("section", { class: "card" }, h("h2", null, "Activity log"), h("p", { class: "small" }, "No customer selected."));
+      main(h("div", null, h("h1", null, "Customers"), h("p", { class: "lede" }, "Staff can open any customer and see their case, uploads and history."),
+        h("div", { class: "grid2", style: "margin-top:0" }, h("section", { class: "card" }, h("h2", null, "Customer accounts"), h("div", { class: "tablewrap" }, h("table", null,
+          h("thead", null, h("tr", null, ["Customer", "Case", "Status"].map(function (t) { return h("th", null, t); }))),
+          h("tbody", null, d.customers.map(function (u) {
+            var c = withCase[u.username];
+            return h("tr", { class: "click", tabindex: "0", onclick: function () { location.hash = "customers/" + u.username; } }, h("td", null, u.name), h("td", null, c ? c.case_no : "—"), h("td", null, c ? c.overall : "No case yet"));
+          }))))), right)));
+      if (sel) PF.api("/api/staff/case?u=" + encodeURIComponent(sel)).then(function (c) { right.replaceWith(activityCard(c, false)); }).catch(function () {});
+    });
+  }
+
+  function reportsPage() {
+    main(h("div", null, h("h1", null, "Reports"), h("p", { class: "lede" }, "Readiness reports written by the agents. They are for officer review, not a decision to file."),
+      h("section", { class: "card" }, h("table", null, h("thead", null, h("tr", null, ["Case", "Customer", "Result", ""].map(function (t) { return h("th", null, t); }))),
+        h("tbody", null, data.cases.filter(function (c) { return c.stage !== "upload"; }).map(function (c) {
+          return h("tr", null, h("td", { class: "id" }, c.case_no), h("td", null, c.customer), h("td", { class: "small" }, c.overall),
+            h("td", null, h("a", { href: "#cases/" + c.username }, "Open")));
+        }))))));
+  }
+
+  /* ---------- routing ---------- */
+  var TABS = [["Dashboard", "#dashboard"], ["All cases", "#cases"], ["Customers", "#customers"], ["Reports", "#reports"]];
+  function route() {
+    var parts = (location.hash.slice(1) || "dashboard").split("/"), page = parts[0], sel = parts[1] ? decodeURIComponent(parts[1]) : null;
+    PF.put(document.getElementById("frame"), PF.frame(user, "staff", TABS, "#" + page, ROLES[user.role]));
+    PF.api("/api/staff/cases").then(function (d) {
+      data = d;
+      if (page === "cases") { if (!sel && d.cases.length) { sel = (d.cases.filter(function (c) { return c.stage === "check1" || c.stage === "check2" || c.stage === "check3"; })[0] || d.cases[0]).username; } work(sel); }
+      else if (page === "customers") customersPage(sel);
+      else if (page === "reports") reportsPage();
+      else dashboard();
+    }).catch(function (e) { main(h("p", { class: "alert show" }, e.message)); });
+  }
+
+  PF.api("/api/me").then(function (u) {
+    if (u.role === "customer") { location.href = "customer.html"; return; }
+    user = u; document.getElementById("foot").textContent = PF.foot;
+    window.addEventListener("hashchange", route); route();
+  });
+})();
+</script>
+</body>
+</html>
