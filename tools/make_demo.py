@@ -138,10 +138,10 @@ load();
 
 
 def main(out: Path) -> None:
-    cases = sorted(p for p in (ROOT / "cases").iterdir() if p.is_dir())
+    cases = sorted(p for p in (ROOT / "intake agent" / "cases").iterdir() if p.is_dir())
     data = {c.name: make_viewer.build(c) for c in cases}
     data = {"meridian": data.pop("meridian"), **data}
-    data[make_viewer.SLIP] = make_viewer.build(ROOT / "cases" / "meridian", slip=True)
+    data[make_viewer.SLIP] = make_viewer.build(ROOT / "intake agent" / "cases" / "meridian", slip=True)
     blob = json.dumps(data).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(PAGE.replace("__DATA__", blob), encoding="utf-8")

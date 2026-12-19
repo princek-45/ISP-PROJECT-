@@ -8,14 +8,14 @@
 
 ## Where the code lives
 
-The agent code is in the group's agent folder (`intake.py`, `score.py`, `report.py`, `tools/`, `tests/`, `cases/`, `demo/`). Each new agent is one module that reads the fact sheet and returns a check result.
+The Intake agent is in the group's agent folder `intake agent/` (`intake.py`, `score.py`, `report.py`, `run.py`, `read_any.py`, `cases/`, `tests/`). The demo is in `tools/` and `demo/`. Each new agent is one module that reads the fact sheet and returns a check result.
 
 ## How we build
 
 1. Test first, at the public interface: red, then green.
 2. One slice at a time. One agent, one test, minimal code.
 3. Run single test files while working and the full suite once at the end.
-4. A pre-commit hook runs `py -m pytest tests`. A commit fails if a test fails.
+4. A pre-commit hook runs `py -m pytest tests "intake agent/tests"`. A commit fails if a test fails.
 5. Review each change twice: against our standards, and against the spec.
 
 ## Testing
@@ -36,10 +36,10 @@ The agent code is in the group's agent folder (`intake.py`, `score.py`, `report.
 
 | Task | Command |
 |---|---|
-| Run the tests | `py -m pytest tests` |
-| Intake on one case | `py intake.py <case_folder> [--out path]` |
-| Score a fact sheet | `py score.py <sheet> <key>` |
-| Report over all cases | `py report.py` (`--no-run` to reuse saved sheets) |
+| Run the tests | `py -m pytest tests "intake agent/tests"` |
+| Intake on one case | `py "intake agent/intake.py" <case_folder> [--out path]` (any file format: `py "intake agent/run.py" <case_folder>`) |
+| Score a fact sheet | `py "intake agent/score.py" <sheet> <key>` |
+| Report over all cases | `py "intake agent/report.py"` (`--no-run` to reuse saved sheets) |
 | Whole chain on one case | `py prefile.py <case_folder>` (to be built) |
 
 ## Known gaps

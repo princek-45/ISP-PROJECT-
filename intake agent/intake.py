@@ -1,11 +1,11 @@
-"""Intake Agent: read a Case file (text PDFs) and write a Fact sheet.
+﻿"""Intake Agent: read a Case file (text PDFs) and write a Fact sheet.
 
 Usage: py intake.py <case_folder> [--out fact_sheet.json]
 
 The model proposes Facts; code decides confidence. A quote must appear word for word on the stated
 page and dates, amounts and presence flags must parse. A failed check keeps the Fact as low
 confidence. A Critical field with no verified Fact becomes UNKNOWN. The model does no arithmetic and
-applies no rules. ANTHROPIC_API_KEY is read from the environment only.
+applies no rules. ANTHROPIC_API_KEY and GEMINI_API_KEY are read from the environment only.
 """
 import argparse
 import json
@@ -13,6 +13,9 @@ import math
 import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -21,15 +24,19 @@ from pypdf import PdfReader
 from fields import AMOUNT_FIELDS, CRITICAL, DATE_FIELDS, FIELDS, PRESENCE_FIELDS, UNKNOWN
 
 MODEL = "claude-sonnet-5-5"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 SYSTEM = """You read the documents of a bank's loan case and propose Facts for a fixed list of fields.
 Rules:
 - Return only what the documents state. If a field is not stated, omit it. Never guess or calculate.
 - Copy each quote exactly as written in the document, on the page you name. Pages count from 1.
 - If documents disagree on a field, return one Fact per value, each with its own document and quote.
-- Dates are YYYY-MM-DD. Amounts are whole rupees as digits only. interest_rate is the number only (11.25).
+- Dates are YYYY-MM-DD. Amounts are whole rupees: delete the commas and keep every digit (Rs. 41,85,00,000 is 418500000). interest_rate is the number only (11.25).
+- Values carry no trailing punctuation.
 - default_date is the date of default recorded in NeSL Form D. npa_date and recall_notice_date are separate fields.
+- nesl_record_date is the date NeSL recorded the default ("Record date on NeSL"). It is never the date Form C was submitted.
 - affidavit_present and nesl_form_c_present are "true" only when a document shows it; otherwise omit them.
+- nesl_form_c_present is "true" when NeSL Form D states that Form C was submitted: quote that sentence.
 - Apply no legal rules and cite no cases or sections."""
 
 TOOL = {
@@ -65,7 +72,7 @@ def propose_facts(pages):
         sys.exit("Set ANTHROPIC_API_KEY in your environment before running intake.")
     import anthropic
 
-    text = "\n\n".join(f"=== {doc} page {i} ===\n{t}" for doc, ps in pages.items() for i, t in enumerate(ps, 1))
+    text = _case_text(pages)
     reply = anthropic.Anthropic().messages.create(
         model=MODEL, max_tokens=8192, system=SYSTEM, tools=[TOOL],
         tool_choice={"type": "tool", "name": TOOL["name"]},
@@ -74,10 +81,71 @@ def propose_facts(pages):
     return next((b.input["facts"] for b in reply.content if b.type == "tool_use"), [])
 
 
+def _case_text(pages):
+    return "\n\n".join(f"=== {doc} page {i} ===\n{t}" for doc, ps in pages.items() for i, t in enumerate(ps, 1))
+
+
+def _gemini_schema():
+    """The same record_facts shape as TOOL, in Gemini's schema dialect."""
+    item = TOOL["input_schema"]["properties"]["facts"]["items"]
+    kinds = {"string": "STRING", "integer": "INTEGER"}
+    props = {k: ({"type": "STRING", "enum": v["enum"]} if "enum" in v else {"type": kinds[v["type"]]})
+             for k, v in item["properties"].items()}
+    return {"type": "OBJECT", "required": ["facts"], "properties": {"facts": {"type": "ARRAY", "items": {
+        "type": "OBJECT", "properties": props, "required": item["required"]}}}}
+
+
+def _gemini_post(key, body):
+    """POST to Gemini and return the parsed reply. The key goes in a header, is never printed or saved."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    for attempt in range(4):
+        req = urllib.request.Request(url, json.dumps(body).encode(), {"x-goog-api-key": key, "Content-Type": "application/json"})
+        try:
+            return json.load(urllib.request.urlopen(req, timeout=120))
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and attempt < 3:  # busy or rate limited: wait and try again
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Gemini returned HTTP {e.code}: {e.read().decode(errors='replace')[:300]}") from None
+        except (TimeoutError, urllib.error.URLError) as e:  # no answer: try again, then say so
+            if attempt < 3:
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise RuntimeError(f"Gemini did not answer ({type(e).__name__})") from None
+
+
+def propose_facts_gemini(pages, post=_gemini_post):
+    """Same job as propose_facts, with Gemini. Returns a list of {field, value, document, page, quote}."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        sys.exit("Set GEMINI_API_KEY in your environment before running intake with Gemini.")
+    reply = post(key, {
+        "systemInstruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": _case_text(pages)}]}],
+        "generationConfig": {"temperature": 0, "maxOutputTokens": 16384,
+                             "responseMimeType": "application/json", "responseSchema": _gemini_schema()},
+    })
+    try:
+        return json.loads(reply["candidates"][0]["content"]["parts"][0]["text"]).get("facts", [])
+    except (KeyError, IndexError, ValueError) as e:  # blocked, cut off or not JSON: say so, never guess
+        raise RuntimeError(f"Gemini gave no usable facts ({type(e).__name__}); finish reason: "
+                           f"{(reply.get('candidates') or [{}])[0].get('finishReason', 'none')}") from None
+
+
+MODEL_IDS = {"claude": MODEL, "gemini": GEMINI_MODEL}
+
+
+def propose_for(name):
+    return {"claude": propose_facts, "gemini": propose_facts_gemini}[name]
+
+
 def _words(s):
     return " ".join(str(s).split())
 
 
+# shortcut: the quote must say what the date is, for the three critical dates. Strict on purpose: a doubtful
+# critical date goes to the officer (UNKNOWN) rather than being filled. Upgrade when real documents word these differently.
+DATE_LABELS = {"default_date": ("default",), "nesl_record_date": ("record",), "npa_date": ("npa", "non-performing", "non performing")}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
           "October", "November", "December"]
 
@@ -103,6 +171,8 @@ def _in_quote(field, value, quote):
     q = _words(quote)
     if field in DATE_FIELDS:
         d = date.fromisoformat(value)
+        if field in DATE_LABELS and not any(w in q.lower() for w in DATE_LABELS[field]):
+            return False  # a real date, but the quote is about something else (e.g. the Form C date for the record date)
         return any(f"{day} {MONTHS[d.month - 1]} {d.year}" in q for day in (f"{d.day:02d}", str(d.day)))
     if field in AMOUNT_FIELDS:
         return value in re.sub(r"(?<=\d),(?=\d)", "", q)

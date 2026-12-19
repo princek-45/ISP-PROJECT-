@@ -139,3 +139,16 @@ def test_live_model_on_meridian(tmp_path):
                            capture_output=True, text=True, check=True).stdout
     print(score)
     assert "Critical fields handled correctly: 5/5" in score
+
+
+def test_a_critical_date_whose_quote_is_about_something_else_is_not_trusted():
+    """Gemini once filled nesl_record_date with the Form C date: a real date, quoted from the wrong sentence."""
+    pages = {"form d.pdf": ["Form C submitted by Western Plains Bank on 02 February 2024\nRecord date on NeSL: 18 March 2024"]}
+    wrong = {"field": "nesl_record_date", "value": "2024-02-02", "document": "form d.pdf", "page": 1,
+             "quote": "Form C submitted by Western Plains Bank on 02 February 2024"}
+    right = dict(wrong, value="2024-03-18", quote="Record date on NeSL: 18 March 2024")
+    sheet = intake.build_sheet([wrong], pages)
+    row = next(f for f in sheet["facts"] if f["field"] == "nesl_record_date")
+    assert row["confidence"] == "low" and row["status"] == "UNKNOWN"
+    sheet = intake.build_sheet([wrong, right], pages)
+    assert any(f["field"] == "nesl_record_date" and f["value"] == "2024-03-18" and f["confidence"] == "high" for f in sheet["facts"])

@@ -6,7 +6,7 @@
 
 **Status:** ready-for-human
 
-**Note:** built and tested with recorded model proposals and the real PDFs. The live model run (`py report.py`, or the live test in `tests/test_intake.py`) still needs the user's ANTHROPIC_API_KEY, so the scores on a live model are not yet measured.
+**Note:** built and tested with recorded model proposals and the real PDFs. The live model run (`py "intake agent/report.py"`, or the live test in `intake agent/tests/test_intake.py`) still needs the user's ANTHROPIC_API_KEY, so the scores on a live model are not yet measured.
 
 - [x] Ten cases exist, each with a planted defect and an answer key.
 - [x] The report shows per-case and overall results, including every case where a **Critical field** came out wrong.

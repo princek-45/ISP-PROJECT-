@@ -14,59 +14,21 @@ All case data is synthetic.
 """
 import html
 import json
-import re
 import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE.parent))  # the project root holds intake.py and fields.py
-import intake  # noqa: E402
+sys.path.insert(0, str(HERE.parent / "intake agent"))  # the Intake agent: intake.py, fields.py, and the reader for every file format
 from fields import CRITICAL, FIELDS  # noqa: E402
 from make_db import print_pdf  # noqa: E402
+from run import check_folder  # noqa: E402
 
 DB = HERE / "case-desk.db"
 RANK = {"READY": 0, "WARNING": 1, "BLOCKER": 2}
 READER = "rule-based stand-in for the model (not live AI output); real verification code"
 NOTE_ILLUSTRATIVE = "illustrative demo logic, not a built agent, not legal advice"
-MONTHS = intake.MONTHS
-
-
-# ---------------- Intake: stand-in reader + the project's real verification ----------------
-def iso(text):
-    d, m, y = text.split()
-    return f"{int(y):04d}-{MONTHS.index(m) + 1:02d}-{int(d):02d}"
-
-
-DATE = r"(\d{1,2} [A-Z][a-z]+ \d{4})"
-# (field, regex on a page's text, value of a match, only for documents whose name contains)
-PATTERNS = [
-    ("loan_account_number", r"Loan account number: (\S+)", lambda m: m.group(1), ""),
-    ("default_date", rf"Date of default: {DATE}", lambda m: iso(m.group(1)), ""),
-    ("claim_amount", r"Amount in default(?: as on \d{1,2} [A-Z][a-z]+ \d{4})?: Rs\. ([\d,]+)", lambda m: m.group(1).replace(",", ""), ""),
-    ("nesl_record_date", rf"Record date on NeSL: {DATE}", lambda m: iso(m.group(1)), ""),
-    ("npa_date", rf"classified as NPA on {DATE}", lambda m: iso(m.group(1)), ""),
-    ("recall_notice_date", rf"Date: {DATE}", lambda m: iso(m.group(1)), "recall"),
-    ("borrower_name", r"Debtor: ([^\n]+)", lambda m: m.group(1).strip(), ""),
-    ("lender_name", r"Creditor: ([^\n]+)", lambda m: m.group(1).strip(), ""),
-    ("sanctioned_amount", r"term loan of Rs\. ([\d,]+)", lambda m: m.group(1).replace(",", ""), "sanction"),
-    ("nesl_form_c_present", r"Form C submitted by[^\n]+", lambda m: "true", ""),
-    ("affidavit_present", r"(?i)draft affidavit[^\n]*", lambda m: "true", ""),
-]
-
-
-def stand_in_reader(pages):
-    found = []
-    for doc, texts in pages.items():
-        for n, text in enumerate(texts, 1):
-            for field, rx, value, only in PATTERNS:
-                if only and only not in doc.lower():
-                    continue
-                for m in re.finditer(rx, text, re.I if rx.startswith("(?i)") else 0):
-                    found.append({"field": field, "value": value(m), "document": doc, "page": n,
-                                  "quote": " ".join(m.group(0).split())})
-    return found
 
 
 # ---------------- the other four agents: the demo's illustrative logic, in Python ----------------
@@ -144,9 +106,7 @@ def worst(results):
 
 # ---------------- the whole process for one case ----------------
 def process(folder, today):
-    pages = intake.read_case(folder)
-    assert pages, f"no PDFs in {folder}"
-    sheet = intake.build_sheet(stand_in_reader(pages), pages)
+    sheet = check_folder(folder)
     facts = sheet["facts"]
     results = []
 
@@ -154,7 +114,13 @@ def process(folder, today):
         results.append({"agent": agent, "result": outcome[0], "reason": outcome[1],
                         "status": "real verification code, stand-in reader" if built else NOTE_ILLUSTRATIVE})
 
-    add("Intake", True, run_intake(facts))
+    outcome = run_intake(facts)
+    note = ""
+    if sheet["unreadable"]:
+        note += " Not read: " + "; ".join(f"{n} ({why})" for n, why in sheet["unreadable"].items()) + "."
+    if sheet["ocr_files"]:
+        note += " Read by OCR, which can misread, so the officer checks the original: " + ", ".join(sheet["ocr_files"]) + "."
+    add("Intake", True, (outcome[0], outcome[1] + note))
     if results[0]["result"] == "BLOCKER":  # missing critical data: the officer denies the case at Check 1
         path = "DENIED AT CHECK 1"
         overall = "BLOCKER"
@@ -208,6 +174,11 @@ def report_html(case_name, user, results, sheet, overall, path, today):
                     "Authorised signatory. Hand-off is blocked while a BLOCKER stands, unless overridden with a reason." if overall == "BLOCKER"
                     else "Authorised signatory hands the case to the filing team."),
     }
+    files_note = ""
+    if sheet.get("unreadable") or sheet.get("ocr_files"):
+        li = [f"<li><b>Read by OCR (may contain misreads):</b> {esc(n)}</li>" for n in sheet.get("ocr_files", [])]
+        li += [f"<li><b>Not read:</b> {esc(n)}. {esc(why)}.</li>" for n, why in sheet.get("unreadable", {}).items()]
+        files_note = f'<div class="warn" style="margin-top:8px"><b>Files that need a person.</b><ul>{"".join(li)}</ul></div>'
     crow = "".join(f"<tr><td><b>{k}</b></td><td>{esc(v)}</td></tr>" for k, v in checks.items())
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{esc(case_name)} report</title><style>
 @page{{size:A4;margin:16mm}}body{{font:13px/1.45 system-ui,"Segoe UI",sans-serif;color:#1b2333}}
@@ -227,7 +198,7 @@ ul{{margin:4px 0 0 18px;padding:0}}li{{margin-bottom:4px}}
 <h1>Readiness report: {esc(case_name)}</h1>
 <p class="sub">Prepared for {esc(user)} &middot; checked on {today}</p>
 <div class="warn"><b>How this report was made.</b> Intake used the project's real verification code, but a rule-based stand-in reader replaced the model (no API key was set), so this is not live AI output. Routing, Consistency, Limitation and Report are illustrative demo logic, not built agents, and not legal advice. The sourced rules sheet is pending.</div>
-<div class="overall {tone}">{esc(path)}<small>This is not a decision to file. People decide and file.</small></div>
+{files_note}<div class="overall {tone}">{esc(path)}<small>This is not a decision to file. People decide and file.</small></div>
 <h2>Where the case stands</h2><table>{crow}</table>
 <h2>Result of each agent</h2><table><tr><th>Agent</th><th>Result</th><th>Reason</th><th>Basis</th></tr>{rows}</table>
 <h2>What to do next</h2><ul>{todo}</ul>

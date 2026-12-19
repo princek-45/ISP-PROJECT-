@@ -20,6 +20,6 @@ def test_default_date_is_form_d_date_and_differs_from_recall_notice_date():
 
 
 def test_generator_writes_ten_cases_of_five_pdfs(tmp_path):
-    subprocess.run([sys.executable, str(ROOT / "tools" / "make_cases.py"), str(tmp_path)], check=True)
+    subprocess.run([sys.executable, str(ROOT / "make_cases.py"), str(tmp_path)], check=True)
     cases = [p for p in tmp_path.iterdir() if p.is_dir()]
     assert len(cases) == 10 and all(len(list(c.glob("*.pdf"))) == 5 for c in cases)

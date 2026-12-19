@@ -1,6 +1,6 @@
 """Write the ten synthetic Case files (five text PDFs and an answer key each). All names and numbers are fictional.
 
-Usage: py tools/make_cases.py [output_folder]   (default: cases/)
+Usage: py make_cases.py [output_folder]   (default: cases/ next to this file)
 Each case starts from the Meridian base and plants one defect: a missing Critical field or two documents that disagree.
 A line tagged with a field is the quote for that Fact; a field with no tagged line is not stated (null, and UNKNOWN if Critical).
 """
@@ -11,10 +11,10 @@ from pathlib import Path
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fields import CRITICAL, FIELDS, UNKNOWN  # noqa: E402
 
-DEFAULT_OUT = Path(__file__).resolve().parent.parent / "cases"
+DEFAULT_OUT = Path(__file__).resolve().parent / "cases"
 DOC_ORDER = ["sanction_letter.pdf", "loan_agreement.pdf", "account_statement.pdf", "recall_notice.pdf", "nesl_form_d.pdf"]
 
 # (document, page, line, field, value); field/value None for filler lines

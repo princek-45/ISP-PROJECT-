@@ -10,7 +10,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+AGENT = ROOT / "intake agent"
+sys.path.insert(0, str(AGENT))
 import intake  # noqa: E402
 
 SLIP = "meridian_model_slip"  # same case, but the recorded reply has a wrong quote and a missing Critical field
@@ -78,10 +79,10 @@ load(Object.keys(DATA)[0]);
 
 
 def main(out: Path) -> None:
-    cases = sorted(p for p in (ROOT / "cases").iterdir() if p.is_dir())
+    cases = sorted(p for p in (AGENT / "cases").iterdir() if p.is_dir())
     data = {c.name: build(c) for c in cases}
     data = {"meridian": data.pop("meridian"), **data}
-    data[SLIP] = build(ROOT / "cases" / "meridian", slip=True)
+    data[SLIP] = build(AGENT / "cases" / "meridian", slip=True)
     blob = json.dumps(data).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(PAGE.replace("__DATA__", blob), encoding="utf-8")

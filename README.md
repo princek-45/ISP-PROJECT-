@@ -72,8 +72,8 @@ Then open http://127.0.0.1:8000, create an account, upload a case as PDFs and pr
 
 | Folder | What is in it |
 |---|---|
-| `intake.py`, `fields.py`, `score.py`, `report.py` | The Intake agent, the list of fields, the scorer and the results report |
-| `cases/` | Ten synthetic cases, each with five PDFs and an answer key |
+| `intake agent/` (`intake.py`, `fields.py`, `score.py`, `report.py`, `run.py`, `read_any.py`) | The Intake agent, the list of fields, the scorer and the results report |
+| `intake agent/cases/` | Ten synthetic cases, each with five PDFs and an answer key |
 | `case desk/` | Runs all five agents on an uploaded case; accounts and the local server |
 | `website design/` | The website, with the animations and the poster |
 | `demo/` | The offline viewer and the demo page |
