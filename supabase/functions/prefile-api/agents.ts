@@ -1,6 +1,7 @@
 // Route, Consistency, Limitation and Report: a port of ibc/agents.py and ibc/rules.py. Same rules, same plain-words messages.
 // RULES are DEMO values, not verified by a real advocate. Checkpoint 1 is always approved here (the API runs this only after Check 1).
 // shortcut: Report uses the agents' results as they are; the Python Report re-runs them in the same process, which can never differ. Upgrade if results ever come from storage.
+import { plain } from "./reports.ts"; // reports.ts only imports a type from here, so there is no import cycle
 export type Doc = Record<string, string | number>;
 export type Case = { docs: Record<string, Doc>; acknowledgements?: { doc: string; date: string; quote: string }[]; sends?: Record<string, string[]> };
 export const RULES = { last_verified: "2026-12-14", R1: 10_000_000, years: 3,
@@ -182,7 +183,7 @@ export async function runAgents(c: Case, today: string, read: (agent: string, c:
   if (r.verdict === "PASSED") { await read("consistency", c); cons = consistency(c); await read("limitation", c); lim = limitation(c, today); }
   else [cons, lim] = [notChecked("ibc-consistency", c, r), notChecked("ibc-limitation", c, r)];
   const res = { route: r, consistency: cons, limitation: lim }, draft = report(c, res, today, extra);
-  const facts = `Section 7 filing check. ${draft.verdict}.\n` + draft.merged.map((e: Defect) => `${e.level} ${e.rule}: ${e.defect}`).join("\n");
+  const facts = `Section 7 filing check. ${draft.verdict}.\n` + draft.merged.map((e: Defect) => `${e.level} ${e.rule}: ${plain(e.defect)}`).join("\n");
   let text: string | null = null;
   if (explain) try { // the wording may be AI's; every number in it must already be in the findings, else it is dropped
     const t = await explain(draft.verdict, facts), nums = (x: string) => new Set(x.match(/\d[\d,.\-]*\d|\d/g) || []);

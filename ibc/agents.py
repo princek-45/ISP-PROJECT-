@@ -279,6 +279,17 @@ def limitation(case, today):
 
 
 # ---------------------------------------------------------------- Report
+FRIENDLY = {"recall-notice": "recall notice", "loan-agreement": "loan agreement", "account-statement": "account statement", "iu-record": "NeSL record (Form D)",
+            "filing-details": "the bank's filing details", "rp-consent": "Form 2 consent", "fee-receipt": "fee receipt", "authority-letter": "authority letter", "sanction-letter": "sanction letter"}
+
+
+def plain(text):
+    """Document keys in the agents' findings, as the names people use."""
+    for k, v in FRIENDLY.items():
+        text = text.replace(k, v)
+    return text
+
+
 def report(case, results, today, explain=None):
     if not cp1_ok(case):
         return stopped("ibc-report", case, "Checkpoint 1 approval is missing; Report stopped.")
@@ -333,7 +344,7 @@ def report(case, results, today, explain=None):
     loop = [e for e in blockers if e["fix_by"] == "intake"]
     advocate = [e for e in blockers if e["fix_by"] == "advocate"]
     v = "CANNOT BE FILED" if blockers else "CAN BE FILED"
-    facts = f"Section 7 filing check. {v}.\n" + "\n".join(f"{e['level']} {e['rule']}: {e['defect']}" for e in items)
+    facts = f"Section 7 filing check. {v}.\n" + "\n".join(f"{e['level']} {e['rule']}: {plain(e['defect'])}" for e in items)
     text = None
     if explain:  # the wording may be AI's; every number in it must already be in the findings, else it is dropped
         try:

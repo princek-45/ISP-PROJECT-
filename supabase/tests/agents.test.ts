@@ -90,3 +90,10 @@ test("the order the documents come out of the database does not change which one
   assert.equal(await run([a, b]), await run([b, a]));
   assert.match(await run([a, b]), /2026-11-13 in NeSL record/);
 });
+
+test("the findings sent to the AI summary use document names people know, not internal keys", async () => {
+  let sent = "";
+  const c: any = { docs: { "iu-record": { lender_type: "bank", debt_kind: "financial", date_of_default: "2026-11-13" }, "account-statement": { date_of_default: "2026-08-15" } } };
+  await runAgents(c, "2026-12-20", async () => {}, async (_v: string, facts: string) => { sent = facts; return null; });
+  assert.match(sent, /NeSL record \(Form D\)|account statement/); assert.doesNotMatch(sent, /iu-record|account-statement/);
+});

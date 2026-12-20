@@ -3,6 +3,11 @@ Customer report: only why the case cannot go ahead and what to do now; or the fi
 Staff report: everything the agents checked, still in plain words. Staff only (the server never serves it to a customer).
 All case data is synthetic."""
 import html
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the ibc agents
+from ibc.agents import plain as _plain  # noqa: E402
 
 e = html.escape
 STYLE = """@page{size:A4;margin:16mm}body{font:14px/1.5 system-ui,"Segoe UI",sans-serif;color:#1b2333}
@@ -16,16 +21,6 @@ pre{white-space:pre-wrap;background:#f6f8fb;padding:10px;border-radius:8px;font-
 WORD = {"PASS": "OK", "BLOCKER": "Problem", "WARNING": "Warning", "UNKNOWN": "Could not tell", "NOT CHECKED": "Not checked"}
 AGENT = {"route": "Route: which section applies and which files go to whom", "consistency": "Consistency: do the documents agree, amount, bench",
          "limitation": "Limitation: is the case still within time", "report": "Report"}
-
-
-FRIENDLY = {"recall-notice": "recall notice", "loan-agreement": "loan agreement", "account-statement": "account statement", "iu-record": "NeSL record (Form D)",
-            "filing-details": "the bank's filing details", "rp-consent": "Form 2 consent", "fee-receipt": "fee receipt", "authority-letter": "authority letter"}
-
-
-def _plain(text):
-    for k, v in FRIENDLY.items():
-        text = text.replace(k, v)
-    return text
 
 
 def problems(doc):

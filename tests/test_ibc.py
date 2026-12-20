@@ -382,3 +382,10 @@ def test_bench_named_without_the_word_bench_is_the_same_bench():
     assert consistency({"checkpoint1": "approved", "docs": docs})["checks"][4]["status"] == "UNKNOWN"
     docs["recall-notice"]["bench_named"] = docs["loan-agreement"]["bench_named"] = "Mumbai"
     assert consistency({"checkpoint1": "approved", "docs": docs})["checks"][4]["status"] == "BLOCKER"
+
+
+def test_findings_sent_to_the_ai_summary_use_document_names_people_know():
+    sent = []
+    docs = {"iu-record": {"date_of_default": "2026-11-13"}, "account-statement": {"date_of_default": "2026-08-15"}}
+    run({"checkpoint1": "approved", "docs": docs}, date(2026, 12, 20), None, lambda v, facts: sent.append(facts))
+    assert sent and "iu-record" not in sent[0] and "account-statement" not in sent[0]
