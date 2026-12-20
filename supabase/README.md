@@ -8,3 +8,11 @@ Frontend: https://prefile-isp-project.vercel.app/ (Vercel), original index.html 
 - No real or local password/customer data copied. Use only fictional training documents. The original local Python/Gemini/OCR workflow is retained. This cloud adaptation uses conservative text-only PDF extraction and deterministic demo rules, lacks OCR/Gemini and original styled reports, and is not equivalent to the full original workflow. Not legal advice or a tool for real filings.
 - No secret keys belong in the frontend or repository. Edge uses the hosted secret server-side and explicitly verifies all non-public requests. Frontend includes only the publishable key. Localhost uses the original Python server.
 - Health, database connection, RLS and unauthenticated rejection were checked. End-to-end email confirmation, staff and workflow still need real-account acceptance testing.
+
+
+## Google OAuth
+- Google sign-in uses a same-tab PKCE authorization-code flow. New Google profiles are customers by default; staff must be independently assigned a staff role by the project administrator. The verified server profile determines portal access.
+- Google Cloud Console: create a Web application OAuth client and configure the consent screen. Limit scopes to openid, email and profile. Authorized JavaScript origin: https://prefile-isp-project.vercel.app ; authorized redirect URI: https://gfqctpfsuegnfctsvxrw.supabase.co/auth/v1/callback
+- Supabase Authentication > Providers > Google: enable Google and enter the Client ID and Client Secret directly in the dashboard; **do not commit the Google client secret**. Do not disable nonce checks or permit unverified email addresses.
+- Supabase Authentication > URL Configuration: add https://prefile-isp-project.vercel.app/auth-callback.html as an exact allowed redirect; set Site URL to https://prefile-isp-project.vercel.app and retain the existing login.html confirmation redirect.
+- The Google button is enabled automatically when the Google provider is enabled in the hosted project. It is restricted to the live production origin, so preview/local builds do not start a cross-origin OAuth transaction. Password login remains in place.
