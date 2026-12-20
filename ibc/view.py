@@ -19,11 +19,11 @@ def chip(t):
 
 
 def page(sheet, case, res, today, folder, log):
-    unk = critical_unknown(sheet)
-    out = [f"<h1>PreFile live run</h1><p class=m>Case folder <b>{e(folder)}</b> &middot; Intake reader: <b>{e(sheet['reader'])}</b> &middot; date used {today}. AI reads per agent (kept/dropped after code verification): {e(str(log))}. Synthetic test set, not real bank files.</p>",
+    unk = critical_unknown(sheet) if 'facts' in sheet else []
+    out = [f"<h1>PreFile live run</h1><p class=m>Case folder <b>{e(folder)}</b> &middot; Intake reader: <b>{e(sheet.get('reader', 'files only (no reading)'))}</b> &middot; date used {today}. AI reads per agent (kept/dropped after code verification): {e(str(log))}. Synthetic test set, not real bank files.</p>",
            "<h2>1. Intake</h2><table><tr><th>Field<th>Value<th>Document<th>Quote"]
     out += [f"<tr><td>{e(f['field'])}<td>{e(str(f['value']))}<td>{e(str(f['document']))} p.{f['page']}<td><i>{e(str(f['quote']))}</i>"
-            for f in sheet["facts"] if f["value"] is not None]
+            for f in sheet.get("facts", []) if f["value"] is not None]
     out += ["</table>", "<p>Critical field not found (UNKNOWN): " + (", ".join(unk) if unk else "none") + "</p>",
             "<h2>2. Case sheet handed to the agents</h2><pre>" + e(json.dumps(case, indent=1)) + "</pre>"]
     for i, (name, a) in enumerate(res.items(), 3):

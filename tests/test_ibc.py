@@ -36,22 +36,30 @@ def test_clean_case_passes_everything_and_drafts_the_package():
 
 def test_flawed_case_matches_the_friends_recorded_agent_runs():
     c = case("flawed")  # each agent run alone, as in their test-runs folders
-    assert (route(c)["verdict"], route(c)["blockers"]) == ("BLOCKED", 2)
-    assert (consistency(c)["verdict"], consistency(c)["blockers"]) == ("BLOCKED", 3)
+    assert (route(c)["verdict"], route(c)["blockers"]) == ("PASSED", 0)  # Route only decides the section; bench and minimum are Consistency's
+    assert (consistency(c)["verdict"], consistency(c)["blockers"]) == ("BLOCKED", 5)
     lim = limitation(c, TODAY)
     assert (lim["verdict"], lim["blockers"]) == ("EXPIRED", 1) and "2024-02-10" in lim["checks"][1]["found"]
 
 
 def test_route_says_no_so_nothing_is_passed_on_and_report_explains_why():
-    r = go("flawed")
-    assert r["route"]["verdict"] == "BLOCKED"
+    r = go("unstated")
+    assert r["route"]["verdict"] == "BLOCKED (UNKNOWN)" and r["route"]["sends"] == {}
     assert r["consistency"]["verdict"] == "NOT CHECKED" and r["limitation"]["verdict"] == "NOT CHECKED"
     rep = r["report"]
-    assert (rep["verdict"], rep["blockers"]) == ("CANNOT BE FILED", 6)  # bench, minimum amount, and four missing annexures
-    assert rep["filing_package"] is None
-    assert rep["checkpoints"][0]["who"] == "Advocate"  # the Recovery Officer cannot approve with Blockers open
-    assert {e["rule"] for e in rep["advocate_must_decide"]} == {"R1"}
+    assert (rep["verdict"], rep["blockers"]) == ("CANNOT BE FILED", 1) and rep["filing_package"] is None
     assert {f["n"]: f["result"] for f in rep["known_defects"]}["2"] == "NOT CHECKED"
+
+
+def test_route_passes_the_right_files_to_the_right_agents_and_every_flag_is_in_plain_words():
+    sends = go("clean")["route"]["sends"]
+    assert "fee-receipt" in sends["consistency"] and "fee-receipt" not in sends["limitation"] and "loan-agreement" in sends["limitation"]
+    rep = go("flawed")["report"]
+    assert (rep["verdict"], rep["blockers"]) == ("CANNOT BE FILED", 10)  # 5 consistency, 1 limitation, 4 missing annexures
+    assert rep["checkpoints"][0]["who"] == "Advocate"  # the Recovery Officer cannot approve with Blockers open
+    assert {e["rule"] for e in rep["advocate_must_decide"]} == {"R1", "R2"}
+    said = " ".join(d["defect"] for d in rep["merged"])
+    assert "is not the same in every document" in said and "UNKNOWN" not in said and "Blocker" not in said
 
 
 def test_flawed_date_of_default_names_the_npa_date():
@@ -71,7 +79,7 @@ def test_nbfc_is_a_financial_creditor():
 def test_supplier_is_not_eligible_and_later_checks_are_not_checked():
     r = go("supplier")
     assert r["route"]["verdict"] == "NOT ELIGIBLE"
-    assert [c["status"] for c in r["route"]["checks"][3:]] == ["NOT CHECKED", "NOT CHECKED"]
+    assert r["consistency"]["verdict"] == "NOT CHECKED"
     assert r["limitation"]["verdict"] == "NOT CHECKED"
     assert r["report"]["annexures"] == []  # the Section 7 list is not applied
 
@@ -83,21 +91,21 @@ def test_unstated_filer_is_unknown_never_guessed():
 
 
 def test_pune_bench_is_unknown_and_the_nearest_bench_is_not_used():
-    r = go("pune")["route"]
-    assert r["verdict"] == "BLOCKED (UNKNOWN)" and r["checks"][3]["status"] == "UNKNOWN"
-    assert "Pune is not in R5" in r["checks"][3]["found"] and r["checks"][4]["status"] == "PASS"
-    assert "Mumbai" not in r["checks"][3]["found"]  # the Bank's Mumbai Bench is not accepted
+    r = go("pune")["consistency"]
+    assert r["verdict"] == "BLOCKED (UNKNOWN)" and r["checks"][4]["status"] == "UNKNOWN"
+    assert "Pune" in r["checks"][4]["found"] and r["checks"][3]["status"] == "PASS"
+    assert "Mumbai" not in r["checks"][4]["found"]  # the Bank's Mumbai Bench is not accepted
 
 
 def test_amounts_on_both_sides_of_the_minimum_are_unknown():
     c = case("nbfc")
     c["docs"]["recall-notice"]["amount_owed"] = 9000000
-    assert route(c)["checks"][4]["status"] == "UNKNOWN"
+    assert consistency(c)["checks"][3]["status"] == "UNKNOWN"
 
 
 def test_sanctioned_amount_is_never_tested_against_the_minimum():
     c = case("flawed")  # sanctioned Rs 1 crore sits in the loan agreement and must not rescue the case
-    assert route(c)["checks"][4]["status"] == "BLOCKER"
+    assert consistency(c)["checks"][3]["status"] == "BLOCKER"
 
 
 def test_checkpoint_1_missing_stops_every_agent():
@@ -278,12 +286,90 @@ def test_load_key_uses_the_environment_and_never_returns_the_value(monkeypatch):
     assert load_key() is True  # a bool, never the key itself
 
 
-def test_report_pdf_shows_the_ai_summary_when_there_is_one():
+def test_staff_report_shows_the_ai_summary_and_every_problem_in_plain_words():
     from datetime import date as d
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "case desk"))
-    import run_case
+    import reports
     res = run(case("flawed"), TODAY, explain=lambda v, f: "The case cannot be filed because the bench is wrong. People decide.")
-    sheet = {"facts": [], "reader": "test reader", "unreadable": {}, "ocr_files": []}
-    html = run_case.report_html("case x", "a user", [], sheet, "BLOCKER", "BLOCKER", d(2026, 12, 19), res)
-    assert "In plain words" in html and "bench is wrong" in html
-    assert "In plain words" not in run_case.report_html("case x", "a user", [], sheet, "BLOCKER", "BLOCKER", d(2026, 12, 19), run(case("flawed"), TODAY))
+    check = {"docs": [{"label": "Loan agreement", "required": True, "file": "loan agreement.pdf"}]}
+    html = reports.staff_html("case x", "a user", {"ibc": res, "agents": []}, check, ["Check 1: approved by R."], d(2026, 12, 19))
+    assert "The case cannot be filed because the bench is wrong" in html and "Problems to fix" in html and "Who fixes it" in html
+    assert "loan agreement.pdf" in html and "Check 1: approved by R." in html
+    res["report"]["explanation"] = None
+    assert "Worded by the AI" not in reports.staff_html("case x", "a user", {"ibc": res, "agents": []}, check, [], d(2026, 12, 19))
+
+
+def test_customer_report_has_only_why_and_what_to_do_or_the_file_names():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "case desk"))
+    import reports
+    from datetime import date as d
+    doc = {"ibc": run(case("flawed"), TODAY), "agents": []}
+    probs = reports.problems(doc)
+    assert len(probs) == 10 and all(p["what"] and p["fix"] for p in probs)
+    stopped = reports.customer_html("case x", {"state": "stopped", "problems": probs, "reason": "", "todo": "t", "files": []}, d(2026, 12, 19))
+    assert "Your case cannot go ahead yet" in stopped and "What to do now" in stopped
+    for jargon in ("R1", "R8", "DEMO", "Route", "Consistency", "Limitation", "agent", "Intake"):
+        assert jargon not in stopped
+    ready = reports.customer_html("case x", {"state": "ready", "files": ["loan agreement.pdf", "recall notice.pdf"], "problems": [], "reason": ""}, d(2026, 12, 19))
+    assert "Ready to file" in ready and "loan agreement.pdf" in ready and "recall notice.pdf" in ready and "Problem" not in ready
+
+
+def test_intake_checks_only_that_files_exist_and_never_reads_them(tmp_path):
+    from ibc.files import files_check
+    for n in ["loan agreement.pdf", "sanction letter.pdf", "fee receipt.pdf"]:
+        (tmp_path / n).write_bytes(b"not a pdf at all, nobody opens it")
+    (tmp_path / "recall notice.pdf").write_bytes(b"")  # empty = not supplied
+    (tmp_path / "answer_key.json").write_text("{}")
+    c = files_check(tmp_path)
+    assert c["missing_required"] == ["Account statement", "Recall notice", "NeSL record (Form D)"]
+    assert c["missing_optional"] == ["Form 2 consent (resolution professional)", "Authority letter for the signatory"]
+    assert "answer_key.json" not in c["files"]
+
+
+def test_amount_owed_must_be_stated_as_owed_never_as_the_sanctioned_amount():
+    pages = {"recall notice.pdf": ["Rs 4,18,50,000 is outstanding.", "The facility sanctioned was Rs 5,00,00,000."]}
+    owed = item("amount_owed", "41850000", "recall notice.pdf", "Rs 4,18,50,000 is outstanding.")
+    sanctioned = item("amount_owed", "50000000", "recall notice.pdf", "The facility sanctioned was Rs 5,00,00,000.", page=2)
+    assert verify("consistency", owed, pages) and not verify("consistency", sanctioned, pages)
+    c = {"docs": {}}
+    add_to_case("consistency", [owed], pages, c)
+    assert c["docs"]["recall-notice"]["amount_owed"] == 41850000  # kept as a number
+
+
+def test_each_agent_reads_inside_only_the_files_route_sent_it():
+    from ibc.reader import make_reader
+    seen = {}
+    c = {"checkpoint1": "approved", "docs": {"loan-agreement": {}, "fee-receipt": {}},
+         "sends": {"consistency": ["loan-agreement", "fee-receipt"], "limitation": ["loan-agreement"]}}
+    make_reader({"loan agreement.pdf": [""], "fee receipt.pdf": [""]}, lambda a, p: seen.setdefault(a, sorted(p)) and [], c)("limitation", c)
+    make_reader({"loan agreement.pdf": [""], "fee receipt.pdf": [""]}, lambda a, p: seen.setdefault(a, sorted(p)) and [], c)("consistency", c)
+    assert seen == {"limitation": ["loan agreement.pdf"], "consistency": ["fee receipt.pdf", "loan agreement.pdf"]}
+
+
+def test_consistency_reads_every_document_so_a_typo_in_one_is_caught():
+    c = {"checkpoint1": "approved", "docs": {"loan-agreement": {"debtor_name": "Moonrise Textiles Ltd"},
+                                              "recall-notice": {"debtor_name": "Moonrise Textile Ltd"}}}
+    chk = consistency(c)["checks"][0]
+    assert chk["status"] == "BLOCKER" and "not the same in every document" in chk["defect"] and "Moonrise Textile Ltd" in chk["defect"]
+
+
+def test_reader_asks_once_more_when_a_core_field_is_missing():
+    from ibc.reader import make_reader
+    calls = []
+    good = [item("lender_type", "bank", "loan agreement.pdf", "Between Demo National Bank (the Lender)"),
+            item("debt_kind", "financial", "loan agreement.pdf", "Between Demo National Bank (the Lender)")]
+
+    def propose(agent, pages):
+        calls.append(agent)
+        return [] if len(calls) == 1 else good  # the model misses the fields the first time
+    c = {"docs": {}}
+    make_reader(PAGES, propose, c)("route", c)
+    assert calls == ["route", "route"] and c["docs"]["loan-agreement"]["lender_type"] == "bank"
+
+
+def test_names_ignore_capitals_and_extra_spaces_but_not_spelling():
+    docs = {"loan-agreement": {"debtor_name": "Moonrise Exports Pvt Ltd"}, "recall-notice": {"debtor_name": "MOONRISE  EXPORTS  PVT LTD"}}
+    assert consistency({"checkpoint1": "approved", "docs": docs})["checks"][0]["status"] == "PASS"
+    docs["fee-receipt"] = {"debtor_name": "Moonrise Export Pvt Ltd"}  # a real spelling difference is still flagged
+    c = consistency({"checkpoint1": "approved", "docs": docs})["checks"][0]
+    assert c["status"] == "BLOCKER" and "Moonrise Export Pvt Ltd" in c["defect"]

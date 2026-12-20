@@ -14,9 +14,7 @@
 <script>
 (function () {
   var h = PF.h, user, ROLES = { officer: "Stressed-asset officer", legal: "Legal officer", signatory: "Authorised signatory", admin: "Admin" };
-  var FIELD = { default_date: "default_date", claim_amount: "claim_amount", loan_account_number: "loan_account_number", nesl_record_date: "nesl_record_date", npa_date: "npa_date" };
   var ALLOWED = { check1: ["officer", "admin"], check2: ["legal", "admin"], check3: ["signatory", "admin"] };
-  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var data;  // last case list from the server
 
   function can(check) { return ALLOWED[check].indexOf(user.role) >= 0; }
@@ -28,11 +26,11 @@
 
   /* ---------- the four-step bar for one case ---------- */
   function stepList(c) {
-    var s = c.stage, c1 = c.c1 ? "Confirmed by " + c.c1.by : "Confirm facts", c2 = c.c2 ? (c.c2.mode === "approved" ? "Approved by " : "Overridden by ") + c.c2.by : "Review checklist";
+    var s = c.stage, c1 = c.c1 ? "Approved by " + c.c1.by : "Check documents", c2 = c.c2 ? (c.c2.mode === "approved" ? "Approved by " : "Overridden by ") + c.c2.by : s === "denied" && c.denied.check === 2 ? "Denied by " + c.denied.by : "Review checklist";
     return [
-      [s === "upload" ? "now" : "done", "Upload", s === "upload" ? "Customer has not run the check" : "Customer upload"],
-      [s === "check1" ? "now" : s === "denied" ? "bad" : s === "upload" ? "todo" : "done", "Check 1", s === "denied" ? "Denied" : c1],
-      [s === "check2" ? "now" : ["check3", "done"].indexOf(s) >= 0 ? "done" : "todo", "Check 2", c2],
+      [s === "upload" ? "now" : "done", "Upload", s === "upload" ? "Customer has not sent the case" : "Customer upload"],
+      [s === "check1" ? "now" : s === "denied" && c.denied.check === 1 ? "bad" : s === "upload" ? "todo" : "done", "Check 1", s === "denied" && c.denied.check === 1 ? "Rejected" : c1],
+      [s === "check2" ? "now" : s === "denied" && c.denied.check === 2 ? "bad" :  ["check3", "done"].indexOf(s) >= 0 ? "done" : "todo", "Check 2", c2],
       [s === "check3" ? "now" : s === "done" ? "done" : "todo", "Check 3", s === "done" ? "Handed off by " + c.handoff.by : "Hand off"]
     ];
   }
@@ -42,10 +40,10 @@
 
   function dashboard() {
     var q = h("input", { type: "search", placeholder: "Search customer or case no.", "aria-label": "Search", style: "min-width:230px" });
-    var step = h("select", { "aria-label": "Step" }, [["", "Step: All"], ["upload", "Upload"], ["check1", "Check 1, facts"], ["check2", "Check 2, legal"], ["check3", "Check 3, hand-off"], ["denied", "Denied at Check 1"], ["done", "Handed off"]]
+    var step = h("select", { "aria-label": "Step" }, [["", "Step: All"], ["upload", "Upload"], ["check1", "Check 1, documents"], ["check2", "Check 2, legal"], ["check3", "Check 3, hand-off"], ["denied", "Stopped (rejected or denied)"], ["done", "Handed off"]]
       .map(function (o) { return h("option", { value: o[0] }, o[1]); }));
     var body = h("tbody");
-    var STEP = { upload: "Upload", check1: "Check 1, facts", check2: "Check 2, legal", check3: "Check 3, hand-off", denied: "Denied at Check 1", done: "Handed off" };
+    var STEP = { upload: "Upload", check1: "Check 1, documents", check2: "Check 2, legal", check3: "Check 3, hand-off", denied: "Stopped (rejected or denied)", done: "Handed off" };
     function draw() {
       var t = q.value.trim().toLowerCase();
       var rows = data.cases.filter(function (c) {
@@ -66,7 +64,7 @@
     };
     draw();
     main(h("div", null, h("div", { class: "eyebrow" }, "Staff workspace"), h("h1", null, "All cases"), h("p", { class: "lede" }, "Every case in the system, from every customer."),
-      h("div", { class: "stats" }, stat(data.total, "Cases in system"), stat(data.wait1, "Waiting for Check 1 (facts)", "amber"), stat(data.wait2, "Waiting for Check 2 (legal)", "amber"), stat(data.stopped, "Stopped: missing data or BLOCKER", "red")),
+      h("div", { class: "stats" }, stat(data.total, "Cases in system"), stat(data.wait1, "Waiting for Check 1 (documents)", "amber"), stat(data.wait2, "Waiting for Check 2 (legal)", "amber"), stat(data.stopped, "Stopped: rejected or BLOCKER", "red")),
       h("section", { class: "card" }, h("div", { class: "tools" }, q, step, h("span", { style: "flex:1" }), h("button", { class: "btn sm", onclick: csv }, "Export list")),
         h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, ["Case", "Customer", "Current step", "Check 1", "Check 2", "Overall", "Updated", ""].map(function (t) { return h("th", null, t); }))), body)))));
   }
@@ -83,8 +81,8 @@
     main(h("div", null, box));
     if (!sel) return;
     PF.api("/api/staff/case?u=" + encodeURIComponent(sel)).then(function (c) {
-      var pg = { upload: ["Waiting for the customer", "The customer has not run the check yet."], check1: ["Check 1: confirm the facts", "Stressed-asset officer. Confirm what the agent read from the documents."],
-        denied: ["Check 1: denied", "Stressed-asset officer. A case with a missing critical fact stops here."], check2: ["Check 2: review the checklist", "Legal officer. Legal and consistency issues only, never missing data."],
+      var pg = { upload: ["Waiting for the customer", "The customer has not sent the case yet."], check1: ["Check 1: check the documents", "Stressed-asset officer. Check each file is the right document. The agents run when you approve."],
+        denied: ["Case stopped", "The officer sent this case back. The customer must fix it and send it again."], check2: ["Check 2: review the checklist", "Legal officer. Legal and consistency issues only, never missing data."],
         check3: ["Check 3: hand off", "Authorised signatory. PreFile does not file. The authorised signatory files outside this tool."], done: ["Check 3: hand off", "Authorised signatory. PreFile does not file. The authorised signatory files outside this tool."] }[c.stage];
       var panel = { upload: noRun, check1: check1, denied: denied, check2: check2, check3: check3, done: check3 }[c.stage](c);
       box.replaceChildren(h("div", null, list), h("div", null, panel));
@@ -98,62 +96,44 @@
   }
   function noRun(c) {
     var n = c.docs.filter(function (d) { return d.file; }).length;
-    return h("section", { class: "card" }, h("h2", null, c.customer), h("p", { class: "small" }, n + " of 5 documents uploaded. The check has not been run."), activityCard(c, true));
+    return h("section", { class: "card" }, h("h2", null, c.customer), h("p", { class: "small" }, n + " of 5 documents uploaded. The case has not been sent."), activityCard(c, true));
   }
 
-  /* Check 1 */
-  function highlight(quote, f) {
-    var box = h("div", { class: "source" }), cands = [f.shown, f.value];
-    if (/^\d{4}-\d{2}-\d{2}$/.test(f.value || "")) {
-      var p = f.value.split("-"), d = +p[2], m = MONTHS[+p[1] - 1];
-      cands = [d + " " + m + " " + p[0], d + " " + m.slice(0, 3) + " " + p[0], p[2] + " " + m + " " + p[0], f.shown];
-    } else if (/^\d+$/.test(f.value || "")) cands.unshift(f.shown.replace(/^Rs /, ""), "Rs. " + f.shown.replace(/^Rs /, ""));
-    var hit = cands.filter(Boolean).filter(function (x) { return quote.indexOf(x) >= 0; })[0];
-    if (!hit) { box.textContent = quote; return box; }
-    var i = quote.indexOf(hit);
-    box.append(quote.slice(0, i), h("mark", null, hit), quote.slice(i + hit.length));
-    return box;
+  /* tick the files the customer must upload again (needed to reject at Check 1 or deny at Check 2) */
+  function fileBoxes(c) {
+    var all = c.docs.concat(c.extras), boxes = all.map(function (d) { return h("input", { type: "checkbox", value: d.label, "aria-label": d.label }); });
+    var node = h("div", { style: "margin-top:14px" }, h("div", { class: "label", style: "margin-top:0" }, "Files the customer must upload again (needed to reject or deny)"),
+      all.map(function (d, i) { return h("label", { style: "display:block;margin:4px 0" }, boxes[i], " " + d.label); }));
+    return { node: node, chosen: function () { return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }); } };
   }
-  var shownField;
+
+  /* Check 1: the officer looks at the documents. Approve runs the agents; reject sends a document back. */
   function check1(c) {
-    var facts = c.facts, done = facts.filter(function (f) { return f.status === "confirmed" || f.status === "edited"; }).length;
-    var show = facts.filter(function (f) { return f.field === shownField; })[0] || facts.filter(function (f) { return f.status === "to_confirm"; })[0] || facts[0];
-    var src = show && show.quote ? h("div", null, h("div", { class: "label", style: "margin-top:0" }, "Source: " + show.document + (show.page ? ", page " + show.page : "")), highlight(show.quote, show))
-      : h("div", null, h("div", { class: "label", style: "margin-top:0" }, "Source"), h("p", { class: "small" }, "No source for this fact."));
-    var ok = can("check1");
-    var rows = facts.map(function (f) {
-      var tag = { confirmed: ["Confirmed", "green"], edited: ["Edited", "green"], to_confirm: ["To confirm", "amber"], missing: ["Missing", "red"], unknown: ["UNKNOWN", "red"] }[f.status];
-      var actions = f.status === "to_confirm" || f.status === "missing" ? h("div", { class: "row", style: "margin-top:8px" },
-        h("button", { class: "btn sm", onclick: function () { shownField = f.field; check1Draw(c); } }, "Show source"),
-        f.value ? h("button", { class: "btn sm green", disabled: !ok, onclick: function () { act("/api/staff/check1", { u: c.username, field: f.field, action: "confirm" }); } }, "Confirm") : "",
-        h("button", { class: "btn sm", disabled: !ok, onclick: function () { edit(f, this.parentNode); } }, "Edit"),
-        h("button", { class: "btn sm", disabled: !ok, onclick: function () { act("/api/staff/check1", { u: c.username, field: f.field, action: "unknown" }); } }, "Leave UNKNOWN")) : "";
-      return h("div", null, h("div", { class: "top" }, h("code", null, FIELD[f.field]), PF.chip(tag[0], tag[1])), h("div", { class: "small" }, f.shown || "Not found"), actions);
+    var fb = fileBoxes(c), ok = can("check1"), reason = h("textarea", { id: "reason1", placeholder: "If a document is wrong, say which one and why...", "aria-label": "Reason" });
+    var link = function (d) { return h("a", { href: "/api/file?kind=uploads&u=" + encodeURIComponent(c.username) + "&name=" + encodeURIComponent(d.file), target: "_blank", rel: "noopener" }, "Open"); };
+    var rows = c.docs.concat(c.extras).map(function (d, i) {
+      return h("li", null, h("span", { class: d.file ? "ok" : "no" }, (d.file ? "✓ " : "✗ ") + d.label + (i < c.docs.length ? "" : " (needed for filing)")), d.file ? link(d) : PF.chip("Missing", i < c.docs.length ? "red" : "amber"));
     });
-    function edit(f, row) {
-      var inp = h("input", { "aria-label": "New value for " + f.field, placeholder: f.field.indexOf("date") >= 0 ? "YYYY-MM-DD" : f.field === "claim_amount" ? "digits only" : "value", value: f.value || "" });
-      row.replaceChildren(inp, h("button", { class: "btn sm amber", onclick: function () { act("/api/staff/check1", { u: c.username, field: f.field, action: "edit", value: inp.value }); } }, "Save"),
-        h("button", { class: "btn sm", onclick: function () { check1Draw(c); } }, "Cancel"));
-      inp.focus();
-    }
-    return h("section", { class: "card" }, h("div", { class: "row", style: "justify-content:space-between" }, h("div", null, h("h2", null, c.customer), h("p", { class: "small" }, "Customer: " + c.customer + " · uploaded " + c.docs.filter(function (d) { return d.file; }).length + " documents")), PF.chip(done + " of 5 confirmed", "green")),
-      h("div", { class: "grid2", style: "grid-template-columns:1fr 1fr;margin-top:10px" }, src, h("div", null, h("div", { class: "label", style: "margin-top:0" }, "Five critical facts"), h("div", { class: "facts" }, rows))),
-      h("p", { class: "small", style: "margin-top:14px" }, "A case with any missing critical field is denied here and does not go on to Check 2."), roleNote("check1"));
+    var approve = h("button", { class: "btn green", disabled: !ok, onclick: function () { this.disabled = true; this.textContent = "Agents are reading the documents... up to a minute"; act("/api/staff/check1", { u: c.username, action: "approve" }); } }, "Approve: documents are right, run the agents");
+    return h("div", null, h("section", { class: "card" }, h("h2", null, c.customer),
+      h("p", { class: "small" }, "Open each file and check it is the right document. The agents read inside the files only after you approve."),
+      h("ul", { class: "list" }, rows),
+      fb.node, h("div", { style: "margin-top:16px" }, h("label", { for: "reason1" }, "Reason (required to reject)"), reason),
+      h("div", { class: "row", style: "margin-top:12px" }, approve,
+        h("button", { class: "btn amber", disabled: !ok, onclick: function () { act("/api/staff/check1", { u: c.username, action: "reject", reason: reason.value, files: fb.chosen() }); } }, "Reject, customer uploads again")),
+      roleNote("check1")), activityCard(c, true));
   }
-  function check1Draw(c) { PF.put(document.querySelector(".work > div:last-child"), check1(c)); }
 
   function denied(c) {
-    var miss = c.facts.filter(function (f) { return f.value === null; }).map(function (f) { return f.field; });
-    return h("div", null, h("div", { class: "note red" }, h("b", null, "Denied at Check 1" + (miss.length ? ": " + miss.join(", ") + " not found" : "")), h("span", null, "This case does not go on to Check 2. The customer can upload a corrected document and run the check again.")),
-      h("section", { class: "card" }, h("h2", null, c.customer), h("div", { class: "facts" }, c.facts.map(function (f) {
-        return h("div", null, h("div", { class: "top" }, h("code", null, f.field), PF.chip(f.value === null ? "Missing" : "Found", f.value === null ? "red" : "green")), h("div", { class: "small" }, f.shown || "Not found"));
-      }))), activityCard(c, true));
+    var one = c.denied.check === 1;
+    return h("div", null, h("div", { class: "note red" }, h("b", null, one ? "Document rejected at Check 1" : "Denied at Check 2"), h("span", null, c.denied.by + ": " + c.denied.reason + " Files to upload again: " + c.denied.reupload.join(", ") + ".")),
+      activityCard(c, true));
   }
 
   /* Check 2 */
   function check2(c) {
     var later = c.agents.filter(function (a) { return a.agent !== "Intake" && a.agent !== "Report"; });
-    var blocker = c.overall === "BLOCKER", reason = h("textarea", { id: "reason", placeholder: "Type your written reason here...", "aria-label": "Reason" });
+    var fb = fileBoxes(c), blocker = c.overall === "BLOCKER", reason = h("textarea", { id: "reason", placeholder: "Type your written reason here...", "aria-label": "Reason" });
     var ok = can("check2");
     var rows = later.map(function (a) {
       var ev = h("div", { class: "evidence", hidden: true }, a.status || "", " Source documents: ",
@@ -163,10 +143,13 @@
     });
     return h("div", null,
       blocker ? h("div", { class: "note red" }, h("b", null, "BLOCKER: " + (later.filter(function (a) { return a.result === "BLOCKER"; })[0] || { agent: "see below" }).agent), h("span", null, "Hand-off stays blocked unless you override with a written reason.")) : "",
-      h("section", { class: "card" }, h("h2", null, c.customer), h("div", { class: "rows" }, rows), h("div", { style: "margin-top:16px" }, h("label", { for: "reason" }, "Reason (required to override)"), reason),
+      h("section", { class: "card" }, h("h2", null, c.customer), h("div", { class: "rows" }, rows), fb.node, h("div", { style: "margin-top:16px" }, h("label", { for: "reason" }, "Reason (required to override or deny)"), reason),
         h("div", { class: "row", style: "margin-top:12px" },
           h("button", { class: "btn green", disabled: !ok || blocker, title: blocker ? "A BLOCKER stands. Override with a reason." : "", onclick: function () { act("/api/staff/check2", { u: c.username, action: "approve" }); } }, "Approve"),
-          h("button", { class: "btn amber", disabled: !ok, onclick: function () { act("/api/staff/check2", { u: c.username, action: "override", reason: reason.value }); } }, "Override with reason")), roleNote("check2")),
+          h("button", { class: "btn amber", disabled: !ok, onclick: function () { act("/api/staff/check2", { u: c.username, action: "override", reason: reason.value }); } }, "Override with reason"),
+          h("button", { class: "btn", disabled: !ok, onclick: function () { act("/api/staff/check2", { u: c.username, action: "deny", reason: reason.value, files: fb.chosen() }); } }, "Deny"),
+          c.report ? h("a", { class: "btn", href: "/api/file?kind=outputs&u=" + encodeURIComponent(c.username) + "&name=" + encodeURIComponent(c.report), target: "_blank", rel: "noopener" }, "Open staff report (PDF)") : ""),
+          h("p", { class: "small", style: "margin-top:8px" }, "Approve: no problems stand. Override: a problem stands but you accept it, and the customer is told the case is ready. Deny: the case stops and the customer is told why."), roleNote("check2")),
       activityCard(c, true));
   }
 
@@ -180,7 +163,7 @@
         : h("div", { class: "note green" }, h("b", null, "READY FOR OFFICER REVIEW"), h("span", null, c.customer)),
       h("div", { class: "grid2", style: "grid-template-columns:1fr 1fr;margin-top:0" },
         h("section", { class: "card" }, h("h2", null, "Outcomes so far"), h("ul", { class: "list" },
-          h("li", null, "Check 1, facts", PF.chip("Confirmed by " + c.c1.by, "green")),
+          h("li", null, "Check 1, documents", PF.chip("Approved by " + c.c1.by, "green")),
           h("li", null, "Check 2, legal review", PF.chip((c.c2.mode === "approved" ? "Approved by " : "Overridden by ") + c.c2.by, c.c2.mode === "approved" ? "green" : "amber")),
           h("li", null, "Open BLOCKERs", PF.chip(stands ? "Stands" : c.overall === "BLOCKER" ? "Overridden" : "None", stands ? "red" : "green"))),
           c.c2.reason ? h("p", { class: "small" }, "Override reason: " + c.c2.reason) : ""),

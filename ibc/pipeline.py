@@ -14,6 +14,7 @@ def run(case, today, read=None, explain=None):
     read("route", case)
     r = route(case, today)
     res = dict(route=r)
+    case["sends"] = r.get("sends", {})  # which files go to whom
     if r["verdict"] == "PASSED":
         read("consistency", case)
         res["consistency"] = consistency(case, today)

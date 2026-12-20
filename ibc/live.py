@@ -13,7 +13,8 @@ import intake  # noqa: E402
 from read_any import read_any  # noqa: E402
 from run import check_folder  # noqa: E402
 
-from .bridge import case_from_intake  # noqa: E402
+from .bridge import case_from_intake, doc_key  # noqa: E402
+from .files import files_check  # noqa: E402
 from .pipeline import audit_lines, render, run  # noqa: E402
 from .reader import explain_gemini, make_reader, propose_gemini  # noqa: E402
 
@@ -39,12 +40,16 @@ def read_sheet(folder, model="rules"):
 
 
 def run_folder(folder, today, checkpoint1, model="rules", details=None, propose=None, explain=None, sheet=None):
-    sheet = sheet or read_sheet(folder, model)
-    if model == "gemini":
+    if model == "gemini":  # Intake only counts the files; each agent reads inside them itself
         propose, explain = propose or propose_gemini, explain or explain_gemini
-    else:  # no model: the other agents read nothing extra, so unstated fields stay UNKNOWN
+        sheet = files_check(folder)
+        case = dict(checkpoint1=checkpoint1, docs={doc_key(f): {} for f in sheet["files"]})
+        for d, fields in (details or {}).items():
+            case["docs"].setdefault(d, {}).update(fields)
+    else:  # no key: the old rule-based Intake reader fills what it can; the other fields stay UNKNOWN
+        sheet = sheet or read_sheet(folder, model)
         propose = propose or (lambda agent, pages: [])
-    case = case_from_intake(sheet, details, checkpoint1)
+        case = case_from_intake(sheet, details, checkpoint1)
     pages, _, _ = read_any(folder)
     log = {}
     res = run(case, today, make_reader(pages, propose, case, log), explain)

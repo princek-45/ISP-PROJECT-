@@ -22,30 +22,51 @@ LENDER = {"bank": ("bank",), "nbfc": ("nbfc", "non-banking", "non banking", "fin
           "employee": ("employee", "salary", "wages"), "debtor": ("corporate debtor", "corporate applicant")}
 DEBT = {"financial": ("loan", "facility", "advance", "credit", "debenture"),
         "operational": ("invoice", "goods", "supplied", "services", "salary", "wages")}
+OWED = ("outstanding", "owed", "due", "default", "claim", "overdue", "payable", "recall")  # a sanctioned amount is never the amount owed
+DEFAULT_WORDS = ("default", "not paid", "unpaid", "missed", "overdue", "not received")
+NPA_WORDS = ("npa", "non-performing", "non performing")
+SHARED = {  # read by both Consistency and Limitation
+    "date_of_default": ("date", DEFAULT_WORDS, "the Date of Default as the document states it"),
+    "npa_date": ("date", NPA_WORDS, "the date the account was classified a non-performing asset (NPA)"),
+    "first_missed_instalment": ("date", DEFAULT_WORDS, "first date an instalment went unpaid"),
+}
 FIELDS = {
     "route": {
         "lender_type": ("enum", LENDER, "who is filing: bank, nbfc, arc, supplier, employee or debtor (the lender or supplier named)"),
         "debt_kind": ("enum", DEBT, "kind of debt: financial (a loan or credit) or operational (goods, services, wages)"),
         "registered_office_city": ("text", None, "city of the Corporate Debtor's registered office, only if a document says so"),
         "bench_named": ("text", None, "the NCLT bench the Bank names for the filing, e.g. Ahmedabad Bench"),
+        "lender_name": ("text", None, "name of the lender or creditor"),
     },
     "consistency": {
-        "first_missed_instalment": ("date", ("not paid", "unpaid", "missed", "default", "overdue", "not received"), "first date an instalment went unpaid"),
+        "debtor_name": ("text", None, "the borrower company's full name (written as Borrower, Corporate Debtor or Applicant), copied exactly, one Fact per document that names it"),
+        "amount_owed": ("amount", OWED, "the amount owed or outstanding in rupees (digits only, not the sanctioned amount)"),
         "due_since": ("date", ("due since",), "the date after 'due since' in a recall notice"),
+        "registered_office_city": ("text", None, "city of the Corporate Debtor's registered office, only if a document says so"),
+        "bench_named": ("text", None, "the NCLT bench the Bank names for the filing, e.g. Ahmedabad Bench"),
+        **SHARED,
     },
     "limitation": {
-        "first_missed_instalment": ("date", ("not paid", "unpaid", "missed", "default", "overdue", "not received"), "first date an instalment went unpaid"),
         "acknowledgement": ("date", ("acknowledge", "admit", "confirm"), "date of a written acknowledgement of the debt by the borrower"),
+        **SHARED,
     },
 }
+CORE = {"route": ("lender_type", "debt_kind"), "consistency": ("debtor_name", "amount_owed")}  # without these the agent can say nothing
 SYSTEM = """You read the documents of a bank's loan case and propose Facts for the fields listed.
 Rules:
 - Return only what the documents state. If a field is not stated, omit it. Never guess or calculate.
 - Copy each quote exactly as written, on the page you name. Pages count from 1.
-- If documents disagree, return one Fact per value, each with its own document and quote.
+- Return one Fact for EVERY document that states the field, even when documents agree or disagree. Do not merge documents.
+- Go through every document and every field in the list. Do not stop after the first document.
 - Dates are YYYY-MM-DD. Text values copy the document's words. Apply no legal rules.
 Fields:
 """
+
+
+def _value(item):
+    """The value as text; an amount may come back as 41,85,00,000, so commas and spaces are dropped (the quote is still checked)."""
+    v = str(item.get("value", "")).strip()
+    return re.sub(r"[,\s]", "", v) if item.get("field") == "amount_owed" else v
 
 
 def verify(agent, item, pages):
@@ -54,7 +75,7 @@ def verify(agent, item, pages):
         return False
     kind, words, _ = spec
     try:
-        quote, value = intake._words(item["quote"]), str(item["value"]).strip()
+        quote, value = intake._words(item["quote"]), _value(item)
         if not (item["page"] >= 1 and quote in intake._words(pages[item["document"]][item["page"] - 1])) or not value:
             return False
     except (KeyError, IndexError, TypeError):
@@ -64,6 +85,8 @@ def verify(agent, item, pages):
         return value in words and any(w in q for w in words[value])
     if kind == "text":
         return value.lower() in q
+    if kind == "amount":  # digits, written out in the quote, and the quote says it is owed (not sanctioned)
+        return value.isascii() and value.isdigit() and value in re.sub(r"(?<=\d),(?=\d)", "", q) and any(w in q for w in words)
     try:  # date: well formed, written out in the quote, and the quote says what kind of date it is
         d = date.fromisoformat(value)
     except ValueError:
@@ -83,7 +106,8 @@ def add_to_case(agent, proposed, pages, case):
         if item["field"] == "acknowledgement":
             case.setdefault("acknowledgements", []).append({"doc": doc, "date": item["value"], "quote": item["quote"]})
         else:
-            case["docs"].setdefault(doc, {})[item["field"]] = item["value"].strip()
+            v = _value(item)
+            case["docs"].setdefault(doc, {})[item["field"]] = int(v) if item["field"] == "amount_owed" else v
     return kept, len(proposed) - kept
 
 
@@ -125,7 +149,12 @@ def make_reader(pages, propose, case, log=None):
     """The `read(agent, case)` hook the pipeline calls before each agent."""
     def read(agent, c):
         if agent in FIELDS:
-            kept, dropped = add_to_case(agent, propose(agent, pages), pages, c)
+            sent = c.get("sends", {}).get(agent)  # Route decided which files this agent gets
+            mine = {n: p for n, p in pages.items() if sent is None or doc_key(n) in sent}
+            kept, dropped = add_to_case(agent, propose(agent, mine), mine, c)
+            if any(not any(f in d for d in c["docs"].values()) for f in CORE.get(agent, ())):  # a model can miss a field: ask once more
+                k, d2 = add_to_case(agent, propose(agent, mine), mine, c)
+                kept, dropped = kept + k, dropped + d2
             if log is not None:
                 log[agent] = {"kept": kept, "dropped": dropped}
     return read

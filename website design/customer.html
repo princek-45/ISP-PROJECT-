@@ -18,7 +18,6 @@
   // The server finds each document by a word in the file name, so every upload is saved under a fixed name.
   var SAVE = ["loan agreement", "sanction letter", "account statement", "recall notice", "nesl record (form d)", "form 2 consent", "fee receipt", "authority letter"];
   var KEY = ["loan", "sanction", "statement", "recall", "nesl", "consent", "fee", "authority"];
-  var FIELD = { default_date: "Default date", claim_amount: "Claim amount", loan_account_number: "Loan account number", nesl_record_date: "NeSL record date", npa_date: "NPA date" };
   var running = false;
 
   function alertBox() { return h("div", { class: "alert", id: "alert", role: "alert" }); }
@@ -52,10 +51,10 @@
     var s = v.stage;
     return [
       [s === "upload" ? "now" : "done", "Upload", s === "upload" ? "You are here" : "Done"],
-      [s === "check1" ? "now" : s === "denied" ? "bad" : s === "upload" ? "todo" : "done", "Check 1",
-        s === "upload" ? "Bank confirms facts" : s === "check1" ? "With the bank officer" : s === "denied" ? "Stopped: missing information" : "Bank confirmed the facts"],
+      [s === "check1" ? "now" : s === "denied" && v.denied_at === 1 ? "bad" : s === "upload" ? "todo" : "done", "Check 1",
+        s === "upload" ? "Bank checks your documents" : s === "check1" ? "With the bank officer" : s === "denied" && v.denied_at === 1 ? "A document was sent back" : "Bank approved the documents"],
       [s === "check2" ? "now" : ["check3", "done"].indexOf(s) >= 0 ? "done" : "todo", "Check 2",
-        s === "check2" ? "With the legal officer" : ["check3", "done"].indexOf(s) >= 0 ? "Legal review done" : s === "denied" ? "Not started" : "Legal review"],
+        s === "check2" ? "With the legal officer" : ["check3", "done"].indexOf(s) >= 0 ? "Legal review done" : s === "denied" ? "Stopped" : "Legal review"],
       [s === "check3" ? "now" : s === "done" ? "done" : "todo", "Check 3", s === "check3" ? "With the authorised signatory" : s === "done" ? "Handed to the filing team" : s === "denied" ? "Not started" : "Hand-off"]
     ];
   }
@@ -69,44 +68,50 @@
       onclick: function () { many.click(); }, onkeydown: function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); many.click(); } } },
       h("b", null, "Drag files here, or click to choose"), h("span", null, "PDF files. Synthetic documents only."));
     var many = h("input", { type: "file", multiple: true, accept: ".pdf,.png,.jpg,.jpeg", hidden: true, onchange: function () { sendMany(many.files); } });
-    var runBtn = h("button", { class: "btn amber", disabled: !ready, onclick: run }, "Run pre-filing check");
+    var again = v.reupload || [], stopped = v.stage === "denied", r = v.report;
+    var runBtn = h("button", { class: "btn amber", disabled: !ready, onclick: run }, stopped ? "Send for checking again" : "Send for checking");
+    var tag = function (d) { return again.indexOf(d.label) >= 0 ? h("span", { class: "chip amber" }, "Upload again") : ""; };
+    var notice = stopped ? h("section", { class: "card", style: "margin-bottom:18px;border-color:#b42318" }, h("h2", null, "Your case cannot go ahead yet"),
+      r.problems.length ? [h("div", { class: "label" }, "Why"), h("ul", null, r.problems.map(function (p) { return h("li", null, p.what); }))] : "",
+      h("div", { class: "label" }, "What the bank officer said"), h("p", null, r.reason),
+      h("div", { class: "label" }, "Upload these files again"), h("ul", null, again.map(function (l) { return h("li", null, h("b", null, l)); })),
+      h("p", { class: "small" }, "The other files are fine. Replace the files above, then press Send for checking again. We cannot send the case until those files have changed.")) : "";
     return h("div", null,
       h("div", { class: "eyebrow" }, "Your workspace"), h("h1", null, "Welcome, " + user.name),
-      h("p", { class: "lede" }, "Upload your case documents and follow your case. You can only see your own case."),
-      PF.steps(stepList(v)), alertBox(),
+      h("p", { class: "lede" }, stopped ? "Replace the files marked Upload again." : "Upload your case documents and follow your case. You can only see your own case."),
+      PF.steps(stepList(v)), alertBox(), notice,
       h("div", { class: "grid2", style: "margin-top:0" },
-        h("section", { class: "card" }, h("h2", null, "1. Upload your documents"),
-          h("p", { class: "small" }, "All five are needed before you can run the check. Drop several at once, or use Choose file on each line."),
+        h("section", { class: "card" }, h("h2", null, stopped ? "1. Replace the files" : "1. Upload your documents"),
+          h("p", { class: "small" }, "All five are needed before you can send the case. Drop several at once, or use Choose file on each line."),
           drop, many, h("div", { class: "label" }, "Required documents (" + have + " of 5)"),
           h("ul", { class: "list" }, v.docs.map(function (d, i) {
             return h("li", null, h("span", { class: d.file ? "ok" : "" }, (d.file ? "✓ " : "○ ") + d.label),
-              h("span", { class: "row" }, h("span", { class: "small" }, d.file ? "uploaded" : "not yet"), picker(i, d.file ? "Replace" : "Choose file")));
+              h("span", { class: "row" }, tag(d), h("span", { class: "small" }, d.file ? "uploaded" : "not yet"), picker(i, d.file ? "Replace" : "Choose file", again.indexOf(d.label) >= 0 ? "sm amber" : "sm")));
           })),
           h("div", { class: "label" }, "Also upload these if you have them"),
           h("p", { class: "small" }, "Without them the agents will say the case cannot be filed, and list them as missing."),
           h("ul", { class: "list" }, (v.extras || []).map(function (d, i) {
             return h("li", null, h("span", { class: d.file ? "ok" : "" }, (d.file ? "✓ " : "○ ") + d.label),
-              h("span", { class: "row" }, h("span", { class: "small" }, d.file ? "uploaded" : "not yet"), picker(5 + i, d.file ? "Replace" : "Choose file")));
+              h("span", { class: "row" }, tag(d), h("span", { class: "small" }, d.file ? "uploaded" : "not yet"), picker(5 + i, d.file ? "Replace" : "Choose file", again.indexOf(d.label) >= 0 ? "sm amber" : "sm")));
           }))),
-        h("section", { class: "card" }, h("h2", null, "2. Run the check"),
-          h("p", { class: "small" }, "The agents read your documents and prepare the case for bank staff. This can take up to a minute."),
+        h("section", { class: "card" }, h("h2", null, "2. Send for checking"),
+          h("p", { class: "small" }, "We check that your files are there. A bank officer then looks at them. Only after the officer approves do the agents read inside your documents."),
           h("div", { style: "margin:16px 0 6px" }, h("label", null, "Case name"), h("input", { value: user.name, disabled: true, style: "width:100%" })),
           h("div", { style: "margin:14px 0 6px" }, runBtn),
-          h("p", { class: "small" }, ready ? "Everything is uploaded. You can run the check." : "Upload all five documents to turn this on."),
+          h("p", { class: "small" }, ready ? "Everything is uploaded. You can send the case." : "Upload all five documents to turn this on."),
           h("div", { class: "label" }, "Your outputs"), h("p", { class: "small" }, "Nothing here yet."))));
   }
 
   function runningView() {
-    var names = ["Intake", "Eligibility", "Consistency", "Limitation", "Report"];
-    return h("div", null, h("div", { class: "eyebrow" }, "Your workspace"), h("h1", null, "Running the check"),
-      h("p", { class: "lede" }, "The agents are reading your documents. This can take up to a minute."),
+    var names = ["Intake"];
+    return h("div", null, h("div", { class: "eyebrow" }, "Your workspace"), h("h1", null, "Sending your case"),
+      h("p", { class: "lede" }, "Checking that all your files are there."),
       h("section", { class: "card" }, h("table", null, h("tbody", null, names.map(function (n) {
         return h("tr", null, h("td", null, h("b", null, n)), h("td", null, h("span", { class: "chip run" }, "Working")), h("td", null, h("span", { class: "spin" })));
       })))));
   }
 
   function caseView(v) {
-    var denied = v.stage === "denied";
     var docs = h("section", { class: "card" }, h("h2", null, "Your documents"),
       h("ul", { class: "list" }, v.docs.map(function (d) {
         return h("li", null, h("span", { class: d.file ? "ok" : "no" }, (d.file ? "✓ " : "✗ ") + d.label),
@@ -114,35 +119,24 @@
       })),
       h("div", { class: "label" }, "Your outputs"),
       v.outputs.filter(function (f) { return /\.pdf$/i.test(f); }).map(function (f) {
-        return h("p", { class: "row", style: "justify-content:space-between" }, "Readiness report (PDF)",
+        return h("p", { class: "row", style: "justify-content:space-between" }, "Your report (PDF)",
           h("a", { href: "/api/file?kind=outputs&name=" + encodeURIComponent(f), target: "_blank", rel: "noopener" }, "Download"));
       }));
-    var left = denied
-      ? h("section", { class: "card" }, h("h2", null, "What is missing"), h("ul", { class: "list" }, v.facts.map(function (f) {
-          return h("li", null, h("span", { class: f.found ? "ok" : "no" }, (f.found ? "✓ " : "✗ ") + FIELD[f.field]), PF.chip(f.found ? "Found" : "Missing", f.found ? "green" : "red"));
-        })))
-      : h("section", { class: "card" }, h("h2", null, "What the agents found"), h("p", { class: "small" }, "Plain-language summary. Bank staff see the full detail."),
-          h("table", null, h("thead", null, h("tr", null, h("th", null, "Agent"), h("th", null, "Result"), h("th", null, "What it found"))),
-            h("tbody", null, v.agents.map(function (a) {
-              return h("tr", null, h("td", null, a.agent), h("td", null, PF.chip(a.result)), h("td", null, a.text));
-            }))));
-    var slot = h("select", { id: "slot" }, v.docs.map(function (d, i) { return h("option", { value: i, selected: i === 3 }, d.label); }));
-    var fix = h("section", { class: "card" }, h("h2", null, "What you can do"),
-      h("p", { class: "small" }, "Upload a document that shows the missing information (for example, a recall notice shows the default date)."),
-      h("div", { style: "margin:14px 0 8px" }, h("label", { for: "slot" }, "Which document is it?"), slot),
-      h("div", { class: "row", style: "margin:12px 0" }, picker(null, "Choose replacement file", "").map(function (n, i) {
-        if (i === 0) { n.onchange = function () { if (n.files.length) sendMany(n.files, +slot.value); }; }
-        return n;
-      })),
-      h("button", { class: "btn amber", onclick: run }, "Run the check again"));
+    var r = v.report, left;
+    if (r && r.state === "ready") {
+      left = h("section", { class: "card" }, h("h2", null, "Ready to file"), h("p", { class: "small" }, "Documents uploaded:"),
+        h("ul", null, r.files.map(function (f) { return h("li", null, f); })), h("p", { class: "small" }, "The bank makes the final decision."));
+    } else {
+      left = h("section", { class: "card" }, h("h2", null, "What happens next"),
+        h("p", { class: "small" }, v.stage === "check1" ? "A bank officer checks that each file is the right document. After that your case goes to the legal officer. The result appears here when they decide." : "Your case is with the legal officer. The result appears here when they decide."));
+    }
     return h("div", null,
       h("h1", null, "Your case: " + user.name),
       h("p", { class: "lede" }, "Case " + v.case_no + ". Last updated " + PF.when(v.updated) + "."),
       PF.steps(stepList(v)), alertBox(),
-      v.banner ? h("div", { class: "note " + v.banner.tone }, h("b", null, v.banner.title), h("span", null, v.banner.text)) : "",
-      h("div", { class: "grid2", style: "margin-top:0" }, left, denied ? fix : docs),
-      denied ? h("div", { style: "margin-top:18px" }, docs) : "",
-      h("p", { class: "small", style: "margin-top:16px" }, "This is a readiness check for officer review. It is not a decision to file."));
+      v.banner ? h("div", { class: "note " + v.banner.tone }, h("b", null, v.banner.title), v.banner.text ? h("span", null, v.banner.text) : "") : "",
+      h("div", { class: "grid2", style: "margin-top:0" }, left, docs),
+      "");
   }
 
   function run() {
@@ -157,8 +151,8 @@
   function load() {
     return PF.api("/api/case").then(function (v) {
       view = v;
-      PF.put(document.getElementById("main"), v.stage === "upload" ? uploadView(v) : caseView(v));
-    }).catch(function (e) { fail(e); });
+      PF.put(document.getElementById("main"), v.stage === "upload" || v.stage === "denied" ? uploadView(v) : caseView(v));
+    }).catch(function (e) { PF.put(document.getElementById("main"), h("p", { class: "alert show" }, e.message)); });
   }
 
   PF.api("/api/me").then(function (u) {

@@ -135,7 +135,10 @@ class Handler(SimpleHTTPRequestHandler):
         owner = u["username"]
         if u["role"] != "customer":  # staff may open any customer's files
             owner = (q.get("u") or [owner])[0]
-        p = accounts.file_path(owner, (q.get("kind") or [""])[0], (q.get("name") or [""])[0])
+        kind_q, name_q = (q.get("kind") or [""])[0], (q.get("name") or [""])[0]
+        if u["role"] == "customer" and kind_q == "outputs" and name_q != f"{owner} report.pdf":  # staff reports and agent results are staff only
+            return self.send_json({"error": "No such file."}, 404)
+        p = accounts.file_path(owner, kind_q, name_q)
         if not p:
             return self.send_json({"error": "No such file."}, 404)
         data = p.read_bytes()
@@ -181,12 +184,12 @@ class Handler(SimpleHTTPRequestHandler):
 
     def api_check1(self):
         s, d = self.require_staff(), self.body_json()
-        cases.check1(s, str(d.get("u", "")), str(d.get("field", "")), str(d.get("action", "")), d.get("value"))
+        cases.check1(s, str(d.get("u", "")), str(d.get("action", "")), str(d.get("reason", "")), d.get("files"))
         self.send_json({"ok": True})
 
     def api_check2(self):
         s, d = self.require_staff(), self.body_json()
-        cases.check2(s, str(d.get("u", "")), str(d.get("action", "")), str(d.get("reason", "")))
+        cases.check2(s, str(d.get("u", "")), str(d.get("action", "")), str(d.get("reason", "")), d.get("files"))
         self.send_json({"ok": True})
 
     def api_check3(self):
@@ -225,10 +228,10 @@ class Handler(SimpleHTTPRequestHandler):
         u = self.require_customer()
         if not all(d["file"] for d in cases.docs(u["username"])):
             raise accounts.Refused("Upload all five documents first.")
-        run_case.main(None, name=u["username"], user_label=u["name"])
+        cases.check_resend(u["username"])  # a stopped case needs the corrected files first
+        run_case.send(u["username"])  # Intake counts the files; the agents wait for the officer's Check 1
         cases.new_run(u["username"], u["name"])
-        doc = json.loads((accounts.OUTPUTS / u["username"] / "agent_results.json").read_text(encoding="utf-8"))
-        self.send_json({"path": doc["path"], "overall": doc["overall"], "agents": doc["agents"]})
+        self.send_json({"ok": True})
 
     def log_message(self, fmt, *args):  # one short line per request, no personal data
         print(self.address_string(), fmt % args)

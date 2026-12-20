@@ -138,20 +138,20 @@ def test_facts_from_ocr_are_flagged_and_only_trusted_when_the_quote_matches(tmp_
             assert " ".join(f["quote"].split()) in " ".join(pages["form d photo.png"][0].split())
 
 
-# ---------- the case desk uses this reader ----------
-def test_case_desk_process_reads_scans_and_reports_files_that_need_a_person(tmp_path, monkeypatch):
+# ---------- the case desk: Intake only counts the files ----------
+def test_case_desk_intake_names_missing_documents_and_does_not_read_inside(tmp_path, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)  # no live model in tests
     from datetime import date
     sys.path.insert(0, str(REPO / "case desk"))
     import run_case
 
-    d, _, _ = ocr_folder(tmp_path, ["form d scan.pdf"])
-    (d / "loan agreement.txt").write_text("Loan account number: SYN-TL-9", encoding="utf-8")
-    (d / "bad.xyz").write_bytes(b"?")
-    sheet, results, overall, path, _ = run_case.process(d, date(2026, 12, 19))
-    intake_row = results[0]
-    assert intake_row["agent"] == "Intake" and "bad.xyz" in intake_row["reason"] and "form d scan.pdf" in intake_row["reason"]
-    assert sheet["ocr_files"] == ["form d scan.pdf"] and list(sheet["unreadable"]) == ["bad.xyz"]
-    assert path == "DENIED AT CHECK 1" and overall == "BLOCKER"  # the OCR'd claim amount was misread, so it is not trusted
-    html = run_case.report_html("case x", "a user", results, sheet, overall, path, date(2026, 12, 19))
-    assert "Files that need a person" in html and "bad.xyz" in html
+    (tmp_path / "loan agreement.txt").write_text("Loan account number: SYN-TL-9", encoding="utf-8")
+    (tmp_path / "empty recall notice.pdf").write_bytes(b"")  # an empty file does not count as supplied
+    sheet, results, overall, path, ibc = run_case.process(tmp_path, date(2026, 12, 19))
+    assert results[0]["agent"] == "Intake" and results[0]["result"] == "BLOCKER"
+    assert "Sanction letter" in results[0]["reason"] and "Recall notice" in results[0]["reason"] and "Loan agreement" not in results[0]["reason"]
+    assert path == "DOCUMENTS MISSING" and overall == "BLOCKER" and ibc is None
+    assert [r["result"] for r in results[1:4]] == ["NOT RUN"] * 3
+    import reports
+    html = reports.staff_html("case x", "a user", {"ibc": ibc, "agents": results}, sheet, [], date(2026, 12, 19))
+    assert "Documents received" in html and "MISSING" in html and "documents are missing" in html

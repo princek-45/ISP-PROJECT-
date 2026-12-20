@@ -1,11 +1,13 @@
 """Case state for the two portals: where each customer's case stands, what staff confirmed, and the activity log.
 
-One case per customer account. The agents' output lives in outputs/<username>/ (run_case.py); this module
-adds the human side: Check 1 (confirm facts), Check 2 (review, approve or override), Check 3 (hand-off).
+One case per customer account. The customer sends the case (Intake counts the files: outputs/<username>/intake_check.json).
+Check 1: the officer looks at the documents and approves (the agents then run: run_case.py) or rejects with a reason.
+Then Check 2 (review, approve or override) and Check 3 (hand-off).
 Stored in accounts.db next to the accounts. All case data is synthetic. PreFile never files: Check 3 only
 records that a person handed the case to the filing team.
 """
 import json
+import hashlib
 import re
 import sys
 import time
@@ -13,19 +15,13 @@ from datetime import date
 from pathlib import Path
 
 import accounts
+import reports
+from make_db import print_pdf
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "intake agent"))
-from fields import AMOUNT_FIELDS, CRITICAL, DATE_FIELDS  # noqa: E402
-
-# (label shown, word the file name must contain)
-REQUIRED = [("Loan agreement", "loan"), ("Sanction letter", "sanction"), ("Account statement", "statement"),
-            ("Recall notice", "recall"), ("NeSL record (Form D)", "nesl")]
-# Not needed to run the check, but the agents (rules R4, R6, R7) mark the case CANNOT BE FILED without them
-OPTIONAL = [("Form 2 consent (resolution professional)", "consent"), ("Fee receipt (Rs 25,000)", "fee"),
-            ("Authority letter for the signatory", "authority")]
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from ibc.files import OPTIONAL, REQUIRED  # noqa: E402
 CHECK_ROLES = {"check1": {"officer", "admin"}, "check2": {"legal", "admin"}, "check3": {"signatory", "admin"}}
 RANK = {"READY": 0, "WARNING": 1, "BLOCKER": 2}
-DENIED = "DENIED AT CHECK 1"
 
 
 def _con():
@@ -71,7 +67,7 @@ def new_run(username, name):
     touch(username, name)
     with _con() as con:
         con.execute("UPDATE case_state SET data='{}', updated=? WHERE username=?", (time.time(), username))
-        log(username, name, "Customer ran the check", con)
+        log(username, name, "Customer sent the case for checking", con)
 
 
 # ---------------- reading the case ----------------
@@ -90,46 +86,13 @@ def _json(username, name):
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 
-def _shown(field, value):
-    if value is None:
-        return None
-    if field in DATE_FIELDS:
-        try:
-            return date.fromisoformat(value).strftime("%d %b %Y").lstrip("0")
-        except ValueError:
-            return value
-    if field in AMOUNT_FIELDS and str(value).isdigit():
-        s = str(int(value))
-        head, tail = s[:-3], s[-3:]
-        head = re.sub(r"(\d)(?=(\d\d)+$)", r"\1,", head)
-        return "Rs " + (head + "," if head else "") + tail
-    return value
-
-
-def _facts(sheet, st):
-    """The five critical facts: the best value found, its source, and what staff did with it."""
-    out = []
-    for field in CRITICAL:
-        found = [f for f in (sheet or {}).get("facts", []) if f["field"] == field and f["value"] is not None]
-        best = next((f for f in found if f["confidence"] == "high"), found[0] if found else None)
-        mine = st.get("facts", {}).get(field)
-        if mine and mine["status"] == "unknown":
-            value = None
-        else:
-            value = mine["value"] if mine and mine.get("value") is not None else (best["value"] if best else None)
-        status = mine["status"] if mine else ("to_confirm" if best else "missing")
-        out.append({"field": field, "value": value, "shown": _shown(field, value), "status": status,
-                    "document": best["document"] if best else None, "page": best["page"] if best else None,
-                    "quote": best["quote"] if best else None})
-    return out
-
-
-def _stage(res, st):
-    if not res:
+def _stage(sent, res, st):
+    """upload -> check1 (officer looks at the documents) -> check2 -> check3 -> done; 'denied' = the officer rejected a document."""
+    if not sent:
         return "upload"
-    if res["path"] == DENIED or st.get("denied"):
+    if st.get("denied"):
         return "denied"
-    if "c1" not in st:
+    if "c1" not in st or not res:
         return "check1"
     if "c2" not in st:
         return "check2"
@@ -144,21 +107,19 @@ def _later_agents(res):
     return [a for a in res["agents"] if a["agent"] in ("Routing (Eligibility)", "Consistency", "Limitation") and a["result"] in RANK]
 
 
-def _check2_chip(res, st):
+def _check2_chip(res, st, stage):
     if "c2" in st:
         return "READY" if st["c2"]["mode"] == "approved" else "OVERRIDDEN"
-    if not res or _stage(res, st) in ("upload", "denied", "check1"):
+    if not res or stage in ("upload", "denied", "check1"):
         return None
     return max((a["result"] for a in _later_agents(res)), key=RANK.get, default=None)
 
 
 def _overall_text(stage, res, st, ndocs):
     if stage == "upload":
-        return "Documents incomplete" if ndocs < len(REQUIRED) else "Ready to run the check"
+        return "Documents incomplete" if ndocs < len(REQUIRED) else "Ready to send for checking"
     if stage == "denied":
-        if st.get("denied"):
-            return "Denied by staff at Check 1"
-        return "Denied: missing critical fact"
+        return f"Stopped at Check {st['denied']['check']}"
     if stage == "check1":
         return "Waiting for officer"
     if stage == "done":
@@ -177,10 +138,10 @@ def _row(username, name, case_no, updated):
         st = _state(con, username) or {}
     res = _json(username, "agent_results.json")
     nd = sum(1 for d in docs(username) if d["file"])
-    stage = _stage(res, st)
-    c1 = None if stage in ("upload", "check1") else ("BLOCKER" if stage == "denied" else "READY")
+    stage = _stage(_json(username, "intake_check.json"), res, st)
+    c1 = None if stage in ("upload", "check1") else ("BLOCKER" if st.get("denied", {}).get("check") == 1 else "READY")
     return {"username": username, "case_no": case_no, "customer": name, "stage": stage, "check1": c1,
-            "check2": _check2_chip(res, st), "overall": _overall_text(stage, res, st, nd), "updated": updated,
+            "check2": _check2_chip(res, st, stage), "overall": _overall_text(stage, res, st, nd), "updated": updated,
             "stopped": stage == "denied" or (stage in ("check2", "check3") and _unresolved_blocker(res, st))}
 
 
@@ -211,14 +172,45 @@ def detail(username):
         if not row:
             raise accounts.Refused("No such case.")
         st = _state(con, username) or {}
-    res, sheet = _json(username, "agent_results.json"), _json(username, "fact_sheet.json")
+    res = _json(username, "agent_results.json")
     outputs = accounts.list_files(username, "outputs")
-    stage = _stage(res, st)
+    stage = _stage(_json(username, "intake_check.json"), res, st)
     return {"username": username, "case_no": row["case_no"], "customer": row["name"], "updated": row["updated"], "stage": stage,
             "overall": res["overall"] if res else None, "path": res["path"] if res else None, "agents": res["agents"] if res else [],
-            "facts": _facts(sheet, st), "c1": st.get("c1"), "c2": st.get("c2"), "handoff": st.get("handoff"),
-            "denied": bool(st.get("denied")), "blocker_stands": _unresolved_blocker(res, st), "docs": docs(username), "extras": extras(username),
-            "report": next((f for f in outputs if f.lower().endswith(".pdf")), None), "activity": activity(username)}
+            "c1": st.get("c1"), "c2": st.get("c2"), "handoff": st.get("handoff"),
+            "denied": st.get("denied"), "blocker_stands": _unresolved_blocker(res, st), "docs": docs(username), "extras": extras(username),
+            "report": next((f for f in outputs if f.endswith(" staff report.pdf")), None), "activity": activity(username)}
+
+
+# ---------------- the two reports ----------------
+def customer_report(username, st, res, check):
+    """What the customer is told, once the legal officer has decided. None while the case is still being checked."""
+    d = st.get("denied")
+    if d:
+        probs = reports.problems(res) if d.get("check") == 2 and res else []
+        return {"state": "stopped", "reason": d["reason"], "problems": probs, "files": [],
+                "reupload": d.get("reupload", []), "todo": "Upload the files listed again, then send the case again."}
+    if "c2" in st:
+        return {"state": "ready", "files": check["files"] if check else [], "problems": [], "reason": ""}
+    return {"state": "waiting"} if res else None
+
+
+def write_reports(username):
+    """Staff report (with the decisions so far) and, once the legal officer has decided, the customer's short report."""
+    with _con() as con:
+        st = _state(con, username) or {}
+        name = con.execute("SELECT name FROM users WHERE username=?", (username,)).fetchone()["name"]
+    res, check = _json(username, "agent_results.json"), _json(username, "intake_check.json")
+    if not res or not check:
+        return
+    out, today = accounts.OUTPUTS / username, date.today()
+    dec = ([f"Check 1: approved by {st['c1']['by']}."] if "c1" in st else []) + (
+        [f"Check 2: {st['c2']['mode']} by {st['c2']['by']}." + (f" Reason: {st['c2']['reason']}" if st["c2"]["reason"] else "")] if "c2" in st else []) + (
+        [f"Denied at Check {st['denied']['check']} by {st['denied']['by']}. Reason: {st['denied']['reason']}"] if st.get("denied") else [])
+    print_pdf(reports.staff_html(username, name, res, check, dec, today), out / f"{username} staff report.pdf")
+    rep = customer_report(username, st, res, check)
+    if rep and rep["state"] != "waiting":
+        print_pdf(reports.customer_html(username, rep, today), out / f"{username} report.pdf")
 
 
 # ---------------- what the customer may see: their own case, in plain words ----------------
@@ -231,29 +223,24 @@ def customer_view(user):
     with _con() as con:
         row = con.execute("SELECT case_no, updated FROM case_state WHERE username=?", (username,)).fetchone()
         st = (_state(con, username) or {}) if row else {}
-    res = _json(username, "agent_results.json")
-    stage = _stage(res, st) if row else "upload"
-    facts = _facts(_json(username, "fact_sheet.json"), st) if res else []
-    outputs = accounts.list_files(username, "outputs")
+    res, check = _json(username, "agent_results.json"), _json(username, "intake_check.json")
+    stage = _stage(check, res, st) if row else "upload"
+    rep = customer_report(username, st, res, check) if row and check else None
     banner = None
-    if stage == "denied":
-        missing = [f["field"] for f in facts if f["value"] is None]
-        banner = {"tone": "red", "title": "We could not find " + (", ".join(m.replace("_", " ") for m in missing) if missing else "a key fact"),
-                  "text": "The case cannot move to legal review until this is supplied. Your bank team will contact you, or you can upload a corrected document."}
-    elif res and res["overall"] == "BLOCKER":
-        banner = {"tone": "red", "title": "A problem needs your bank team",
-                  "text": "The agents found something that must be settled before the case can move on. Your bank team will contact you."}
-    elif res and res["overall"] == "WARNING":
-        banner = {"tone": "amber", "title": "A few points need a closer look", "text": "Your bank team will review them. You do not need to do anything."}
-    elif res:
-        waiting = {"check1": "waiting for the bank officer to confirm the facts", "check2": "waiting for legal review",
-                   "check3": "ready for hand-off by the bank", "done": "handed to the filing team by the bank"}.get(stage, "")
-        banner = {"tone": "green", "title": "No problems found so far", "text": f"Your case is {waiting}. You do not need to do anything."}
+    if stage == "check1":
+        banner = {"tone": "amber", "title": "Your documents are with the bank officer",
+                  "text": "The officer checks that each file is the right document. You do not need to do anything."}
+    elif rep and rep["state"] == "waiting":
+        banner = {"tone": "amber", "title": "Your case is with the legal officer", "text": "You do not need to do anything. The result will appear here."}
+    elif rep and rep["state"] == "ready":
+        banner = {"tone": "green", "title": "Ready to file", "text": "The bank makes the final decision."}
+    elif rep:
+        banner = {"tone": "red", "title": "Your case cannot go ahead yet", "text": ""}
+    mine = f"{username} report.pdf"
     return {"case_no": row["case_no"] if row else None, "updated": row["updated"] if row else None, "stage": stage,
-            "docs": docs(username), "extras": extras(username),
-            "agents": [{"agent": a["agent"].split(" (")[0], "result": a["result"], "text": plain(a["reason"])} for a in (res["agents"] if res else [])],
-            "facts": [{"field": f["field"], "found": f["value"] is not None} for f in facts], "banner": banner,
-            "outputs": outputs}
+            "docs": docs(username), "extras": extras(username), "report": rep, "banner": banner,
+            "denied_at": st.get("denied", {}).get("check"), "reupload": st.get("denied", {}).get("reupload", []),
+            "outputs": [f for f in accounts.list_files(username, "outputs") if f == mine]}
 
 
 # ---------------- staff actions ----------------
@@ -267,73 +254,90 @@ def _open(username, stage):
         st = _state(con, username)
     if st is None:
         raise accounts.Refused("No such case.")
-    res = _json(username, "agent_results.json")
-    if _stage(res, st) != stage:
+    if _stage(_json(username, "intake_check.json"), _json(username, "agent_results.json"), st) != stage:
         raise accounts.Refused("This case is not at that step.")
     return st
 
 
-def _clean_value(field, value):
-    value = str(value).strip()
-    ok = (re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) and _is_date(value)) if field in DATE_FIELDS else \
-        value.isdigit() if field in AMOUNT_FIELDS else re.fullmatch(r"[A-Za-z0-9._/-]{1,40}", value)
-    if not ok:
-        raise accounts.Refused("Dates look like 2024-06-30, amounts are digits only (4280000), account numbers use letters, digits and - / .")
-    return value
+SLOTS = REQUIRED + OPTIONAL
 
 
-def _is_date(v):
-    try:
-        date.fromisoformat(v)
-        return True
-    except ValueError:
-        return False
+def _fingerprint(username, label):
+    """Hash of the uploaded file for one document slot, or None if nothing is uploaded there."""
+    key = dict(SLOTS)[label]
+    name = next((f for f in accounts.list_files(username, "uploads") if key in f.lower()), None)
+    return hashlib.sha256((accounts.UPLOADS / username / name).read_bytes()).hexdigest() if name else None
 
 
-def check1(staff, username, field, action, value=None):
+def _sent_back(staff, username, st, check, reason, files):
+    """Record that a case stopped and which documents the customer must upload again (needs at least one)."""
+    reason, files = str(reason).strip()[:500], [f for f in (files or []) if f in dict(SLOTS)]
+    if not files:
+        raise accounts.Refused("Choose which files the customer must upload again.")
+    st["denied"] = {"by": staff["name"], "at": time.time(), "reason": reason, "check": check, "reupload": files,
+                    "was": {f: _fingerprint(username, f) for f in files}}
+
+
+def check_resend(username):
+    """A stopped case can be sent again only when every file the officer asked for has changed."""
+    with _con() as con:
+        d = (_state(con, username) or {}).get("denied")
+    same = [f for f in (d or {}).get("reupload", []) if _fingerprint(username, f) == d["was"][f]]
+    if same:
+        raise accounts.Refused("The files are not changed yet: " + ", ".join(same) + ". Upload the corrected files, then send the case again.")
+
+
+def check1(staff, username, action, reason="", files=None):
+    """The officer has looked at the documents. approve: the agents run now. reject: the customer must upload the right file."""
     _need(staff, "check1")
     st = _open(username, "check1")
-    if field not in CRITICAL or action not in ("confirm", "edit", "unknown"):
-        raise accounts.Refused("Bad request.")
-    current = next(f for f in detail(username)["facts"] if f["field"] == field)
-    facts = st.setdefault("facts", {})
-    if action == "unknown":
-        st["denied"] = True
-        facts[field] = {"status": "unknown", "value": None}
-        text = f"{staff['name']} left {field} UNKNOWN. Case denied at Check 1"
-    elif action == "edit":
-        facts[field] = {"status": "edited", "value": _clean_value(field, value)}
-        text = f"{staff['name']} edited {field}"
-    else:
-        if current["value"] is None:
-            raise accounts.Refused("There is nothing to confirm. Leave it UNKNOWN to deny the case.")
-        facts[field] = {"status": "confirmed", "value": current["value"]}
-        text = f"{staff['name']} confirmed {field}"
-    if not st.get("denied") and all(facts.get(f, {}).get("status") in ("confirmed", "edited") for f in CRITICAL):
+    reason = str(reason).strip()[:500]
+    if action == "reject":
+        if len(reason) < 5:
+            raise accounts.Refused("Say which document is wrong and why.")
+        _sent_back(staff, username, st, 1, reason, files)
+        text = f"{staff['name']} rejected a document at Check 1: {reason}"
+    elif action == "approve":
+        import run_case  # the agents read inside the files only after this approval
+        run_case.main(None, name=username, user_label=customer_name(username))
         st["c1"] = {"by": staff["name"], "at": time.time()}
-        text += ". All five facts confirmed, Check 1 done"
+        text = f"{staff['name']} approved Check 1. The agents ran"
+    else:
+        raise accounts.Refused("Bad request.")
     with _con() as con:
         _save(con, username, st)
         log(username, staff["name"], text, con)
 
 
-def check2(staff, username, action, reason=""):
+def customer_name(username):
+    with _con() as con:
+        return con.execute("SELECT name FROM users WHERE username=?", (username,)).fetchone()["name"]
+
+
+def check2(staff, username, action, reason="", files=None):
+    """The legal officer: approve (only with no BLOCKER), override a BLOCKER with a written reason, or deny (the case stops)."""
     _need(staff, "check2")
     st = _open(username, "check2")
     res = _json(username, "agent_results.json")
     reason = str(reason).strip()[:500]
     if action == "approve":
         if res["overall"] == "BLOCKER":
-            raise accounts.Refused("A BLOCKER stands. Override it with a written reason, or leave the case.")
-    elif action == "override":
+            raise accounts.Refused("A BLOCKER stands. Override it with a written reason, or deny the case.")
+    elif action in ("override", "deny"):
         if len(reason) < 5:
-            raise accounts.Refused("Write the reason for the override.")
+            raise accounts.Refused("Write the reason for the " + action + ".")
     else:
         raise accounts.Refused("Bad request.")
-    st["c2"] = {"by": staff["name"], "at": time.time(), "mode": "approved" if action == "approve" else "overridden", "reason": reason}
+    if action == "deny":
+        _sent_back(staff, username, st, 2, reason, files)
+        text = f"Denied at Check 2: {reason}"
+    else:
+        st["c2"] = {"by": staff["name"], "at": time.time(), "mode": "approved" if action == "approve" else "overridden", "reason": reason}
+        text = "Approved at Check 2" if action == "approve" else f"Overrode at Check 2: {reason}"
     with _con() as con:
         _save(con, username, st)
-        log(username, staff["name"], "Approved at Check 2" if action == "approve" else f"Overrode at Check 2: {reason}", con)
+        log(username, staff["name"], text, con)
+    write_reports(username)
 
 
 def check3(staff, username):

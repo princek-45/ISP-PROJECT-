@@ -72,41 +72,42 @@ def _one(case, field, label, n, name, rule):
     distinct = sorted({v for _, v in vals})
     if len(distinct) == 1:
         return distinct[0], ", ".join(d for d, _ in vals), None
-    why = "not found in any document" if not distinct else "documents disagree: " + " vs ".join(map(str, distinct))
+    why = "not found in any document" if not distinct else "the documents disagree: " + " vs ".join(map(str, distinct))
     return None, ", ".join(d for d, _ in vals) or "not found", check(
         n, name, "UNKNOWN", why, rule, "not found" if not vals else ", ".join(d for d, _ in vals))
 
 
-def bench_check(case, n=4):
+def bench_check(case, n=5):
     cities = sorted({v for _, v in stated(case, "registered_office_city")})
     src = ", ".join(d for d, _ in stated(case, "registered_office_city")) or "not found"
 
     def unk(why):
-        return check(n, "Bench", "UNKNOWN", why, "R5", src, defect=f"Bench UNKNOWN: {why}. An Advocate must resolve it.",
-                     key="R5", fix="Add the correct bench to the Rules File or state one registered office city.")
+        return check(n, "Bench", "UNKNOWN", why, "R5", src, defect=f"We cannot tell which bench applies: {why}.",
+                     key="R5", fix="Add a document that states the company's registered office city and the bench the Bank will file before.")
     if len(cities) != 1:
-        return unk("registered office city not found" if not cities else "documents give different cities: " + ", ".join(cities))
+        return unk("we could not find the company's registered office city" if not cities else "the documents give different registered office cities (" + ", ".join(cities) + ")")
     city = cities[0]
     right = RULES["R5_bench"].get(city)
     if not right:
-        return unk(f"registered office city {city} is not in R5 (the nearest bench is never used)")
+        return unk(f"the registered office city {city} is not on the bench list, and the nearest bench is never used")
     named = sorted({v for _, v in stated(case, "bench_named")})
     if len(named) != 1:
-        return unk("no bench named by the Bank" if not named else "different benches named: " + ", ".join(named))
+        return unk("no document says which bench the Bank will file before" if not named else "the documents name different benches (" + ", ".join(named) + ")")
     if named[0] != right:
         return check(n, "Bench", "BLOCKER", f"Registered office {city}, so {right}; the Bank names {named[0]}.", "R5",
-                     f"{FILING}, registered office documents", f"Wrong bench: {named[0]} named, {right} required", "R5",
-                     f"Correct {FILING} to the {right}.")
+                     src + ", " + ", ".join(d for d, _ in stated(case, "bench_named")),
+                     f"The Bank names the {named[0]}, but the company's registered office is in {city}, so the case belongs to the {right}.", "R5",
+                     f"Change the bench in the filing to the {right}.")
     return check(n, "Bench", "PASS", f"Registered office {city}; {right} is correct and the Bank named it.", "R5", src)
 
 
-def amount_check(case, n=5):
+def amount_check(case, n=4):
     amts = stated(case, "amount_owed")  # a sanctioned amount is never an Amount in Default
     mn = RULES["R1_minimum_default"]
     src = ", ".join(d for d, _ in amts) or "not found"
     if not amts:
         return check(n, "Minimum amount", "UNKNOWN", "no Amount in Default found", "R1", src,
-                     defect="Amount in Default UNKNOWN: not found in any document", key="R1",
+                     defect="We could not check the minimum amount because no document states the amount owed.", key="R1",
                      fix="Add a document that states the amount owed.", fix_by="intake")
     above = [v >= mn for _, v in amts]
     listing = "; ".join(f"{inr(v)} ({d})" for d, v in amts)
@@ -114,10 +115,10 @@ def amount_check(case, n=5):
         return check(n, "Minimum amount", "PASS", f"Every amount owed is at or above {inr(mn)}: {listing}.", "R1", src)
     if not any(above):
         return check(n, "Minimum amount", "BLOCKER", f"Every amount owed is below {inr(mn)}: {listing}.", "R1", src,
-                     f"Amount in Default is below {inr(mn)} on every figure", "R1",
-                     "Facts fail the rule; the Advocate decides whether to proceed.", "advocate")
+                     f"The amount owed is below the {inr(mn)} minimum for a Section 7 case ({listing}).", "R1",
+                     "Paperwork cannot fix this. An Advocate must decide whether to go ahead.", "advocate")
     return check(n, "Minimum amount", "UNKNOWN", f"Amounts fall on both sides of {inr(mn)}: {listing}.", "R1", src,
-                 "Amount in Default UNKNOWN: figures fall on both sides of the minimum", "R1",
+                 f"The documents give different amounts owed, some above and some below the {inr(mn)} minimum ({listing}).", "R1",
                  "The Bank must confirm the one amount owed.")
 
 
@@ -129,39 +130,39 @@ def route_section(case):
               c2 or check(2, "Kind of debt", "PASS", f"{kind} debt.", "R9", ksrc)]
     if c1 or c2:
         checks.append(check(3, "Route and rules loaded", "UNKNOWN", "Route cannot be decided; no guess was made.", "R9",
-                            "rules file", "Route UNKNOWN: the documents do not state who is filing or the kind of debt",
-                            "R9", "The Bank or Advocate must supply a document that states both."))
+                            "rules file", "We could not tell who is filing or what kind of debt this is, so we cannot say which section applies",
+                            "R9", "Add a document that says who is lending or supplying and what kind of debt it is."))
         return None, None, checks
     row = R9.get(who)
     if not row or (row[3] and row[3] != kind):
         checks.append(check(3, "Route and rules loaded", "UNKNOWN", f"{who} with a {kind} debt matches no R9 row.", "R9",
-                            "rules file", "Route UNKNOWN: filer and debt kind do not match an R9 row", "R9",
+                            "rules file", f"The filer ({who}) and the kind of debt ({kind}) do not fit any filing route", "R9",
                             "An Advocate must decide the route."))
         return None, None, checks
     sec, creditor, loaded = row[:3]
     if not loaded:
         checks.append(check(3, "Route and rules loaded", "BLOCKER", f"R9 gives Section {sec} ({creditor}); rules loaded: No.",
-                            "R9", "rules file", f"No rules in the Rules File for this section (Section {sec})", "R9",
-                            "An Advocate must add the rules before this case can be checked.", "advocate"))
+                            "R9", "rules file", f"This is a Section {sec} case ({creditor}). PreFile only checks Section 7 cases", "R9",
+                            "An Advocate must decide how to proceed.", "advocate"))
         return sec, creditor, checks
     checks.append(check(3, "Route and rules loaded", "PASS", f"R9 gives Section {sec} ({creditor}); rules loaded: Yes.", "R9", "rules file"))
     return sec, creditor, checks
 
 
 # ---------------------------------------------------------------- Route
+LIMIT_SKIP = {"fee-receipt", "authority-letter", "rp-consent"}  # annexures carry no debt dates
+
+
 def route(case, today=None):
+    """Decides the filing section and which file goes to whom. It verifies and flags nothing else."""
     if not cp1_ok(case):
         return stopped("ibc-route", case, "Checkpoint 1 approval is missing; Route stopped.")
     sec, creditor, checks = route_section(case)
-    if sec == 7:
-        checks += [bench_check(case), amount_check(case)]
-    else:
-        why = "no route" if sec is None else f"no rules are loaded for Section {sec}"
-        checks += [check(n, nm, "NOT CHECKED", f"Route stopped here. {why}.", r, "rules file")
-                   for n, nm, r in ((4, "Bench", "R5"), (5, "Minimum amount", "R1"))]
-    v = ("NOT ELIGIBLE" if sec and sec != 7 else
-         verdict_of(checks, "PASSED"))
-    return finish("ibc-route", case, checks, v, section=sec, creditor=creditor)
+    v = "NOT ELIGIBLE" if sec and sec != 7 else verdict_of(checks, "PASSED")
+    keys = sorted(case["docs"])
+    sends = {"consistency": keys, "limitation": [k for k in keys if k not in LIMIT_SKIP]} if v == "PASSED" else {}
+    head = f"Section 7 case ({creditor}). Files passed to Consistency and Limitation." if v == "PASSED" else None
+    return finish("ibc-route", case, checks, v, head, section=sec, creditor=creditor, sends=sends)
 
 
 # ---------------------------------------------------------------- Consistency
@@ -170,33 +171,36 @@ def consistency(case, today=None):
         return stopped("ibc-consistency", case, "Checkpoint 1 approval is missing; Consistency stopped.")
     checks = []
 
-    def compare(n, name, vals, fmt, label):
+    def compare(n, name, vals, fmt, label, same=lambda v: v):
+        """same(v) is what is compared: names ignore capital letters and extra spaces; amounts and dates are exact."""
         src = ", ".join(d for d, _ in vals) or "not found"
         if not vals:
             return check(n, name, "UNKNOWN", f"{label} not found in any document", "R8", src,
-                         f"{label} UNKNOWN: not found in any document", f"R8:{name}", "Add a document that states it.")
-        top, _ = Counter(v for _, v in vals).most_common(1)[0]
-        bad = sorted({v for _, v in vals if v != top})
+                         f"We could not find the {label} in any document.", f"R8:{name}", "Add a document that states it.")
+        group, _ = Counter(same(v) for _, v in vals).most_common(1)[0]
+        top = Counter(v for _, v in vals if same(v) == group).most_common(1)[0][0]
+        bad = sorted({v for _, v in vals if same(v) != group})
         if not bad:
             return check(n, name, "PASS", f"{fmt(top)} in every document that states it.", "R8", src)
-        odd = ", ".join(d for d, v in vals if v != top)
+        odd = ", ".join(d for d, v in vals if same(v) != group)
         return check(n, name, "BLOCKER", "; ".join(f"{d}: {fmt(v)}" for d, v in vals), "R8", src,
-                     f"{label} mismatch: {fmt(bad[0])} vs {fmt(top)}", f"R8:{name}",
+                     f"The {label} is not the same in every document: {fmt(bad[0])} in {odd}, but {fmt(top)} in the others.", f"R8:{name}",
                      f"Correct {odd} to {fmt(top)}, or the Bank confirms which is right.")
-    checks.append(compare(1, "Debtor name", stated(case, "debtor_name"), str, "Name"))
-    checks.append(compare(2, "Amount in Default", stated(case, "amount_owed"), inr, "Amount"))
+    checks.append(compare(1, "Debtor name", stated(case, "debtor_name"), str, "company name", lambda v: " ".join(v.lower().split())))
+    checks.append(compare(2, "Amount in Default", stated(case, "amount_owed"), inr, "amount owed"))
     fnp = stated(case, "first_missed_instalment", "date_of_default", skip=(FILING,))
     filed = [(FILING, v)] if (v := case["docs"].get(FILING, {}).get("date_of_default")) else []
-    c = compare(3, "Date of Default", fnp + filed, str, "Date")
+    c = compare(3, "Date of Default", fnp + filed, str, "Date of Default")
     if c["status"] == "BLOCKER" and filed:
         f = filed[0][1]
         which = ("the NPA date" if f in {v for _, v in stated(case, "npa_date")} else
                  "the recall notice due date" if f in {v for _, v in stated(case, "due_since")} else None)
         if which and fnp:
             first = min(v for _, v in fnp)
-            c.update(defect=f"Date of Default stated {f} ({which}); first non-payment is {first}",
-                     fix=f"{FILING} must state the Date of Default as {first}.")
+            c.update(defect=f"The filing gives {f} as the Date of Default, but that is {which}. The first missed payment was {first}.",
+                     fix=f"State the Date of Default as {first} in {FILING}.")
     checks.append(c)
+    checks += [amount_check(case, 4), bench_check(case, 5)]  # R1 and R5 are checked here, against what the documents say
     v = verdict_of(checks, "CONSISTENT")
     return finish("ibc-consistency", case, checks, v)
 
@@ -222,12 +226,12 @@ def limitation_core(case, today):
     unknown = len(cands) != 1
     c1 = (check(1, "Date of Default", "UNKNOWN", "no first non-payment date found" if not cands else
                 "documents give different first non-payment dates: " + ", ".join(map(str, cands)), "R2", src,
-                "Date of Default UNKNOWN (R2)", "R2:date", "State one first non-payment date in a document.")
+                "We could not tell which date the time limit starts from", "R2:date", "State one first non-payment date in a document.")
           if unknown else check(1, "Date of Default", "PASS", f"{cands[0]}, the first non-payment date.", "R2", src))
     warns, ends = [], {}
     for start in cands:
         end, leap = add_years(start, years)
-        warns += ["29 February: day before used; Advocate to confirm"] * leap
+        warns += ["The start date is 29 February, so the day before was used to count the time limit. An Advocate should confirm."] * leap
         for a in acks:  # a written acknowledgement before the last day restarts the period
             if start <= a < end:
                 start, (end, _) = a, add_years(a, years)
@@ -250,10 +254,10 @@ def limitation_core(case, today):
         c4 = check(4, "Result against today's date", "BLOCKER" if v == "EXPIRED" else "WARNING" if v == "EXPIRING SOON" else "UNKNOWN" if unknown else "PASS",
                    f"Date used: {today}. Last day {last}: " + (f"{-days} days past" if days < 0 else f"{days} days left") + f". {v}.",
                    "R2", "rules file; account statement",
-                   f"Out of Limitation: last day {last}, today {today}, no acknowledgement found" if v == "EXPIRED" else
-                   f"Limitation expiring soon: last day {last}, {days} days left" if v == "EXPIRING SOON" else None,
+                   f"The time limit for filing has passed. The last day was {last} and today is {today}. No written acknowledgement of the debt was found." if v == "EXPIRED" else
+                   f"The time limit for filing ends soon: the last day is {last}, {days} days left." if v == "EXPIRING SOON" else None,
                    "R2" if v in ("EXPIRED", "EXPIRING SOON") else None,
-                   "Facts fail the rule; the Advocate decides whether to proceed." if v == "EXPIRED" else None, "advocate")
+                   "Paperwork cannot fix this. An Advocate must decide whether to go ahead." if v == "EXPIRED" else None, "advocate")
     return [c1, c2, c3, c4], v, last
 
 
@@ -301,7 +305,7 @@ def report(case, results, today, explain=None):
             annex.append(dict(item=label, rule=rule, status="Present" if ok else "MISSING", document=k if ok else "not found"))
             if not ok:
                 own.append(dict(level="BLOCKER", rule=rule.split(", ")[-1] if rule != "R6" else "R6", key=f"annex:{k}", agent="ibc-report", fix_by="intake",
-                                source="not found", defect=f"{label} missing", fix=f"Add the {label.lower()}."))
+                                source="not found", defect=f"{label} missing", fix=f"Upload the {label}."))
     merged = {}
     for d in [d for f in fresh.values() for d in f["defects"]] + own:
         e = merged.setdefault(d["key"], dict(d, agents=[]))
