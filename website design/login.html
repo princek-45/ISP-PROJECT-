@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sign in or create an account | PreFile</title>
 <style>
@@ -46,6 +47,7 @@
   .alert.show{display:block}
   .go{height:50px;border:0;border-radius:12px;background:linear-gradient(180deg,#f2b552,#e8a33d 55%,#d4912c);color:#1a1204;font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #a8701c,0 12px 30px rgba(232,163,61,.28)}
   .go:hover{filter:brightness(1.07)}.go[disabled]{opacity:.7;cursor:progress}
+  .oauth{display:grid;gap:10px}.oauth-divider{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.oauth-divider:before,.oauth-divider:after{content:"";height:1px;background:var(--line);flex:1}.google{background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:12px;height:46px;display:flex;justify-content:center;align-items:center;gap:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}.google:disabled{opacity:.55;cursor:not-allowed}.google:hover:not(:disabled){background:#f3f6fc}.google img{width:18px;height:18px;object-fit:contain}.oauth-status{font-size:13px;color:var(--muted);line-height:1.4;text-align:center}
   .help{font-size:13px;line-height:1.5;color:var(--muted)}
   .safe{font-size:14px;color:var(--green);background:rgba(43,182,115,.1);border:1px solid rgba(43,182,115,.3);border-radius:12px;padding:10px 14px}
   [hidden]{display:none!important}
@@ -119,6 +121,11 @@
 
       <button type="submit" class="go" id="go">Sign in</button>
 
+      <div class="oauth" id="oauth" hidden>
+        <div class="oauth-divider">or</div>
+        <button class="google" type="button" id="google" disabled><img src="google-g.png" alt="" width="18" height="18"><span>Continue with Google</span></button>
+        <p class="oauth-status" id="oauth-status" role="status">Checking Google sign-in availability…</p>
+      </div>
       <div class="safe">Synthetic data only. Please do not enter real account details.</div>
       <div class="alert" id="offline" role="alert">This page needs the local server. Run <strong>py server.py</strong> in the case desk folder, then open <strong>http://127.0.0.1:8000</strong>.</div>
       <p class="help">Need help? Write to <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=isp.claude23%40ahduni.edu.in&amp;su=PreFile%20help" target="_blank" rel="noopener">isp.claude23@ahduni.edu.in</a>.</p>
@@ -133,6 +140,27 @@
   var $=function(id){return document.getElementById(id)};
   if(location.protocol==="file:")$("offline").classList.add("show");
   var up=false,staff=false;
+  var googleReady=false, googleEnabling=false;
+  function googleLabel(text){$("google").querySelector("span").textContent=text;}
+  function showGoogleError(text){$("alert").textContent=text; $("alert").classList.add("show");}
+  if(PFCloud.cloud&&!PFCloud.googleSupported){$("oauth").hidden=false;$("oauth-status").textContent="Open the live website to use Google sign-in.";}
+  if(PFCloud.googleSupported){
+    $("oauth").hidden=false;
+    PFCloud.googleStatus().then(function(enabled){
+      googleReady=enabled;$("google").disabled=!enabled;
+      $("oauth-status").textContent=enabled?"":"Google sign-in is not available yet.";
+      $("oauth-status").hidden=enabled;
+    }).catch(function(){$("oauth-status").textContent="Google sign-in is temporarily unavailable.";});
+    $("google").onclick=function(){
+      if(!googleReady||googleEnabling)return;
+      googleEnabling=true;$("google").disabled=true;$("go").disabled=true;googleLabel("Connecting to Google…");
+      $("alert").classList.remove("show");
+      PFCloud.googleSignIn(staff?"staff":"customer").catch(function(err){
+        googleEnabling=false;$("google").disabled=false;$("go").disabled=false;googleLabel("Continue with Google");
+        showGoogleError(err.message||"Google sign-in failed. Try again.");
+      });
+    };
+  }
   function who(isStaff){
     staff=isStaff;
     $("who-c").setAttribute("aria-pressed",!isStaff);$("who-s").setAttribute("aria-pressed",isStaff);
@@ -164,7 +192,7 @@
   };
   function bad(id,on){$(id).classList.toggle("bad",on);return on}
   $("form").addEventListener("submit",function(e){
-    e.preventDefault();$("alert").classList.remove("show");
+    e.preventDefault();if(googleEnabling)return;$("alert").classList.remove("show");
     var email=$("email").value.trim(),pw=$("pw").value;
     var badName=up&&bad("f-name",$("name").value.trim()===""),
         badUser=up&&bad("f-user",!/^[a-z0-9][a-z0-9_-]{2,29}$/.test($("user").value.trim().toLowerCase())),
@@ -174,15 +202,15 @@
     if(badName||badUser||badEmail||badPw||badPw2){
       var first=badName?"name":badUser?"user":badEmail?"email":badPw?"pw":"pw2";$(first).focus();return;
     }
-    $("go").disabled=true;$("go").textContent=up?"Creating...":"Signing in...";
+    $("go").disabled=true;$("google").disabled=true;$("go").textContent=up?"Creating...":"Signing in...";
     var body=up?{username:$("user").value.trim(),name:$("name").value.trim(),email:email,password:pw}:{id:email,password:pw,portal:staff?"staff":"customer"};
     PFCloud.fetch(up?"/api/signup":"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Something went wrong.");return d})})
-      .then(function(d){if(d.confirmation_required){mode(false);$("go").disabled=false;$("alert").textContent="Check your email to confirm your account, then sign in with your email."; $("alert").classList.add("show");return;}location.href=d.role==="customer"||up||d.role==="admin"&&!staff?"customer.html":"staff.html"})
+      .then(function(d){if(d.confirmation_required){mode(false);$("go").disabled=false;$("google").disabled=!googleReady;$("alert").textContent="Check your email to confirm your account, then sign in with your email."; $("alert").classList.add("show");return;}location.href=d.role==="customer"||up||d.role==="admin"&&!staff?"customer.html":"staff.html"})
       .catch(function(err){
         var offline=err instanceof TypeError||location.protocol==="file:";
         $("alert").textContent=offline?(PFCloud.cloud?"Cannot reach the Supabase backend. Try again in a moment.":"Cannot reach the local server. Run py server.py and open http://127.0.0.1:8000."):err.message;
-        $("alert").classList.add("show");$("go").disabled=false;$("go").textContent=up?"Create account":"Sign in";
+        $("alert").classList.add("show");$("go").disabled=false;$("google").disabled=!googleReady;$("go").textContent=up?"Create account":"Sign in";
       });
   });
 })();
