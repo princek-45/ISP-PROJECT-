@@ -1,6 +1,7 @@
-// Cloud demo rule reader adapted from the repository. No model/OCR: unknown fields stay unknown.
+// Cloud demo rule reader adapted from the repository. No OCR: unknown fields stay unknown.
 // Only exact text found in a PDF is used as evidence. The original Python pipeline is retained in GitHub.
 import { extractText, getDocumentProxy } from "npm:unpdf@3.1.0";
+import { addGeminiReview } from "./gemini.ts";
 export const slots = [
  ["loan","Loan agreement"],["sanction","Sanction letter"],["statement","Account statement"],
  ["recall","Recall notice"],["nesl","NeSL record (Form D)"],["consent","Form 2 consent (resolution professional)"],
@@ -80,7 +81,7 @@ export function evaluate(pages:Record<string,string[]>, docs:any[], unreadable:s
  if((Date.parse(today)-Date.parse("2026-12-14"))/86400000>90)issue(report,"BLOCKER","rules-stale","Demo rules require re-verification.","Repository rules.py","legal");
  for(const f of fields)if(!fs.some(x=>x.field===f))fs.push({field:f,value:null,source_doc:null,page:null,quote:null,status:"UNKNOWN"});
  const rank=(list:Issue[])=>list.some(i=>i.severity==="BLOCKER")?"BLOCKER":list.length?"WARNING":"READY";
- const reader="Cloud demo rule-based text PDF reader; no Gemini or OCR; unknown facts are not guessed.";
+ const reader="Cloud demo rule-based text PDF reader; no OCR; unknown facts are not guessed.";
  const item=(agent:string,active=true)=>{const is=agent===report?issues:issues.filter(i=>i.agent===agent);return {agent,result:active?rank(is):"NOT RUN",reason:active?(is.map(i=>i.what).join(" ")||"No issues found in the limited demo checks."):"Route could not be established.",status:reader};};
  const agents=[{agent:"Intake",result:missing.length?"BLOCKER":optional.length?"WARNING":"READY",reason:missing.length?"Missing required documents.":"Required document slots present.",status:"File presence only"},item(route),item(cons,routeOK),item(lim,routeOK),item(report)];
  return {results:{overall:rank(issues),path:rank(issues)==="BLOCKER"?"BLOCKER":"READY FOR OFFICER REVIEW",agents,reader,checked_on:today,synthetic:true},facts:fs,problems:issues};
@@ -104,5 +105,6 @@ export async function analyze(admin:any, docs:any[]){
    }finally{await pdf.destroy();}
   }catch{bad.push(d.file_name);}
  }
- return evaluate(pages,docs,bad);
+ return await addGeminiReview(evaluate(pages,docs,bad),Deno.env.get("GEMINI_API_KEY"));
 }
+
