@@ -373,3 +373,12 @@ def test_names_ignore_capitals_and_extra_spaces_but_not_spelling():
     docs["fee-receipt"] = {"debtor_name": "Moonrise Export Pvt Ltd"}  # a real spelling difference is still flagged
     c = consistency({"checkpoint1": "approved", "docs": docs})["checks"][0]
     assert c["status"] == "BLOCKER" and "Moonrise Export Pvt Ltd" in c["defect"]
+
+
+def test_bench_named_without_the_word_bench_is_the_same_bench():
+    docs = {"loan-agreement": {"registered_office_city": "Ahmedabad", "bench_named": "Ahmedabad"}, "recall-notice": {"bench_named": "AHMEDABAD  Bench"}}
+    assert consistency({"checkpoint1": "approved", "docs": docs})["checks"][4]["status"] == "PASS"
+    docs["recall-notice"]["bench_named"] = "Mumbai Bench"  # a real difference is still flagged
+    assert consistency({"checkpoint1": "approved", "docs": docs})["checks"][4]["status"] == "UNKNOWN"
+    docs["recall-notice"]["bench_named"] = docs["loan-agreement"]["bench_named"] = "Mumbai"
+    assert consistency({"checkpoint1": "approved", "docs": docs})["checks"][4]["status"] == "BLOCKER"

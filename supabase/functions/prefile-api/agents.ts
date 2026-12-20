@@ -47,6 +47,8 @@ function one(c: Case, field: string, n: number, name: string): [string | number 
   const why = !distinct.length ? "not found in any document" : "the documents disagree: " + distinct.join(" vs ");
   return [null, src || "not found", check(n, name, "UNKNOWN", why, "R9", src || "not found")];
 }
+// 'Ahmedabad' and 'Ahmedabad Bench' name the same bench; capital letters and extra spaces do not matter
+const nb = (s: string) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ").replace(/\s*bench$/, "");
 export function benchCheck(c: Case, n = 5): Check {
   const cities = sortVals(stated(c, ["registered_office_city"]).map(([, v]) => v)) as string[];
   const src = stated(c, ["registered_office_city"]).map(([d]) => d).join(", ") || "not found";
@@ -55,8 +57,8 @@ export function benchCheck(c: Case, n = 5): Check {
   const city = cities[0], right = RULES.bench[city];
   if (!right) return unk(`the registered office city ${city} is not on the bench list, and the nearest bench is never used`);
   const named = sortVals(stated(c, ["bench_named"]).map(([, v]) => v)) as string[];
-  if (named.length !== 1) return unk(!named.length ? "no document says which bench the Bank will file before" : "the documents name different benches (" + named.join(", ") + ")");
-  if (named[0] !== right) return check(n, "Bench", "BLOCKER", `Registered office ${city}, so ${right}; the Bank names ${named[0]}.`, "R5", src + ", " + stated(c, ["bench_named"]).map(([d]) => d).join(", "),
+  if (new Set(named.map(nb)).size !== 1) return unk(!named.length ? "no document says which bench the Bank will file before" : "the documents name different benches (" + named.join(", ") + ")");
+  if (nb(named[0]) !== nb(right)) return check(n, "Bench", "BLOCKER", `Registered office ${city}, so ${right}; the Bank names ${named[0]}.`, "R5", src + ", " + stated(c, ["bench_named"]).map(([d]) => d).join(", "),
     `The Bank names the ${named[0]}, but the company's registered office is in ${city}, so the case belongs to the ${right}.`, "R5", `Change the bench in the filing to the ${right}.`);
   return check(n, "Bench", "PASS", `Registered office ${city}; ${right} is correct and the Bank named it.`, "R5", src);
 }

@@ -18,8 +18,8 @@ export async function analyze(admin:any, docs:any[]){
     if(!Array.isArray(text)||!text.some(p=>p.trim()))throw Error("No text");
     pages[d.file_name]=text.map(x=>x.replace(/\r\n?/g,"\n").slice(0,100000));
     if(text.some(x=>!x.trim()||x.length>100000))bad.push(d.file_name+" (partially unreadable)");
-   }finally{await pdf.destroy();}
-  }catch{bad.push(d.file_name);}
+   }finally{await (pdf as any).destroy?.();} // unpdf's proxy has no destroy(); calling it threw and marked every readable file unreadable
+  }catch{if(!(d.file_name in pages))bad.push(d.file_name);}
  }
  return await analyzePages(pages,docs,bad,Deno.env.get("GEMINI_API_KEY"));
 }

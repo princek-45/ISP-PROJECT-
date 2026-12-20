@@ -70,3 +70,10 @@ test("the customer report lists only why and what to do, in plain words", () => 
   assert.match(text, /recall notice/); assert.doesNotMatch(text, /recall-notice|demo|R8|Consistency/); assert.match(text, /Upload these files again: Recall notice/);
   assert.match(customerLines("x", { state: "ready", files: ["a.pdf"] }, "d").map((l) => l[1]).join("\n"), /Ready to file[\s\S]*final decision/);
 });
+
+test("a bench named without the word Bench is the same bench; a real difference is still flagged", () => {
+  const docs: any = { a: { registered_office_city: "Ahmedabad", bench_named: "Ahmedabad" }, b: { bench_named: "AHMEDABAD  Bench" } };
+  assert.equal(consistency({ docs }).checks[4].status, "PASS");
+  docs.b.bench_named = "Mumbai Bench"; assert.equal(consistency({ docs }).checks[4].status, "UNKNOWN");
+  docs.a.bench_named = docs.b.bench_named = "Mumbai"; assert.equal(consistency({ docs }).checks[4].status, "BLOCKER");
+});

@@ -98,7 +98,7 @@ export const proposeWith = (key: string, request?: typeof fetch) => async (agent
   return Array.isArray(facts) ? facts : [];
 };
 export const explainWith = (key: string, request?: typeof fetch) => async (_verdict: string, facts: string) => (await generate(key,
-  "You write for a bank officer. In 3 to 5 plain sentences say whether the case can be filed and, if not, why, using only the findings given. Add no facts, numbers, dates or law. Say people decide and file.", facts, {}, request)).trim();
+  "You write for a bank officer. In 3 to 5 plain sentences say whether the case can be filed and, if not, why, using only the findings given. Add no facts, numbers, dates or law. End with the sentence: People decide and file.", facts, {}, request)).trim();
 
 // The `read(agent, case)` hook the pipeline calls before each agent.
 export function makeReader(pages: Pages, propose: (agent: string, pages: Pages) => Promise<Item[]>, keyOf: (file: string) => string, facts: Verified[] = [], log: Record<string, { kept: number; dropped: number }> = {}) {

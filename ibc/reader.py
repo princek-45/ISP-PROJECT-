@@ -141,7 +141,7 @@ def propose_gemini(agent, pages, post=intake._gemini_post):
 
 def explain_gemini(verdict, facts, post=intake._gemini_post):
     system = ("You write for a bank officer. In 3 to 5 plain sentences say whether the case can be filed and, if not, why, "
-              "using only the findings given. Add no facts, numbers, dates or law. Say people decide and file.")
+              "using only the findings given. Add no facts, numbers, dates or law. End with the sentence: People decide and file.")
     return _generate(system, facts, {}, post).strip()
 
 

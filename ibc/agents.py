@@ -77,6 +77,11 @@ def _one(case, field, label, n, name, rule):
         n, name, "UNKNOWN", why, rule, "not found" if not vals else ", ".join(d for d, _ in vals))
 
 
+def _bench(s):
+    """'Ahmedabad' and 'Ahmedabad Bench' name the same bench; capital letters and extra spaces do not matter."""
+    return re.sub(r"\s*bench$", "", " ".join(s.lower().split()))
+
+
 def bench_check(case, n=5):
     cities = sorted({v for _, v in stated(case, "registered_office_city")})
     src = ", ".join(d for d, _ in stated(case, "registered_office_city")) or "not found"
@@ -91,9 +96,9 @@ def bench_check(case, n=5):
     if not right:
         return unk(f"the registered office city {city} is not on the bench list, and the nearest bench is never used")
     named = sorted({v for _, v in stated(case, "bench_named")})
-    if len(named) != 1:
+    if len({_bench(v) for v in named}) != 1:
         return unk("no document says which bench the Bank will file before" if not named else "the documents name different benches (" + ", ".join(named) + ")")
-    if named[0] != right:
+    if _bench(named[0]) != _bench(right):
         return check(n, "Bench", "BLOCKER", f"Registered office {city}, so {right}; the Bank names {named[0]}.", "R5",
                      src + ", " + ", ".join(d for d, _ in stated(case, "bench_named")),
                      f"The Bank names the {named[0]}, but the company's registered office is in {city}, so the case belongs to the {right}.", "R5",
