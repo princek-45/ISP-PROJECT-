@@ -20,7 +20,7 @@ var PF = (function () {
 
   function api(path, body) {
     var opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
-    return fetch(path, opt).then(function (r) {
+    return PFCloud.fetch(path, opt).then(function (r) {
       return r.json().then(function (d) {
         if (r.status === 401) { location.href = "login.html"; throw new Error("Please sign in."); }
         if (!r.ok) throw new Error(d.error || "Something went wrong.");
@@ -61,7 +61,7 @@ var PF = (function () {
         : [h("b", null, "Staff view. "), "Staff see every case in the system, and do the confirming, reviewing and hand-off. What you can do depends on your role."])));
     return top;
   }
-  function signOut() { fetch("/api/logout", { method: "POST" }).finally(function () { location.href = "login.html"; }); }
+  function signOut() { PFCloud.fetch("/api/logout", { method: "POST" }).catch(function(){}).finally(function () { if(PFCloud.cloud)PFCloud.clear(); location.href = "login.html"; }); }
 
   var FOOT = "PreFile is a student project (Group 2, ISP 2026). It prepares and flags. People decide and file. Synthetic data only.";
 
