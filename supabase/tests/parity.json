@@ -1,0 +1,1269 @@
+[
+ {
+  "name": "cases\\clean.json@2026-12-20",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "date_of_default": "2024-06-15",
+     "registered_office_city": "Ahmedabad",
+     "bench_named": "Ahmedabad Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "lender_name": "Demo National Bank",
+     "lender_type": "bank",
+     "debt_kind": "financial",
+     "registered_office_city": "Ahmedabad",
+     "sanctioned_amount": 50000000
+    },
+    "account-statement": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "first_missed_instalment": "2024-06-15",
+     "npa_date": "2024-09-14"
+    },
+    "iu-record": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "date_of_default": "2024-06-15"
+    },
+    "recall-notice": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "due_since": "2024-06-15"
+    },
+    "authority-letter": {},
+    "fee-receipt": {},
+    "rp-consent": {}
+   }
+  },
+  "today": "2026-12-20",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "CONSISTENT",
+    "limitation": "WITHIN TIME",
+    "report": "CAN BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     0,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": "# Filing Package (Section 7 application summary)\n\nDRAFT - NOT FILED\n\nDrafted 2026-12-20.\n\n- Financial Creditor (lender): Demo National Bank\n- Corporate Debtor: Sunrise Textiles Pvt Ltd\n- Amount in Default: Rs 4,20,00,000\n- Date of Default: 2024-06-15\n- Bench: Ahmedabad Bench\n- Limitation: last day to file 2027-06-15\n\n## Annexure index\n- Loan agreement: loan-agreement\n- Account statement: account-statement\n- Recall notice: recall-notice\n- Information utility record: iu-record\n- Form 2 consent (resolution professional): rp-consent\n- Fee receipt (Rs 25,000): fee-receipt\n- Authority letter for signatory: authority-letter"
+  }
+ },
+ {
+  "name": "cases\\clean.json@2027-04-01",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "date_of_default": "2024-06-15",
+     "registered_office_city": "Ahmedabad",
+     "bench_named": "Ahmedabad Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "lender_name": "Demo National Bank",
+     "lender_type": "bank",
+     "debt_kind": "financial",
+     "registered_office_city": "Ahmedabad",
+     "sanctioned_amount": 50000000
+    },
+    "account-statement": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "first_missed_instalment": "2024-06-15",
+     "npa_date": "2024-09-14"
+    },
+    "iu-record": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "date_of_default": "2024-06-15"
+    },
+    "recall-notice": {
+     "debtor_name": "Sunrise Textiles Pvt Ltd",
+     "amount_owed": 42000000,
+     "due_since": "2024-06-15"
+    },
+    "authority-letter": {},
+    "fee-receipt": {},
+    "rp-consent": {}
+   }
+  },
+  "today": "2027-04-01",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "CONSISTENT",
+    "limitation": "EXPIRING SOON",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     1
+    ],
+    "report": [
+     1,
+     2
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "rules-stale",
+     "Rules File last verified 108 days ago (more than 90)",
+     "An Advocate must re-verify the rules.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "R2",
+     "The time limit for filing ends soon: the last day is 2027-06-15, 75 days left.",
+     null,
+     [
+      "ibc-limitation"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\flawed.json@2026-12-20",
+  "case": {
+   "checkpoint1": "override",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Moonrise Exports Pvt Ltd",
+     "amount_owed": 8500000,
+     "date_of_default": "2021-05-11",
+     "registered_office_city": "Ahmedabad",
+     "bench_named": "Mumbai Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Moonrise Exports Pvt Ltd",
+     "lender_name": "Demo National Bank",
+     "lender_type": "bank",
+     "debt_kind": "financial",
+     "registered_office_city": "Ahmedabad",
+     "sanctioned_amount": 10000000
+    },
+    "account-statement": {
+     "debtor_name": "Moonrise Exports Pvt Ltd",
+     "amount_owed": 8500000,
+     "first_missed_instalment": "2021-02-10",
+     "npa_date": "2021-05-11"
+    },
+    "recall-notice": {
+     "debtor_name": "Moonrise Export Pvt Ltd",
+     "amount_owed": 8800000,
+     "due_since": "2021-05-11"
+    }
+   }
+  },
+  "today": "2026-12-20",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "BLOCKED",
+    "limitation": "EXPIRED",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     5,
+     0
+    ],
+    "limitation": [
+     1,
+     0
+    ],
+    "report": [
+     10,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R1",
+     "The amount owed is below the Rs 1,00,00,000 minimum for a Section 7 case (Rs 85,00,000 (filing-details); Rs 85,00,000 (account-statement); Rs 88,00,000 (recall-notice)).",
+     "Paperwork cannot fix this. An Advocate must decide whether to go ahead.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R2",
+     "The time limit for filing has passed. The last day was 2024-02-10 and today is 2026-12-20. No written acknowledgement of the debt was found.",
+     "Paperwork cannot fix this. An Advocate must decide whether to go ahead.",
+     [
+      "ibc-limitation",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R5",
+     "The Bank names the Mumbai Bench, but the company's registered office is in Ahmedabad, so the case belongs to the Ahmedabad Bench.",
+     "Change the bench in the filing to the Ahmedabad Bench.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R8:Amount in Default",
+     "The amount owed is not the same in every document: Rs 88,00,000 in recall-notice, but Rs 85,00,000 in the others.",
+     "Correct recall-notice to Rs 85,00,000, or the Bank confirms which is right.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R8:Date of Default",
+     "The filing gives 2021-05-11 as the Date of Default, but that is the NPA date. The first missed payment was 2021-02-10.",
+     "State the Date of Default as 2021-02-10 in filing-details.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R8:Debtor name",
+     "The company name is not the same in every document: Moonrise Export Pvt Ltd in recall-notice, but Moonrise Exports Pvt Ltd in the others.",
+     "Correct recall-notice to Moonrise Exports Pvt Ltd, or the Bank confirms which is right.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:authority-letter",
+     "Authority letter for signatory missing",
+     "Upload the Authority letter for signatory.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:fee-receipt",
+     "Fee receipt (Rs 25,000) missing",
+     "Upload the Fee receipt (Rs 25,000).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:iu-record",
+     "Information utility record missing",
+     "Upload the Information utility record.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:rp-consent",
+     "Form 2 consent (resolution professional) missing",
+     "Upload the Form 2 consent (resolution professional).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\flawed.json@2027-04-01",
+  "case": {
+   "checkpoint1": "override",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Moonrise Exports Pvt Ltd",
+     "amount_owed": 8500000,
+     "date_of_default": "2021-05-11",
+     "registered_office_city": "Ahmedabad",
+     "bench_named": "Mumbai Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Moonrise Exports Pvt Ltd",
+     "lender_name": "Demo National Bank",
+     "lender_type": "bank",
+     "debt_kind": "financial",
+     "registered_office_city": "Ahmedabad",
+     "sanctioned_amount": 10000000
+    },
+    "account-statement": {
+     "debtor_name": "Moonrise Exports Pvt Ltd",
+     "amount_owed": 8500000,
+     "first_missed_instalment": "2021-02-10",
+     "npa_date": "2021-05-11"
+    },
+    "recall-notice": {
+     "debtor_name": "Moonrise Export Pvt Ltd",
+     "amount_owed": 8800000,
+     "due_since": "2021-05-11"
+    }
+   }
+  },
+  "today": "2027-04-01",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "BLOCKED",
+    "limitation": "EXPIRED",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     5,
+     0
+    ],
+    "limitation": [
+     1,
+     0
+    ],
+    "report": [
+     11,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R1",
+     "The amount owed is below the Rs 1,00,00,000 minimum for a Section 7 case (Rs 85,00,000 (filing-details); Rs 85,00,000 (account-statement); Rs 88,00,000 (recall-notice)).",
+     "Paperwork cannot fix this. An Advocate must decide whether to go ahead.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R2",
+     "The time limit for filing has passed. The last day was 2024-02-10 and today is 2027-04-01. No written acknowledgement of the debt was found.",
+     "Paperwork cannot fix this. An Advocate must decide whether to go ahead.",
+     [
+      "ibc-limitation",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R5",
+     "The Bank names the Mumbai Bench, but the company's registered office is in Ahmedabad, so the case belongs to the Ahmedabad Bench.",
+     "Change the bench in the filing to the Ahmedabad Bench.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R8:Amount in Default",
+     "The amount owed is not the same in every document: Rs 88,00,000 in recall-notice, but Rs 85,00,000 in the others.",
+     "Correct recall-notice to Rs 85,00,000, or the Bank confirms which is right.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R8:Date of Default",
+     "The filing gives 2021-05-11 as the Date of Default, but that is the NPA date. The first missed payment was 2021-02-10.",
+     "State the Date of Default as 2021-02-10 in filing-details.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "R8:Debtor name",
+     "The company name is not the same in every document: Moonrise Export Pvt Ltd in recall-notice, but Moonrise Exports Pvt Ltd in the others.",
+     "Correct recall-notice to Moonrise Exports Pvt Ltd, or the Bank confirms which is right.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:authority-letter",
+     "Authority letter for signatory missing",
+     "Upload the Authority letter for signatory.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:fee-receipt",
+     "Fee receipt (Rs 25,000) missing",
+     "Upload the Fee receipt (Rs 25,000).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:iu-record",
+     "Information utility record missing",
+     "Upload the Information utility record.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:rp-consent",
+     "Form 2 consent (resolution professional) missing",
+     "Upload the Form 2 consent (resolution professional).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "rules-stale",
+     "Rules File last verified 108 days ago (more than 90)",
+     "An Advocate must re-verify the rules.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\nbfc.json@2026-12-20",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 18000000,
+     "date_of_default": "2026-06-01",
+     "registered_office_city": "Ahmedabad",
+     "bench_named": "Ahmedabad Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "lender_name": "Demo Finserv Ltd",
+     "lender_type": "nbfc",
+     "debt_kind": "financial",
+     "registered_office_city": "Ahmedabad",
+     "sanctioned_amount": 20000000
+    },
+    "account-statement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 18000000,
+     "first_missed_instalment": "2026-06-01"
+    },
+    "recall-notice": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 18000000
+    }
+   }
+  },
+  "today": "2026-12-20",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "CONSISTENT",
+    "limitation": "WITHIN TIME",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     4,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "annex:authority-letter",
+     "Authority letter for signatory missing",
+     "Upload the Authority letter for signatory.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:fee-receipt",
+     "Fee receipt (Rs 25,000) missing",
+     "Upload the Fee receipt (Rs 25,000).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:iu-record",
+     "Information utility record missing",
+     "Upload the Information utility record.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:rp-consent",
+     "Form 2 consent (resolution professional) missing",
+     "Upload the Form 2 consent (resolution professional).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\nbfc.json@2027-04-01",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 18000000,
+     "date_of_default": "2026-06-01",
+     "registered_office_city": "Ahmedabad",
+     "bench_named": "Ahmedabad Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "lender_name": "Demo Finserv Ltd",
+     "lender_type": "nbfc",
+     "debt_kind": "financial",
+     "registered_office_city": "Ahmedabad",
+     "sanctioned_amount": 20000000
+    },
+    "account-statement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 18000000,
+     "first_missed_instalment": "2026-06-01"
+    },
+    "recall-notice": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 18000000
+    }
+   }
+  },
+  "today": "2027-04-01",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "CONSISTENT",
+    "limitation": "WITHIN TIME",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     5,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "annex:authority-letter",
+     "Authority letter for signatory missing",
+     "Upload the Authority letter for signatory.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:fee-receipt",
+     "Fee receipt (Rs 25,000) missing",
+     "Upload the Fee receipt (Rs 25,000).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:iu-record",
+     "Information utility record missing",
+     "Upload the Information utility record.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:rp-consent",
+     "Form 2 consent (resolution professional) missing",
+     "Upload the Form 2 consent (resolution professional).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "rules-stale",
+     "Rules File last verified 108 days ago (more than 90)",
+     "An Advocate must re-verify the rules.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\pune.json@2026-12-20",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 25000000,
+     "date_of_default": "2026-06-01",
+     "registered_office_city": "Pune",
+     "bench_named": "Mumbai Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "lender_name": "Demo National Bank",
+     "lender_type": "bank",
+     "debt_kind": "financial",
+     "registered_office_city": "Pune",
+     "sanctioned_amount": 30000000
+    },
+    "account-statement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 25000000,
+     "first_missed_instalment": "2026-06-01"
+    },
+    "recall-notice": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 25000000
+    }
+   }
+  },
+  "today": "2026-12-20",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "BLOCKED (UNKNOWN)",
+    "limitation": "WITHIN TIME",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     1,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     5,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R5",
+     "We cannot tell which bench applies: the registered office city Pune is not on the bench list, and the nearest bench is never used.",
+     "Add a document that states the company's registered office city and the bench the Bank will file before.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:authority-letter",
+     "Authority letter for signatory missing",
+     "Upload the Authority letter for signatory.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:fee-receipt",
+     "Fee receipt (Rs 25,000) missing",
+     "Upload the Fee receipt (Rs 25,000).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:iu-record",
+     "Information utility record missing",
+     "Upload the Information utility record.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:rp-consent",
+     "Form 2 consent (resolution professional) missing",
+     "Upload the Form 2 consent (resolution professional).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\pune.json@2027-04-01",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "filing-details": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 25000000,
+     "date_of_default": "2026-06-01",
+     "registered_office_city": "Pune",
+     "bench_named": "Mumbai Bench"
+    },
+    "loan-agreement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "lender_name": "Demo National Bank",
+     "lender_type": "bank",
+     "debt_kind": "financial",
+     "registered_office_city": "Pune",
+     "sanctioned_amount": 30000000
+    },
+    "account-statement": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 25000000,
+     "first_missed_instalment": "2026-06-01"
+    },
+    "recall-notice": {
+     "debtor_name": "Nimbus Foods Pvt Ltd",
+     "amount_owed": 25000000
+    }
+   }
+  },
+  "today": "2027-04-01",
+  "expect": {
+   "verdicts": {
+    "route": "PASSED",
+    "consistency": "BLOCKED (UNKNOWN)",
+    "limitation": "WITHIN TIME",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     0,
+     0
+    ],
+    "consistency": [
+     1,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     6,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R5",
+     "We cannot tell which bench applies: the registered office city Pune is not on the bench list, and the nearest bench is never used.",
+     "Add a document that states the company's registered office city and the bench the Bank will file before.",
+     [
+      "ibc-consistency",
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:authority-letter",
+     "Authority letter for signatory missing",
+     "Upload the Authority letter for signatory.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:fee-receipt",
+     "Fee receipt (Rs 25,000) missing",
+     "Upload the Fee receipt (Rs 25,000).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:iu-record",
+     "Information utility record missing",
+     "Upload the Information utility record.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "annex:rp-consent",
+     "Form 2 consent (resolution professional) missing",
+     "Upload the Form 2 consent (resolution professional).",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "rules-stale",
+     "Rules File last verified 108 days ago (more than 90)",
+     "An Advocate must re-verify the rules.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\supplier.json@2026-12-20",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "supply-agreement": {
+     "lender_name": "Sunrise Packaging LLP",
+     "lender_type": "supplier",
+     "debt_kind": "operational"
+    },
+    "demand-notice": {
+     "amount_owed": 9000000
+    }
+   }
+  },
+  "today": "2026-12-20",
+  "expect": {
+   "verdicts": {
+    "route": "NOT ELIGIBLE",
+    "consistency": "NOT CHECKED",
+    "limitation": "NOT CHECKED",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     1,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     1,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R9",
+     "This is a Section 9 case (Operational Creditor). PreFile only checks Section 7 cases",
+     "An Advocate must decide how to proceed.",
+     [
+      "ibc-report",
+      "ibc-route"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\supplier.json@2027-04-01",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "supply-agreement": {
+     "lender_name": "Sunrise Packaging LLP",
+     "lender_type": "supplier",
+     "debt_kind": "operational"
+    },
+    "demand-notice": {
+     "amount_owed": 9000000
+    }
+   }
+  },
+  "today": "2027-04-01",
+  "expect": {
+   "verdicts": {
+    "route": "NOT ELIGIBLE",
+    "consistency": "NOT CHECKED",
+    "limitation": "NOT CHECKED",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     1,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     2,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R9",
+     "This is a Section 9 case (Operational Creditor). PreFile only checks Section 7 cases",
+     "An Advocate must decide how to proceed.",
+     [
+      "ibc-report",
+      "ibc-route"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "rules-stale",
+     "Rules File last verified 108 days ago (more than 90)",
+     "An Advocate must re-verify the rules.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\unstated.json@2026-12-20",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "agreement": {
+     "lender_name": "Cobalt Holdings"
+    },
+    "statement": {
+     "amount_owed": 15000000
+    }
+   }
+  },
+  "today": "2026-12-20",
+  "expect": {
+   "verdicts": {
+    "route": "BLOCKED (UNKNOWN)",
+    "consistency": "NOT CHECKED",
+    "limitation": "NOT CHECKED",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     1,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     1,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R9",
+     "We could not tell who is filing or what kind of debt this is, so we cannot say which section applies",
+     "Add a document that says who is lending or supplying and what kind of debt it is.",
+     [
+      "ibc-report",
+      "ibc-route"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ },
+ {
+  "name": "cases\\unstated.json@2027-04-01",
+  "case": {
+   "checkpoint1": "approved",
+   "docs": {
+    "agreement": {
+     "lender_name": "Cobalt Holdings"
+    },
+    "statement": {
+     "amount_owed": 15000000
+    }
+   }
+  },
+  "today": "2027-04-01",
+  "expect": {
+   "verdicts": {
+    "route": "BLOCKED (UNKNOWN)",
+    "consistency": "NOT CHECKED",
+    "limitation": "NOT CHECKED",
+    "report": "CANNOT BE FILED"
+   },
+   "counts": {
+    "route": [
+     1,
+     0
+    ],
+    "consistency": [
+     0,
+     0
+    ],
+    "limitation": [
+     0,
+     0
+    ],
+    "report": [
+     2,
+     1
+    ]
+   },
+   "merged": [
+    [
+     "BLOCKER",
+     "R9",
+     "We could not tell who is filing or what kind of debt this is, so we cannot say which section applies",
+     "Add a document that says who is lending or supplying and what kind of debt it is.",
+     [
+      "ibc-report",
+      "ibc-route"
+     ]
+    ],
+    [
+     "BLOCKER",
+     "rules-stale",
+     "Rules File last verified 108 days ago (more than 90)",
+     "An Advocate must re-verify the rules.",
+     [
+      "ibc-report"
+     ]
+    ],
+    [
+     "WARNING",
+     "rules-demo",
+     "Rules File holds DEMO values, not verified by a real advocate",
+     "Replace before real use.",
+     [
+      "ibc-report"
+     ]
+    ]
+   ],
+   "package": null
+  }
+ }
+]

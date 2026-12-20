@@ -18,8 +18,9 @@ Frontend: https://prefile-isp-project.vercel.app/ (Vercel), original index.html 
 - The Google button is enabled automatically when the Google provider is enabled in the hosted project. It is restricted to the live production origin, so preview/local builds do not start a cross-origin OAuth transaction. Password login remains in place.
 
 
-## Gemini-assisted review (hosted)
-- In Supabase Edge Functions > Secrets, set `GEMINI_API_KEY` to a Google AI Studio key. Never commit or print it.
-- At Check 1 approval, the rule reader computes all five agents' results first. A single bounded call to `gemini-3.5-flash-lite` selects one allowed, advisory next-step action per agent. Only static issue codes, agent names and rule statuses are sent; no PDF bytes, filenames, evidence quotes, dates, account values or user identifiers leave the project. Model choices cannot change facts, statuses, blockers, permissions or workflow transitions.
-- Missing keys, provider errors, timeouts or invalid choices leave the deterministic workflow intact. The staff PDF's reader line records whether Gemini supplied suggestions or fell back. The prototype remains synthetic-only; no OCR, autonomous filing, or verified legal decisions.
-- Run the mocked provider tests with Node 24: `node --test supabase/tests/gemini.test.ts`. Successful real-provider usage still requires a valid key, quota and an approved synthetic case; review `agent_runs.reader` for confirmation.
+## The agents in the cloud (same as the local Python agents)
+- `agents.ts`, `reader.ts` and `reports.ts` are a port of `ibc/` and `case desk/reports.py`. Route, Consistency, Limitation and Report use the same rules (DEMO values), the same checks and the same plain-words messages. `supabase/tests/parity.json` holds the answers the Python agents give on `ibc/cases/*.json`; `node --test supabase/tests/` proves the TypeScript gives the same.
+- At Check 1 approval, Intake only counts the files. Then Gemini (`gemini-3.5-flash-lite`) reads inside the documents for Route, Consistency and Limitation, one agent at a time, and proposes facts with a quote. Code keeps a fact only if the quote is word for word on the stated page and supports the value. The model never decides a verdict. A short plain-words summary is also written by Gemini; code drops it if it contains a number that is not in the findings.
+- **The text of the uploaded documents is sent to Google Gemini.** Use synthetic documents only. Set `GEMINI_API_KEY` in Supabase Edge Functions > Secrets (never commit it). Without it, Check 1 approval fails with a clear message instead of guessing.
+- No OCR: a scanned or image file is listed as unreadable and stops the case. Gemini output varies slightly between runs, as it does locally.
+- `gemini.ts` (the earlier advisory next-step review) is no longer called; the readers above replace it.

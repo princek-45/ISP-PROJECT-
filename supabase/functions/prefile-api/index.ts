@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 import { analyze, slots } from "./analyze.ts";
+import { customerLines, problemsOf, staffLines, type Line } from "./reports.ts";
 const URL0 = Deno.env.get("SUPABASE_URL")!;
 const keySet=(name:string)=>{try{return JSON.parse(Deno.env.get(name)||"{}").default}catch{return null}};
 const PUBLIC=keySet("SUPABASE_PUBLISHABLE_KEYS")||Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -68,21 +69,27 @@ function staffDetail(owner:any,ctx:any){
  return {...summary,overall:result?.overall||null,path:result?.path||null,agents:result?.agents||[],c1:st.c1||null,c2:st.c2||null,handoff:st.handoff||null,denied:denial(st),blocker_stands:result?.overall==="BLOCKER"&&st.c2?.mode!=="overridden",docs:docs.slice(0,5),extras:docs.slice(5),report:run?owner.username+" staff report.pdf":null,activity};
 }
 function customerView(owner:any,ctx:any){
- const {c,st,files,run,problems}=ctx;const stage=c?.stage||"upload",docs=slotsFor(files),d=denial(st);
- const rep=d?{state:"stopped",reason:d.reason,problems:d.check===2?problems.filter((p:any)=>p.severity==="BLOCKER"):[],files:[],reupload:d.reupload}:st.c2?{state:"ready",files:files.map((f:any)=>f.file_name),problems:[],reason:"Officer review completed. Demo only."}:run?{state:"waiting"}:null;
+ const {c,st,files,run}=ctx;const stage=c?.stage||"upload",docs=slotsFor(files),d=denial(st);
+ const rep=d?{state:"stopped",reason:d.reason,problems:d.check===2?problemsOf(run?.results?.items):[],files:[],reupload:d.reupload}:st.c2?{state:"ready",files:files.map((f:any)=>f.file_name),problems:[],reason:"The bank makes the final decision."}:run?{state:"waiting"}:null;
  let banner=null;if(stage==="check1")banner={tone:"amber",title:"Your documents are with the bank officer",text:"The officer checks the documents before the agents run."};
  else if(stage==="check2")banner={tone:"amber",title:"Your case is with the legal officer",text:"Awaiting review."};
  else if(st.c2)banner={tone:"green",title:"Officer review completed",text:"Demo only. The bank makes the final decision."};
  return {case_no:c?fmtCase(c):null,stage,updated:epoch(c?.updated_on),docs:docs.slice(0,5),extras:docs.slice(5),report:rep,banner,denied_at:d?.check||null,reupload:d?.reupload||[],outputs:st.c2||d?.check===2?[owner.username+" report.pdf"]:[]};
 }
 async function pdfFor(owner:any,ctx:any,staff:boolean){
- const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica);let page:any,y=0;
- const line=(v:any)=>{const s=String(v??"").replace(/[^\x20-\x7E]/g," ").trim();for(let i=0;i<Math.max(1,s.length);i+=88){if(y<60){page=pdf.addPage([595,842]);y=790;}page.drawText(s.slice(i,i+88)||" ",{x:44,y,font,size:11,color:rgb(0.13,0.19,0.27)});y-=16;}};
- line("PreFile | Synthetic demonstration report");line("Not legal advice; people decide and file.");line("Case: "+fmtCase(ctx.c));line("Customer: "+owner.name);line("Stage: "+ctx.c.stage);line("");
- if(staff){for(const a of ctx.run?.results?.agents||[]){line(a.agent+": "+a.result);line(a.reason);line("");}line(ctx.run?.reader||"");}
- else{const view=customerView(owner,ctx);line(view.report?.state==="stopped"?"Case stopped":"Officer review completed");if(view.report?.reason)line(view.report.reason);for(const p of view.report?.problems||[])line(p.what);}
- if(ctx.st.c2){line("Legal officer decision: "+ctx.st.c2.mode);line("Recorded by "+ctx.st.c2.by);if(ctx.st.c2.reason)line(ctx.st.c2.reason);}
- line("");line("PreFile does not file cases.");return await pdf.save();
+ const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);let page:any,y=0;
+ const size:Record<string,number>={h1:18,h2:13,p:10.5,b:10.5,small:9};
+ const wrap=(s:string,f:any,sz:number)=>{const out:string[]=[];let cur="";for(const w of s.split(" ")){const t=cur?cur+" "+w:w;if(cur&&f.widthOfTextAtSize(t,sz)>507){out.push(cur);cur=w;}else cur=t;}out.push(cur);return out;};
+ const put=([kind,text]:Line)=>{const sz=size[kind],f=kind==="p"||kind==="small"?font:bold,s=String(text??"").replace(/[^\x20-\x7E]/g," ").trim();if(kind==="h1"||kind==="h2")y-=8;
+  for(const l of wrap(s,f,sz)){if(!page||y<60){page=pdf.addPage([595,842]);y=790;}page.drawText(l||" ",{x:44,y,font:f,size:sz,color:kind==="h2"?rgb(0.14,0.34,0.84):rgb(0.13,0.19,0.27)});y-=sz+5;}};
+ const st=ctx.st,today=new Date().toISOString().slice(0,10),r=ctx.run?.results||{};
+ let lines:Line[];
+ if(staff){
+  const decisions=[...(st.c1?["Check 1: approved by "+st.c1.by+"."]:[]),...(st.c2?["Check 2: "+st.c2.mode+" by "+st.c2.by+"."+(st.c2.reason?" Reason: "+st.c2.reason:"")]:[]),...(st.denied?["Denied at Check "+st.denied.check+" by "+st.denied.by+". Reason: "+st.denied.reason]:[])];
+  lines=staffLines(fmtCase(ctx.c),owner.name,{...r,items:r.items||[]},slots.map(([k,l],i)=>({label:l,file:ctx.files.find((f:any)=>f.doc_type===k)?.file_name||null,required:i<5})),decisions,today);
+ }else{const v=customerView(owner,ctx).report;lines=customerLines(fmtCase(ctx.c),{state:v?.state==="stopped"?"stopped":"ready",files:v?.files,problems:v?.problems,reason:v?.reason,reupload:v?.reupload},today);}
+ lines.forEach(put);
+ return await pdf.save();
 }
 function checkSlot(name:string){
  const s=name.toLowerCase();const entry=slots.find(([k])=>s.includes(k));if(!entry)fail(400,"Unknown document slot.");return entry[0];
@@ -168,7 +175,7 @@ Deno.serve(async(req:Request)=>{
    if(!allowed.includes(action))fail(400,"Unknown action.");
    const reason=String(d.reason||"").trim().slice(0,500),files=Array.isArray(d.files)?d.files.map((x:any)=>byLabel[String(x)]).filter(Boolean):[];
    const args:any={p_actor:u.user_id,p_owner:who.user_id,p_action:action,p_reason:reason,p_files:files};
-   if(action==="check1_approve"){const ctx=await loadCase(who);if(ctx.c?.stage!=="check1")fail(409,"Case is not at Check 1.");const a=await analyze(admin,ctx.files);args.p_results=a.results;args.p_facts=a.facts;args.p_problems=a.problems;}
+   if(action==="check1_approve"){const ctx=await loadCase(who);if(ctx.c?.stage!=="check1")fail(409,"Case is not at Check 1.");let a:any;try{a=await analyze(admin,ctx.files);}catch(e){const m=e instanceof Error?e.message:"unknown";console.error("Analysis failed",m);fail(503,/GEMINI_API_KEY/.test(m)?"The AI reader is not set up yet: the GEMINI_API_KEY secret is missing.":"The agents could not run right now. Try Approve again in a minute.");}args.p_results=a.results;args.p_facts=a.facts;args.p_problems=a.problems;}
    return json(ok(await admin.rpc("prefile_action",args)));
   }
   if(req.method==="GET"&&path==="/file"){
