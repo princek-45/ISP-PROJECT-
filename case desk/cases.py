@@ -340,6 +340,26 @@ def check2(staff, username, action, reason="", files=None):
     write_reports(username)
 
 
+def rerun(staff, username):
+    """Read the same files again at Check 2 or Check 3 and replace the report. A Check 2 decision was made on the old report, so it is cleared and the case waits at Check 2."""
+    with _con() as con:
+        st = _state(con, username)
+    if st is None:
+        raise accounts.Refused("No such case.")
+    stage = _stage(_json(username, "intake_check.json"), _json(username, "agent_results.json"), st)
+    if stage not in ("check2", "check3"):
+        raise accounts.Refused("The agents can be re-run at Check 2 or Check 3 only.")
+    _need(staff, stage)
+    import run_case
+    run_case.main(None, name=username, user_label=customer_name(username))
+    cleared = st.pop("c2", None) is not None
+    (accounts.OUTPUTS / username / f"{username} report.pdf").unlink(missing_ok=True)  # the customer's report was based on the old result
+    with _con() as con:
+        _save(con, username, st)
+        log(username, staff["name"], f"Re-ran the agents at {stage.replace('check', 'Check ')}" + ("; the Check 2 decision was cleared" if cleared else ""), con)
+    write_reports(username)
+
+
 def check3(staff, username):
     _need(staff, "check3")
     st = _open(username, "check3")

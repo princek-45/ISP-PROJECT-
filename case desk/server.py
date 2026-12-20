@@ -115,7 +115,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         routes = {"/api/signup": self.api_signup, "/api/login": self.api_login, "/api/logout": self.api_logout,
                   "/api/upload": self.api_upload, "/api/run": self.api_run, "/api/staff/check1": self.api_check1,
-                  "/api/staff/check2": self.api_check2, "/api/staff/check3": self.api_check3}
+                  "/api/staff/check2": self.api_check2, "/api/staff/check3": self.api_check3, "/api/staff/rerun": self.api_rerun}
         fn = routes.get(urlparse(self.path).path)
         self.guard(fn) if fn else self.send_json({"error": "Not found."}, 404)
 
@@ -190,6 +190,11 @@ class Handler(SimpleHTTPRequestHandler):
     def api_check2(self):
         s, d = self.require_staff(), self.body_json()
         cases.check2(s, str(d.get("u", "")), str(d.get("action", "")), str(d.get("reason", "")), d.get("files"))
+        self.send_json({"ok": True})
+
+    def api_rerun(self):
+        s, d = self.require_staff(), self.body_json()
+        cases.rerun(s, str(d.get("u", "")))
         self.send_json({"ok": True})
 
     def api_check3(self):

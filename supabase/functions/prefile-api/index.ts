@@ -91,6 +91,10 @@ async function pdfFor(owner:any,ctx:any,staff:boolean){
  lines.forEach(put);
  return await pdf.save();
 }
+async function analyzeOrFail(ctx:any){
+ try{return await analyze(admin,ctx.files);}catch(e){const m=e instanceof Error?e.message:"unknown";console.error("Analysis failed",m);
+  fail(503,/GEMINI_API_KEY/.test(m)?"The AI reader is not set up yet: the GEMINI_API_KEY secret is missing.":"The agents could not run right now. Try again in a minute.");}
+}
 function checkSlot(name:string){
  const s=name.toLowerCase();const entry=slots.find(([k])=>s.includes(k));if(!entry)fail(400,"Unknown document slot.");return entry[0];
 }
@@ -167,6 +171,22 @@ Deno.serve(async(req:Request)=>{
    return json({cases:all,total:all.length,wait1:all.filter(x=>x.stage==="check1").length,wait2:all.filter(x=>x.stage==="check2").length,stopped:all.filter(x=>x.stopped).length});
   }
   if(req.method==="GET"&&path==="/staff/case"){const who=await ownerFor(url.searchParams.get("u")||"");return json(staffDetail(who,await loadCase(who)));}
+  if(req.method==="POST"&&path==="/staff/rerun"){ // read the same files again at Check 2 or 3 and replace the report; a Check 2 decision was made on the old report, so it is cleared
+   const d=await body(req),who=await ownerFor(String(d.u||"")),ctx=await loadCase(who),stage=ctx.c?.stage,role=({check2:"legal",check3:"signatory"} as any)[stage];
+   if(!role)fail(409,"The agents can be re-run at Check 2 or Check 3 only.");
+   if(u.role!==role&&u.role!=="admin")fail(403,"Your role cannot re-run at this check.");
+   const a=await analyzeOrFail(ctx),cid=ctx.c.case_id,rid=ok(await admin.from("agent_runs").insert({case_id:cid,status:"complete",overall_result:a.results.overall,reader:a.results.reader,results:a.results,completed_on:new Date().toISOString()}).select("run_id").single()).run_id;
+   ok(await admin.from("facts").insert(a.facts.map((f:any)=>({case_id:cid,run_id:rid,...f}))));
+   ok(await admin.from("problems").insert(a.problems.map((p:any)=>({case_id:cid,run_id:rid,...p}))));
+   ok(await admin.from("reports").upsert({case_id:cid,run_id:rid,audience:"staff",overall_result:a.results.overall,reader:a.results.reader,content:a.results,generated_on:new Date().toISOString()},{onConflict:"case_id,audience"}));
+   // shortcut: these writes are not one transaction like prefile_action; a failure part-way leaves an unused run, never a wrong case. Upgrade with an SQL function if it ever matters.
+   const moved=ok(await admin.from("cases").update({stage:"check2",status:"needs_human",updated_on:new Date().toISOString()}).eq("case_id",cid).eq("stage",stage).select("case_id"));
+   if(!moved.length)fail(409,"The case moved on while the agents were running.");
+   const {c2,...rest}=ctx.st;
+   ok(await admin.from("case_state").upsert({case_id:cid,data:{...rest,run_id:rid},updated:new Date().toISOString()}));
+   ok(await admin.from("activity").insert({case_id:cid,actor_id:u.user_id,who:u.name,text:"Re-ran the agents at Check "+stage.slice(-1)+(c2?"; the Check 2 decision was cleared":"")}));
+   return json({ok:true,stage:"check2"});
+  }
   if(req.method==="POST"&&["/staff/check1","/staff/check2","/staff/check3"].includes(path)){
    const d=await body(req),who=await ownerFor(String(d.u||"")),check=path.slice(-1),role=({1:"officer",2:"legal",3:"signatory"} as any)[check];
    if(u.role!==role&&u.role!=="admin")fail(403,"Your role cannot perform this check.");
@@ -175,7 +195,7 @@ Deno.serve(async(req:Request)=>{
    if(!allowed.includes(action))fail(400,"Unknown action.");
    const reason=String(d.reason||"").trim().slice(0,500),files=Array.isArray(d.files)?d.files.map((x:any)=>byLabel[String(x)]).filter(Boolean):[];
    const args:any={p_actor:u.user_id,p_owner:who.user_id,p_action:action,p_reason:reason,p_files:files};
-   if(action==="check1_approve"){const ctx=await loadCase(who);if(ctx.c?.stage!=="check1")fail(409,"Case is not at Check 1.");let a:any;try{a=await analyze(admin,ctx.files);}catch(e){const m=e instanceof Error?e.message:"unknown";console.error("Analysis failed",m);fail(503,/GEMINI_API_KEY/.test(m)?"The AI reader is not set up yet: the GEMINI_API_KEY secret is missing.":"The agents could not run right now. Try Approve again in a minute.");}args.p_results=a.results;args.p_facts=a.facts;args.p_problems=a.problems;}
+   if(action==="check1_approve"){const ctx=await loadCase(who);if(ctx.c?.stage!=="check1")fail(409,"Case is not at Check 1.");const a=await analyzeOrFail(ctx);args.p_results=a.results;args.p_facts=a.facts;args.p_problems=a.problems;}
    return json(ok(await admin.rpc("prefile_action",args)));
   }
   if(req.method==="GET"&&path==="/file"){

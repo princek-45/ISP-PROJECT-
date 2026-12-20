@@ -149,8 +149,9 @@
           h("button", { class: "btn green", disabled: !ok || blocker, title: blocker ? "A BLOCKER stands. Override with a reason." : "", onclick: function () { act("/api/staff/check2", { u: c.username, action: "approve" }); } }, "Approve"),
           h("button", { class: "btn amber", disabled: !ok, onclick: function () { act("/api/staff/check2", { u: c.username, action: "override", reason: reason.value }); } }, "Override with reason"),
           h("button", { class: "btn", disabled: !ok, onclick: function () { act("/api/staff/check2", { u: c.username, action: "deny", reason: reason.value, files: fb.chosen() }); } }, "Deny"),
+          h("button", { class: "btn", disabled: !can("check2"), title: "Read the same files again and replace the report", onclick: function () { this.disabled = true; this.textContent = "Agents are reading the documents... up to a minute"; act("/api/staff/rerun", { u: c.username }); } }, "Re-run the agents"),
           c.report ? h("a", { class: "btn", href: "/api/file?kind=outputs&u=" + encodeURIComponent(c.username) + "&name=" + encodeURIComponent(c.report), target: "_blank", rel: "noopener" }, "Open staff report (PDF)") : ""),
-          h("p", { class: "small", style: "margin-top:8px" }, "Approve: no problems stand. Override: a problem stands but you accept it, and the customer is told the case is ready. Deny: the case stops and the customer is told why."), roleNote("check2")),
+          h("p", { class: "small", style: "margin-top:8px" }, "Approve: no problems stand. Override: a problem stands but you accept it, and the customer is told the case is ready. Deny: the case stops and the customer is told why. Re-run the agents: read the same files again and replace the report, for example if the reading looks wrong."), roleNote("check2")),
       activityCard(c, true));
   }
 
@@ -169,7 +170,7 @@
           h("li", null, "Open BLOCKERs", PF.chip(stands ? "Stands" : c.overall === "BLOCKER" ? "Overridden" : "None", stands ? "red" : "green"))),
           c.c2.reason ? h("p", { class: "small" }, "Override reason: " + c.c2.reason) : ""),
         h("section", { class: "card" }, h("h2", null, "Hand-off"), h("p", { class: "small", style: "margin-bottom:14px" }, "Hand-off is blocked while a BLOCKER stands, unless the legal officer overrode it with a reason."),
-          report, h("div", { style: "margin-top:10px" }, h("button", { class: "btn amber full", disabled: !ok || stands || finished, onclick: function () { act("/api/staff/check3", { u: c.username }); } }, finished ? "Handed to the filing team" : "Mark as handed to the filing team")), roleNote("check3"))),
+          report, finished ? "" : h("div", { style: "margin-top:10px" }, h("button", { class: "btn full", disabled: !can("check3"), title: "Read the same files again and replace the report. The Check 2 decision is cleared and the case goes back to Check 2", onclick: function () { this.disabled = true; this.textContent = "Agents are reading the documents... up to a minute"; act("/api/staff/rerun", { u: c.username }); } }, "Re-run the agents")), h("div", { style: "margin-top:10px" }, h("button", { class: "btn amber full", disabled: !ok || stands || finished, onclick: function () { act("/api/staff/check3", { u: c.username }); } }, finished ? "Handed to the filing team" : "Mark as handed to the filing team")), roleNote("check3"))),
       activityCard(c, true));
   }
 

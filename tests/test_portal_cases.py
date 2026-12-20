@@ -188,3 +188,26 @@ def test_the_listing_counts_and_the_customer_view_hides_staff_detail(agents):
     assert listing["total"] == 1 and listing["wait2"] == 1 and listing["cases"][0]["case_no"].startswith("MT-")
     view = cases.customer_view({"username": "meridian"})
     assert "Illustrative" not in json.dumps(view) and "quote" not in json.dumps(view)
+
+
+def test_staff_can_rerun_the_agents_at_check_2_and_check_3_and_a_check_2_decision_is_cleared(agents):
+    upload_all()
+    send()
+    with pytest.raises(accounts.Refused):  # nothing to re-run before the agents have run
+        cases.rerun(STAFF["legal"], "meridian")
+    approve()
+    agents["overall"] = "BLOCKER"  # the new run reads the files differently
+    cases.rerun(STAFF["legal"], "meridian")
+    d = cases.detail("meridian")
+    assert d["stage"] == "check2" and d["overall"] == "BLOCKER"
+    agents["overall"] = "READY"
+    cases.rerun(STAFF["legal"], "meridian")
+    cases.check2(STAFF["legal"], "meridian", "approve")
+    assert (accounts.OUTPUTS / "meridian" / "meridian report.pdf").exists()
+    with pytest.raises(accounts.Refused):
+        cases.rerun(STAFF["officer"], "meridian")  # only the person at that check
+    cases.rerun(STAFF["signatory"], "meridian")  # Check 3
+    d = cases.detail("meridian")
+    assert d["stage"] == "check2" and d["c2"] is None
+    assert not (accounts.OUTPUTS / "meridian" / "meridian report.pdf").exists()  # the old customer report is gone
+    assert any("Re-ran the agents at Check 3" in a["text"] and "cleared" in a["text"] for a in d["activity"])
