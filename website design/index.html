@@ -170,7 +170,7 @@
 <script>
 // One entry per hotspot: box is [left, top, width, height] in % of the 16:9 stage.
 const WHO=[
- {box:[3,32,19,52],page:"agent-intake.html",role:"Agent 1",name:"Intake",solves:"Wrong or missing dates",text:"Checks that every document is there. It does not read inside the files. A missing document stops the case before it goes any further.",st:""},
+ {box:[3,32,19,52],page:"agent-intake.html",role:"Agent 1",name:"Intake",solves:"Missing documents",text:"Checks that every document is there. It does not read inside the files. A missing document stops the case before it goes any further.",st:""},
  {box:[22,33,19,40],page:"agent-routing.html",role:"Agent 2",name:"Routing",solves:"Case not fileable under Section 7",text:"Reads the case and decides whether it can be filed under Section 7. If yes, it hands the right files to the Consistency and Limitation agents.",st:""},
  {box:[41.5,31,13,45],page:"agent-consistency.html",role:"Agent 3",name:"Consistency",solves:"Amounts that disagree",text:"Reads every document and finds mistakes: names, amounts or dates that do not match, a wrong bench, or an amount below the minimum.",st:""},
  {box:[62.5,33,15.5,45],page:"agent-limitation.html",role:"Agent 4",name:"Limitation",solves:"Claims filed out of time",text:"Works out the time limit from the dates in the documents, in plain tested code. The model only reads text.",st:""},

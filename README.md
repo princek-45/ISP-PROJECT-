@@ -55,18 +55,18 @@ Intake -> Check 1 -> Routing -> Consistency + Limitation -> Report -> Check 2 ->
 
 The `website design/` folder is the PreFile site: a home page, a page and an animation for each agent and for the human checks, how it works, our demo work, and an about page.
 
-The `case desk/` folder runs the five agents on an uploaded case and writes a report PDF. A small local server provides sign-up and sign-in. Accounts, uploaded cases and reports are stored in folders on the local computer, one per username. Nothing is sent to the internet.
+The `case desk/` folder runs the five agents on an uploaded case and writes a report PDF. A small local server provides sign-up and sign-in. Accounts, uploaded cases and reports are stored in folders on the local computer, one per username. When an AI key is set, the text of the uploaded documents is sent to Google Gemini to be read, so use synthetic files only. The live site runs the same agents in a Supabase Edge Function (see `supabase/README.md`).
 
 ## Run it
 
-Needs Python 3 with `pypdf`, and the Edge browser for the report PDF. The code is on the [`agent-work`](https://github.com/princek-45/ISP-PROJECT-/tree/agent-work) branch.
+Needs Python 3 with `pypdf`, and the Edge browser for the report PDF. The code is on the [`main`](https://github.com/princek-45/ISP-PROJECT-) branch.
 
 ```
 cd "case desk"
 py server.py
 ```
 
-Then open http://127.0.0.1:8000, create an account, upload a case as PDFs and press "Run the agents". The server only listens on the local computer. Tests: `py -m pytest tests` from the project root.
+Then open http://127.0.0.1:8000, create an account, upload a case as PDFs and send it. Staff (the `developer` admin) approve at Check 1, which runs the agents, then decide at Check 2 and Check 3. The server only listens on the local computer. Tests: `py -m pytest tests` from the project root.
 
 ## Repository
 

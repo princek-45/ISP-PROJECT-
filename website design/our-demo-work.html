@@ -62,8 +62,8 @@
     <p class="lead">Here is how we checked our demo, the scores from our first test run, and the areas we are still improving.</p>
   </header>
 
-  <h2>The scores</h2>
-  <p class="sub">We ran the reading step on ten synthetic cases whose correct answers we already knew.</p>
+  <h2>Our first scores</h2>
+  <p class="sub">Our first test ran the simple rule-based reader on ten synthetic cases whose correct answers we already knew. The agents now use an AI reader; see the next section.</p>
   <div class="stats">
     <div class="card"><div class="big a">99<small> / 160</small></div><h3>Facts read correctly</h3><p>About 62%. A fact counts when its value matches the answer key.</p></div>
     <div class="card"><div class="big a">56<small> / 139</small></div><h3>Quotes that matched the source</h3><p>About 40%. Each fact must point to the exact words it came from.</p></div>
@@ -72,9 +72,17 @@
   </div>
   <div class="stats" style="margin-top:18px">
     <div class="card"><div class="big">0.01<small> s</small></div><h3>Speed: reading a case</h3><p>Reading and checking all five documents. The report PDF adds about 2.5 seconds.</p></div>
-    <div class="card"><div class="big">Rs 0</div><h3>Cost per case</h3><p>The demo's reader runs on this computer. It makes no paid calls.</p></div>
+    <div class="card"><div class="big">Rs 0</div><h3>Cost per case (rule-based reader)</h3><p>The rule-based reader makes no paid calls. We have not yet measured the cost of the AI reader.</p></div>
   </div>
-  <p class="note">Measured on 18 December 2026 with the demo's rule-based reader. All ten cases are synthetic, not real bank files.</p>
+  <p class="note">Measured on 18 December 2026 with the rule-based reader. All ten cases are synthetic, not real bank files.</p>
+
+  <h2>Since then: the AI reader</h2>
+  <p class="sub">What we checked after switching the agents to an AI reader (Google Gemini). It is a comparison of behaviour, not a new accuracy score.</p>
+  <ul class="list ok">
+    <li><b>Code still checks the AI.</b> A fact is kept only if its quote is on the page it names and supports the value. A fact that fails the check counts as not stated.</li>
+    <li><b>Same answers on the live site and on our computers.</b> The agents run both on the local server and in the cloud. The twelve test scenarios give the same result in both, and on the same real case the two staff reports matched after we fixed the differences we found.</li>
+    <li><b>Automated tests.</b> 139 Python tests and 29 cloud tests pass before every commit.</li>
+  </ul>
 
   <h2>How we tested it</h2>
   <p class="sub">The method is simple, so you can judge it yourself.</p>
@@ -88,10 +96,12 @@
   <h2>Where we are still improving</h2>
   <p class="sub">The gaps we found in the same run. Finding them is the point of testing.</p>
   <ul class="list warn">
-    <li><b>Reading accuracy is a work in progress.</b> About 62% of facts were read correctly and about 40% of quotes matched. The demo's reader is rule-based, so documents worded in ways it was not written for are the main gap.</li>
-    <li><b>The NPA date is our biggest gap.</b> The reader did not pick it up in the 9 cases that contain it. This is why the Meridian case stops at Check 1: when a critical fact is missing, the case is held for a person rather than guessed.</li>
+    <li><b>The AI reader varies between runs.</b> On the same case it can word a fact differently, or skip one document's fact, so a planted typo is sometimes missed. This is why people check and decide.</li>
+    <li><b>The rule-based scores are old.</b> About 62% of facts were read correctly and about 40% of quotes matched. Documents worded in ways that reader was not written for were the main gap.</li>
+    <li><b>The NPA date is our biggest gap.</b> The reader did not pick it up in the 9 cases that contain it. When a critical fact is missing, it is shown as UNKNOWN and the case cannot be filed until a person fixes it, rather than guessed.</li>
     <li><b>Conflicts are not always caught at the reading step.</b> In the case with two different claim amounts, the reader found one of them.</li>
-    <li><b>A live AI model is the next step to score.</b> The numbers above are for the rule-based reader. We will share model accuracy once we have measured it.</li>
+    <li><b>The AI reader is not scored yet.</b> The numbers above are for the rule-based reader. We will share the AI reader's accuracy once we have measured it on the ten cases.</li>
+    <li><b>Scanned files are not read on the live site.</b> It reads PDFs with selectable text only; a scan is reported as unreadable.</li>
     <li><b>The time limit is an example.</b> The three-year period used in the demo is not the legal rule. Real limitation rules will come from a sourced rules sheet.</li>
   </ul>
 
@@ -99,12 +109,12 @@
   <p class="sub">What PreFile is allowed to do, and what it is not.</p>
   <ul class="list ok">
     <li><b>It prepares and flags. It never decides or files.</b> An officer confirms the facts, a legal officer approves or overrides, and an authorised signatory files.</li>
-    <li><b>Wording:</b> the most it says is "ready for officer review", never "ready to file".</li>
+    <li><b>Wording:</b> "Ready to file" always comes with "The bank makes the final decision."</li>
     <li><b>No guessing.</b> A critical fact it cannot find is shown as UNKNOWN and blocks the case.</li>
     <li><b>Every fact needs proof.</b> A fact is kept only if the quote it cites supports its value.</li>
     <li><b>Synthetic data only.</b> The site asks visitors never to enter real account details.</li>
-    <li><b>Data stays on this computer.</b> Accounts and files are stored locally, passwords are stored scrambled, and an account locks for five minutes after five wrong tries.</li>
-    <li><b>Upload limits.</b> PDF, PNG or JPG files only, up to 20 MB each.</li>
+    <li><b>Documents go to an AI reader.</b> The text of uploaded documents is sent to Google Gemini to be read, so use synthetic files only. Passwords are stored scrambled, and an account locks for five minutes after five wrong tries.</li>
+    <li><b>Upload limits.</b> Only PDFs are read. On the live site, up to 4 MB per file and 12 MB in all.</li>
   </ul>
 
   <div class="disc"><b>Not financial or legal advice.</b> PreFile is a student project (Group 2, ISP 2026). Its results are checks for a person to review. They do not tell anyone what to do or whether to file a case.</div>
