@@ -57,7 +57,7 @@ var PF = (function () {
           h("span", { class: "avatar", title: user.name }, initials),
           h("button", { class: "btn sm", onclick: signOut }, "Sign out"))),
       h("div", { class: "strip" }, h("p", null, kind === "customer"
-        ? [h("b", null, "Customer view. "), "You see only your own case. You can upload documents, run the check and read the progress. You cannot confirm, override or hand off."]
+        ? [h("b", null, "Customer view. "), "You see only your own case. You can upload documents, send your case for checking and read the progress. You cannot confirm, override or hand off."]
         : [h("b", null, "Staff view. "), "Staff see every case in the system, and do the confirming, reviewing and hand-off. What you can do depends on your role."])));
     return top;
   }

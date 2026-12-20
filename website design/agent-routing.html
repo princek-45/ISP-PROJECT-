@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Routing agent | PreFile</title>
-<meta name="description" content="The Routing agent checks a case can be filed under Section 7, then sends it to the Consistency and Limitation agents.">
+<meta name="description" content="The Routing agent decides whether a case can be filed under Section 7, then hands the right files to the Consistency and Limitation agents.">
 <style>
   :root{--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#e5604f;--text:#eef2fa;--muted:#9aa8c0;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1)}
   *{box-sizing:border-box;margin:0}
@@ -55,7 +55,7 @@
   <header>
     <div class="eyebrow">Agent 2</div>
     <h1>Routing</h1>
-    <p class="lead">Checks that the case can be filed under Section 7, then sends it to the Consistency and Limitation agents.</p>
+    <p class="lead">Decides whether the case can be filed under Section 7, then hands the right files to the Consistency and Limitation agents.</p>
   </header>
 
   <div class="player">
@@ -64,16 +64,16 @@
 
   <h2>How it works</h2>
   <ol class="steps">
-    <li><b>Takes the confirmed fact sheet</b><span>It starts only after the officer has confirmed the facts at Check 1.</span></li>
-    <li><b>Runs the Section 7 checklist</b><span>It looks for the lender (the applicant), the borrower (the debtor), the NeSL Form C and the draft affidavit.</span></li>
-    <li><b>Flags what is missing</b><span>If something is not found, such as the draft affidavit, the case gets a warning so a person can ask for it.</span></li>
-    <li><b>Sends the case on</b><span>The case goes to the Consistency and Limitation agents, which work at the same time.</span></li>
+    <li><b>Starts after Check 1</b><span>It reads the documents only after the officer has approved them.</span></li>
+    <li><b>Works out who is filing</b><span>It finds the lender, the kind of debt and which section applies. In this demo only Section 7 is built.</span></li>
+    <li><b>Stops if it cannot tell</b><span>If the documents do not say who is filing, or the case is not a Section 7 case, nothing goes further and the reason is given.</span></li>
+    <li><b>Hands over the right files</b><span>Consistency gets every file. Limitation gets the files that carry the debt dates.</span></li>
   </ol>
 
   <h2>What it solves, and what it leaves alone</h2>
   <div class="two">
     <div class="card"><h3>Solves</h3><p>A case that cannot be filed under Section 7 is spotted before anyone spends time on it.</p></div>
-    <div class="card no"><h3>Does not</h3><p>Decide anything or file anything. The legal officer reads the checklist at Check 2 and approves or overrides it.</p></div>
+    <div class="card no"><h3>Does not</h3><p>Decide anything or file anything. It only decides the section and passes the files on. The legal officer decides at Check 2.</p></div>
   </div>
 
   <div class="cta"><a class="btn" href="index.html#team">Back to all agents</a></div>

@@ -5,7 +5,7 @@ Agents that check a bank's defaulted-loan case before it is filed at the NCLT un
 ## Language
 
 **Pre-filing check**:
-The review of a **Case file** for a Section 7 filing, ending in a **Readiness checklist**. It never decides whether to file.
+The review of a **Case file** for a Section 7 filing, ending in a clear answer, **CAN BE FILED** or **CANNOT BE FILED**, with the reasons. It never files; people decide.
 _Avoid_: Compliance check, audit
 
 **Case file**:
@@ -13,7 +13,7 @@ The bank's documents for one defaulted loan: loan agreement, sanction letter, ac
 _Avoid_: Case, borrower file
 
 **Fact sheet**:
-The **Intake Agent**'s output: the **Facts** read from a **Case file**, with every **Fact** tied to its source.
+The **Facts** read from a **Case file**, each tied to its source. The first Intake reader built one; the **Intake Agent** no longer does (that code is kept, unused). Now Route, Consistency and Limitation each read the facts they need.
 _Avoid_: Extraction, summary
 
 **Fact**:
@@ -21,16 +21,18 @@ One value for one **Critical field** or other fixed field, with the document, pa
 _Avoid_: Entry, data point
 
 **Critical field**:
-A field whose error could cause a false **READY**: default date, claim amount, loan account number, NeSL record date, NPA date. The officer always sees these in **Check 1**.
+A field whose error could cause a false **READY**: default date, claim amount, loan account number, NeSL record date, NPA date. The old Intake reader found these; the officer no longer confirms them at **Check 1**.
 _Avoid_: Key field
 
 **Default date**:
 The date of default recorded in NeSL Form D; the **Limitation Agent** counts from it. The NPA date and the recall notice date are separate **Facts**, and the **Consistency Agent** flags any mismatch.
 _Avoid_: Date of default (unqualified), NPA date as a synonym
 
-**Readiness checklist**:
-The **Report Agent**'s output: a fixed list of checks, each marked **READY**, **WARNING** or **BLOCKER** with a link to its evidence.
-_Avoid_: Report, score
+**Staff report**:
+The **Report Agent**'s detailed output for bank staff, in plain words: every problem, who fixes it, what each agent checked, and the decisions so far. Customers never see it.
+
+**Customer report**:
+The short output for the customer, written after **Check 2**: why the case cannot go ahead and what to do now, or the uploaded file names and "Ready to file". No agent names, rules or warnings.
 
 **READY / WARNING / BLOCKER**:
 The three results of a check. **READY** needs every check passed with none **UNKNOWN**; **WARNING** needs human attention; **BLOCKER** means do not file yet.
@@ -42,20 +44,20 @@ _Avoid_: Error, pending
 ## Agents
 
 **Intake Agent**:
-Reads a **Case file** and builds the **Fact sheet**.
+Checks that each document of the **Case file** is present (an empty file counts as missing). It reads nothing inside the files.
 
 **Eligibility Agent**:
-Checks whether the case can be filed under Section 7 (applicant, debt, default). It replaces the earlier Route Agent, because the **Pre-filing check** covers Section 7 only.
+Decides whether the case can be filed under Section 7 (applicant, debt) and which files go to the Consistency and Limitation agents. It flags nothing else. It replaces the earlier Route Agent, because the **Pre-filing check** covers Section 7 only.
 _Avoid_: Route Agent
 
 **Consistency Agent**:
-Finds gaps and contradictions between documents and the **Fact sheet**.
+Reads every document and finds names, amounts and dates that disagree (names ignore capitals and extra spaces), an amount below the minimum, and a wrong bench.
 
 **Limitation Agent**:
 Computes time limits from dates in code.
 
 **Report Agent**:
-Rolls up the other agents' results into the **Readiness checklist**; it adds no facts.
+Rolls up the other agents' results into one answer, and writes the **Staff report** and the **Customer report**; it adds no facts.
 
 ## Human checks
 
@@ -70,10 +72,10 @@ The bank lawyer who performs **Check 2**.
 The person empowered to sign the filing, who performs **Check 3**.
 
 **Check 1**:
-The **Stressed-asset officer** confirms the **Critical fields** (and any low-confidence **Fact**) on the **Fact sheet**.
+The **Stressed-asset officer** checks that each uploaded file is the right document. Approve starts the agents; Reject names the files the customer must upload again, with a reason. The agents read inside the files only after approval.
 
 **Check 2**:
-The **Legal officer** approves or overrides the **Readiness checklist**.
+The **Legal officer** reads the **Staff report** and chooses: **Approve** (no problem stands), **Override** a problem with a written reason (the customer is told the case is ready), or **Deny** with a reason (the case stops; the customer uploads the named files again).
 
 **Check 3**:
 The **Authorised signatory** files. This is the only step that files.

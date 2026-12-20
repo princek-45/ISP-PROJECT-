@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Intake agent | PreFile</title>
-<meta name="description" content="The Intake agent reads a loan case file into a fact sheet. Every fact cites its document, page and exact quote.">
+<meta name="description" content="The Intake agent checks that every document in a loan case is there. It does not read inside the files.">
 <style>
   :root{--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#e5604f;--text:#eef2fa;--muted:#9aa8c0;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1)}
   *{box-sizing:border-box;margin:0}
@@ -55,25 +55,25 @@
   <header>
     <div class="eyebrow">Agent 1</div>
     <h1>Intake</h1>
-    <p class="lead">Reads the case documents into a fact sheet. Every fact cites the document, page and exact quote.</p>
+    <p class="lead">Checks that every document is there. It does not read inside the files.</p>
   </header>
 
   <div class="player">
-    <video id="v" src="intake.mp4" muted loop playsinline controls preload="metadata" aria-label="Animation: the Intake robot reads a case file and builds a fact sheet"></video>
+    <video id="v" src="intake.mp4" muted loop playsinline controls preload="metadata" aria-label="Animation: the Intake robot goes through a case file"></video>
   </div>
 
   <h2>How it works</h2>
   <ol class="steps">
-    <li><b>Reads the case file</b><span>Every page of every document in the case is read.</span></li>
-    <li><b>Picks out the facts</b><span>Dates and amounts that matter for the filing are pulled out.</span></li>
-    <li><b>Cites the source</b><span>Each fact carries its document, page and the exact quote it came from. A quote that does not support the value is rejected.</span></li>
-    <li><b>Flags what is missing</b><span>A fact it cannot find is marked UNKNOWN and shown as a BLOCKER, so a person sees the gap at Check 1.</span></li>
+    <li><b>Looks at what was uploaded</b><span>It lists the files in the case. It does not open them or read the text.</span></li>
+    <li><b>Matches them to the list</b><span>Five documents are needed to send a case. Three more are needed for filing.</span></li>
+    <li><b>Counts an empty file as missing</b><span>A file with nothing in it does not count as supplied.</span></li>
+    <li><b>Flags what is missing</b><span>A missing required document stops the case. The officer then checks the files at Check 1.</span></li>
   </ol>
 
   <h2>What it solves, and what it leaves alone</h2>
   <div class="two">
-    <div class="card"><h3>Solves</h3><p>Wrong or missing dates. Without a verified default date, no time limit can be worked out.</p></div>
-    <div class="card no"><h3>Does not</h3><p>Decide anything or file anything. The stressed-asset officer confirms the fact sheet at Check 1.</p></div>
+    <div class="card"><h3>Solves</h3><p>An incomplete case. Nobody spends time on a case that is missing documents.</p></div>
+    <div class="card no"><h3>Does not</h3><p>Decide anything or file anything. The stressed-asset officer checks the documents at Check 1.</p></div>
   </div>
 
   <div class="cta"><a class="btn" href="index.html#team">Back to all agents</a></div>

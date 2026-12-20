@@ -64,10 +64,10 @@
 
   <h2>How it works</h2>
   <ol class="steps">
-    <li><b>Takes the verified default date</b><span>It uses only the date that Intake found and the officer confirmed, with its source quote.</span></li>
+    <li><b>Reads the debt dates</b><span>It reads the files Routing sends and uses only dates that come with a quote from the page.</span></li>
     <li><b>Counts the time limit with plain code</b><span>The maths is ordinary code, not the language model, so the same dates always give the same answer.</span></li>
     <li><b>Shows how much time is left</b><span>The result is the date the period ends and how many days remain, or that the period would already have ended.</span></li>
-    <li><b>Stops if the date is not safe</b><span>If the default date is missing or two documents disagree on it, it does not count. It flags a BLOCKER instead.</span></li>
+    <li><b>Stops if the date is not safe</b><span>If the date is missing or two documents disagree on it, it does not count. It says so instead of guessing.</span></li>
   </ol>
 
   <h2>What it solves, and what it leaves alone</h2>

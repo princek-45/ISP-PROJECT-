@@ -26,30 +26,30 @@ One agent for each part of the problem. A case moves through them in order, and 
 ```
 Intake -> Check 1 -> Routing -> Consistency + Limitation -> Report -> Check 2 -> Check 3
              |
-             +-- missing data: the case stops here
+             +-- a wrong file: back to the customer to upload again
 ```
 
 | Agent | Job |
 |---|---|
-| **1. Intake** | Reads the documents into a fact sheet. Every fact cites its document, page and exact quote. A fact it cannot find is marked UNKNOWN and shown as a BLOCKER |
-| **2. Routing** | Checks that the case can be filed under Section 7, then sends it on |
-| **3. Consistency** | Finds gaps and contradictions between documents, such as two different claim amounts |
-| **4. Limitation** | Works out time limits from the verified dates, in plain tested code. The model only reads text |
-| **5. Report** | Rolls every result into one readiness checklist: READY FOR OFFICER REVIEW, WARNING or BLOCKER |
+| **1. Intake** | Checks that every document is there. It does not read inside the files |
+| **2. Routing** | Decides whether the case can be filed under Section 7, then hands the right files to Consistency and Limitation |
+| **3. Consistency** | Reads every document and finds names, amounts and dates that disagree, a wrong bench, or an amount below the minimum |
+| **4. Limitation** | Works out the time limit from the dates in the documents, in plain tested code. The model only reads text |
+| **5. Report** | Gives one clear answer, can be filed or cannot be filed and why, in plain words: a short report for the customer and a detailed one for staff |
 
 | Human check | Who | Decides |
 |---|---|---|
-| **Check 1** | Stressed-asset officer | Confirms the facts. A case with a missing critical fact is held here |
-| **Check 2** | Legal officer | Approves the case, or overrides a result with a written reason |
+| **Check 1** | Stressed-asset officer | Checks the documents are the right ones. The agents run only after approval. A wrong file goes back to the customer |
+| **Check 2** | Legal officer | Approves, overrides a problem with a written reason, or denies the case |
 | **Check 3** | Authorised signatory | Files the case |
 
 ## Principles
 
 - **Agents prepare and flag. People decide and file.**
-- **Every fact has a source.** A fact is kept only if its quote supports its value.
-- **No guessing.** A critical fact that is not found stays UNKNOWN and blocks the case.
+- **Every fact has a source.** The agents keep a fact only if its quote is on the page and supports its value.
+- **No guessing.** A detail the agents cannot find stays UNKNOWN and stops the case.
 - **The maths is plain code.** Time limits are counted by ordinary code, not by the language model, so the same dates always give the same answer.
-- **PreFile never says "ready to file".** The most it says is "ready for officer review".
+- **PreFile never files.** It says whether a case can be filed and why. The bank makes the final decision.
 
 ## The website and case desk
 

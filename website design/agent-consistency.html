@@ -64,10 +64,10 @@
 
   <h2>How it works</h2>
   <ol class="steps">
-    <li><b>Takes the fact sheet</b><span>It receives the case from Routing and reads every fact with its source.</span></li>
-    <li><b>Compares across documents</b><span>The same fact, such as the claim amount, is lined up in each document that mentions it.</span></li>
-    <li><b>Flags what disagrees</b><span>If two documents give different values, the case gets a flag. A conflict in a critical fact is a BLOCKER; any other conflict is a warning.</span></li>
-    <li><b>Checks the amounts make sense</b><span>For example, a claim larger than the sanctioned amount is flagged for a person to confirm.</span></li>
+    <li><b>Reads the files Routing sends</b><span>It reads inside every document itself. Each name, date and amount it uses must come with a quote from the page.</span></li>
+    <li><b>Compares across documents</b><span>The company name, the amount owed and the Date of Default are lined up in every document that states them. Capital letters and extra spaces in names do not count.</span></li>
+    <li><b>Flags what disagrees</b><span>If two documents give different values, the case is stopped and the report says which document is different, in plain words.</span></li>
+    <li><b>Checks the amount and the bench</b><span>The amount owed must reach the minimum, and the bench the Bank names must match the company's registered office.</span></li>
   </ol>
 
   <h2>What it solves, and what it leaves alone</h2>
