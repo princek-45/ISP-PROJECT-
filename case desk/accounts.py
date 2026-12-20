@@ -120,7 +120,7 @@ def login(identifier, password, portal=None):
             con.execute("UPDATE users SET fails=?, locked_until=? WHERE username=?", (0 if lock else fails, lock, row["username"]))
             con.commit()  # an exception rolls the "with" back, so save the failed-attempt count first
             raise bad
-        if portal and (row["role"] == "customer") != (portal == "customer"):
+        if portal and row["role"] != "admin" and (row["role"] == "customer") != (portal == "customer"):  # admin may use both doors
             raise bad
         con.execute("UPDATE users SET fails=0, locked_until=0 WHERE username=?", (row["username"],))
         return _new_session(con, row["username"]), row["role"]

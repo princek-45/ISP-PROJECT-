@@ -111,3 +111,13 @@ def test_staff_accounts_need_a_known_role_and_are_not_made_by_signup():
         accounts.create_staff("stf-1", "X Y", "boss", "staffpass1")
     make()
     assert accounts.user_for(accounts.login("asha", "longenough1")[0])["role"] == "customer"
+
+
+def test_admin_can_sign_in_through_both_doors_and_others_cannot():
+    accounts.create_staff("developer", "Developer", "admin", "test-only-pass-77")
+    make()
+    for portal in ("customer", "staff"):
+        assert accounts.login("developer", "test-only-pass-77", portal)[1] == "admin"
+    assert accounts.login("asha", "longenough1", "customer")[1] == "customer"
+    with pytest.raises(accounts.Refused):
+        accounts.login("asha", "longenough1", "staff")

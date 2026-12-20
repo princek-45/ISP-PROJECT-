@@ -162,7 +162,7 @@
   }
 
   PF.api("/api/me").then(function (u) {
-    if (u.role !== "customer") { location.href = "staff.html"; return; }
+    if (u.role !== "customer" && u.role !== "admin") { location.href = "staff.html"; return; }
     user = u;
     PF.put(document.getElementById("frame"), PF.frame(u, "customer", [["My case", "customer.html"], ["How it works", "how-it-works.html"], ["Help", "about.html#contact"]], "customer.html", "Customer"));
     document.getElementById("foot").textContent = PF.foot;

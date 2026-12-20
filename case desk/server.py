@@ -156,7 +156,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def require_customer(self):
         u = self.require_user()
-        if u["role"] != "customer":
+        if u["role"] not in ("customer", "admin"):  # admin (the developer) may also use the customer pages, with its own case
             raise accounts.Refused("This page is for customers.")
         return u
 
