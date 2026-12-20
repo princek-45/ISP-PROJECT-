@@ -10,6 +10,7 @@
 <div id="frame"></div>
 <main id="main" aria-live="polite"><p class="small">Loading your case...</p></main>
 <footer id="foot"></footer>
+<script src="cloud.js"></script>
 <script src="portal.js"></script>
 <script>
 (function () {
@@ -26,7 +27,7 @@
   function send(file, slot) {
     var m = file.name.match(EXT);
     if (!m) return Promise.reject(new Error("“" + file.name + "” is not a PDF, PNG or JPG file."));
-    return fetch("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(SAVE[slot] + m[0].toLowerCase()) }, body: file })
+    return PFCloud.fetch("/api/upload", { method: "POST", headers: { "X-Filename": encodeURIComponent(SAVE[slot] + m[0].toLowerCase()) }, body: file })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Upload failed."); }); });
   }
   function sendMany(files, fixedSlot) {

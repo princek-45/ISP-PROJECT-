@@ -126,9 +126,10 @@
   </main>
 </div>
 
+<script src="cloud.js"></script>
 <script>
 (function(){
-  // Accounts live on this computer, behind the local server (case desk/server.py).
+  // Supabase on Vercel; localhost uses the existing Python server.
   var $=function(id){return document.getElementById(id)};
   if(location.protocol==="file:")$("offline").classList.add("show");
   var up=false,staff=false;
@@ -175,12 +176,12 @@
     }
     $("go").disabled=true;$("go").textContent=up?"Creating...":"Signing in...";
     var body=up?{username:$("user").value.trim(),name:$("name").value.trim(),email:email,password:pw}:{id:email,password:pw,portal:staff?"staff":"customer"};
-    fetch(up?"/api/signup":"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    PFCloud.fetch(up?"/api/signup":"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||"Something went wrong.");return d})})
-      .then(function(d){location.href=d.role==="customer"||up?"customer.html":"staff.html"})
+      .then(function(d){if(d.confirmation_required){mode(false);$("go").disabled=false;$("alert").textContent="Check your email to confirm your account, then sign in with your email."; $("alert").classList.add("show");return;}location.href=d.role==="customer"||up||d.role==="admin"&&!staff?"customer.html":"staff.html"})
       .catch(function(err){
         var offline=err instanceof TypeError||location.protocol==="file:";
-        $("alert").textContent=offline?"Cannot reach the local server. Run py server.py and open http://127.0.0.1:8000.":err.message;
+        $("alert").textContent=offline?(PFCloud.cloud?"Cannot reach the Supabase backend. Try again in a moment.":"Cannot reach the local server. Run py server.py and open http://127.0.0.1:8000."):err.message;
         $("alert").classList.add("show");$("go").disabled=false;$("go").textContent=up?"Create account":"Sign in";
       });
   });

@@ -1,0 +1,4 @@
+project_id = "prefile"
+
+[functions.prefile-api]
+verify_jwt = false
