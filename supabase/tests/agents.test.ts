@@ -79,3 +79,14 @@ test("a bench named without the word Bench is the same bench; a real difference 
   docs.b.bench_named = "Mumbai Bench"; assert.equal(consistency({ docs }).checks[4].status, "UNKNOWN");
   docs.a.bench_named = docs.b.bench_named = "Mumbai"; assert.equal(consistency({ docs }).checks[4].status, "BLOCKER");
 });
+
+test("the order the documents come out of the database does not change which one is flagged", async () => {
+  const p = { "nesl record.pdf": ["Lender: Meridian Bank grants a term loan facility.\nDate of default: 13 November 2026"], "account statement.pdf": ["Date of default: 15 August 2026"] };
+  const f = (field: string, value: string, document: string, quote: string) => ({ field, value, document, page: 1, quote });
+  const facts = [f("lender_type", "bank", "nesl record.pdf", "Lender: Meridian Bank grants a term loan facility."), f("debt_kind", "financial", "nesl record.pdf", "Lender: Meridian Bank grants a term loan facility."),
+    f("date_of_default", "2026-11-13", "nesl record.pdf", "Date of default: 13 November 2026"), f("date_of_default", "2026-08-15", "account statement.pdf", "Date of default: 15 August 2026")];
+  const a = { doc_type: "nesl", file_name: "nesl record.pdf" }, b = { doc_type: "statement", file_name: "account statement.pdf" };
+  const run = async (docs: any[]) => (await analyzePages(structuredClone(p), docs, [], "k", "2026-12-20", reply(facts) as typeof fetch)).problems.find((x: any) => x.field === "R8:Date of Default").what;
+  assert.equal(await run([a, b]), await run([b, a]));
+  assert.match(await run([a, b]), /2026-11-13 in NeSL record/);
+});

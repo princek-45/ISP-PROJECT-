@@ -84,11 +84,11 @@ def staff_html(name, user, doc, check, decisions, today):
         if not a:
             sections += f"<h2>{e(AGENT[key])}</h2><p>Did not run: the documents are missing.</p>"
         elif not a["checks"]:
-            sections += f"<h2>{e(AGENT[key])}</h2><p>{e(a['headline'])}</p>"
+            sections += f"<h2>{e(AGENT[key])}</h2><p>{e(_plain(a['headline']))}</p>"
         else:
-            rows = "".join(f"<tr><td>{e(c['name'])}</td><td>{e(WORD.get(c['status'], c['status']))}</td><td>{e(c['found'])} <span class='small'>({e(c['rule'])})</span></td></tr>"
+            rows = "".join(f"<tr><td>{e(c['name'])}</td><td>{e(WORD.get(c['status'], c['status']))}</td><td>{e(_plain(c['found']))} <span class='small'>({e(c['rule'])})</span></td></tr>"
                            for c in a["checks"])
-            sections += f"<h2>{e(AGENT[key])}</h2><p>{e(a['headline'])}</p><table><tr><th>Check</th><th>Result</th><th>What was found</th></tr>{rows}</table>"
+            sections += f"<h2>{e(AGENT[key])}</h2><p>{e(_plain(a['headline']))}</p><table><tr><th>Check</th><th>Result</th><th>What was found</th></tr>{rows}</table>"
     docs = "".join(f"<tr><td>{e(d['label'])}</td><td>{'Needed to send' if d['required'] else 'Needed for filing'}</td><td>{e(d['file'] or 'MISSING')}</td></tr>" for d in check["docs"])
     dec = "".join(f"<li>{e(x)}</li>" for x in decisions) or "<li>No decision yet.</li>"
     pkg = f"<h2>Draft filing package</h2><pre>{e(ibc['report']['filing_package'])}</pre>" if ibc and ibc["report"].get("filing_package") else ""

@@ -16,6 +16,9 @@ const section=(r:any)=>({headline:r.headline,checks:r.checks.map((c:any)=>({name
 
 export async function analyzePages(pages:Record<string,string[]>, docs:any[], unreadable:string[], key:string|undefined, today=new Date().toISOString().slice(0,10), request?:typeof fetch){
  if(!key?.trim())throw new Error("The AI reader is not set up: GEMINI_API_KEY is missing from the Supabase secrets.");
+ const byName=(a:string,b:string)=>a<b?-1:a>b?1:0;
+ // same document order as the local version (by file name), which decides which document is "the others" when two disagree one against one
+ docs=[...docs].sort((a,b)=>byName(a.file_name,b.file_name));pages=Object.fromEntries(Object.entries(pages).sort(([a],[b])=>byName(a,b)));
  const keyOf=(file:string)=>KEY[docs.find(d=>d.file_name===file)?.doc_type]||file;
  const c:Case={docs:Object.fromEntries(docs.map(d=>[KEY[d.doc_type],{}]))};
  const facts:Verified[]=[],log:Record<string,{kept:number,dropped:number}>={};
