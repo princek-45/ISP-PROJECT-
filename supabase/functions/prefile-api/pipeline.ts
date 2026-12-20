@@ -24,16 +24,18 @@ export async function analyzePages(pages:Record<string,string[]>, docs:any[], un
  const res=await runAgents(c,today,makeReader(pages,proposeWith(key.trim(),request),keyOf,facts,log),explainWith(key.trim(),request),extra);
  const rep=res.report,items=rep.merged as Defect[];
  const present=new Set(docs.map(d=>d.doc_type)),missing=slots.slice(0,5).filter(([k])=>!present.has(k)),optional=slots.slice(5).filter(([k])=>!present.has(k));
- const reasonOf=(r:any)=>r.defects.length?r.defects.map((d:any)=>plain(d.defect)).join(" "):r.headline;
+ // same wording as the local staff portal: the verdict, then the AI's plain summary (Report) or the problems in plain words
+ const reasonOf=(r:any)=>{if(r.verdict==="NOT CHECKED")return r.headline;const text=((r.merged||r.defects) as Defect[]).filter(d=>d.level==="BLOCKER").map(d=>plain(d.defect)).join("; ")||r.headline;return `${r.verdict}. ${r.explanation||text}`;};
+ const basis="built agent (rules R1 to R9, DEMO values); code decides; AI reader (Gemini) inside each agent, checked by code";
  const reader=`Gemini ${MODEL} reads inside each agent's documents; code checks every quote. Kept/dropped: `+Object.entries(log).map(([a,x])=>`${a} ${x.kept}/${x.dropped}`).join(", ")+(unreadable.length?". No OCR in the cloud.":".");
  const agents=[
   {agent:"Intake",result:missing.length?"BLOCKER":optional.length?"WARNING":"READY",reason:missing.length?"Missing required documents: "+missing.map(x=>x[1]).join(", ")+".":optional.length?"Documents still needed for filing: "+optional.map(x=>x[1]).join(", ")+".":"Every document is there.",status:"File presence only; nothing is read inside the files"},
-  {agent:"Routing (Eligibility)",result:res.route.verdict==="PASSED"?"READY":"BLOCKER",reason:reasonOf(res.route),status:reader},
-  {agent:"Consistency",result:res.consistency.verdict==="NOT CHECKED"?"NOT RUN":rank(res.consistency.blockers+(/UNKNOWN/.test(res.consistency.verdict)?1:0),res.consistency.warnings),reason:reasonOf(res.consistency),status:reader},
-  {agent:"Limitation",result:res.limitation.verdict==="NOT CHECKED"?"NOT RUN":rank(res.limitation.blockers+(/UNKNOWN|EXPIRED/.test(res.limitation.verdict)?1:0),res.limitation.warnings),reason:reasonOf(res.limitation),status:reader},
+  {agent:"Routing (Eligibility)",result:res.route.verdict==="PASSED"?"READY":"BLOCKER",reason:reasonOf(res.route),status:basis},
+  {agent:"Consistency",result:res.consistency.verdict==="NOT CHECKED"?"NOT RUN":rank(res.consistency.blockers+(/UNKNOWN/.test(res.consistency.verdict)?1:0),res.consistency.warnings),reason:reasonOf(res.consistency),status:basis},
+  {agent:"Limitation",result:res.limitation.verdict==="NOT CHECKED"?"NOT RUN":rank(res.limitation.blockers+(/UNKNOWN|EXPIRED/.test(res.limitation.verdict)?1:0),res.limitation.warnings),reason:reasonOf(res.limitation),status:basis},
  ];
  const overall=rank(rep.blockers,rep.warnings);
- agents.push({agent:"Report",result:overall,reason:rep.headline,status:reader});
+ agents.push({agent:"Report",result:overall,reason:reasonOf(rep),status:basis});
  const facts2:any[]=[...facts,...Object.keys(Object.assign({},...Object.values(FIELDS))).filter(f=>!facts.some(x=>x.field===f)).map(f=>({field:f,value:null,source_doc:null,page:null,quote:null,status:"UNKNOWN"}))];
  return {
   results:{overall,path:rep.verdict,verdict:rep.verdict,headline:rep.headline,explanation:rep.explanation,agents,reader,checked_on:today,synthetic:true,

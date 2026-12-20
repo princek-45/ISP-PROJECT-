@@ -63,6 +63,8 @@ test("the hosted result keeps the shape the API and database expect", async () =
   assert.ok(out.problems.every((x: any) => ["BLOCKER", "WARNING"].includes(x.severity) && x.what));
   assert.ok(out.problems.some((x: any) => /scan\.png/.test(x.what)));
   assert.match(out.results.reader, /Gemini/);
+  const report = out.results.agents[4]; // the staff portal rows are in plain words, not counts and reader statistics
+  assert.doesNotMatch(report.reason, /distinct Blockers/); assert.match(report.reason, /^CANNOT BE FILED\. /); assert.doesNotMatch(report.status, /kept|dropped|\d+\/\d+/i);
 });
 test("the customer report lists only why and what to do, in plain words", () => {
   const items: any = [{ level: "BLOCKER", defect: "Bank names Mumbai in recall-notice", fix: "Correct recall-notice", fix_by: "intake" }, { level: "WARNING", defect: "demo", fix: "", fix_by: "advocate" }];
