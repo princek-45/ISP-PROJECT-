@@ -76,7 +76,8 @@ Then open http://127.0.0.1:8000, create an account, upload a case as PDFs and se
 | `intake agent/cases/` | Ten synthetic cases, each with five PDFs and an answer key |
 | `case desk/` | Runs all five agents on an uploaded case; accounts and the local server |
 | `website design/` | The website, with the animations and the poster |
-| `demo/` | The offline viewer and the demo page |
+| `ibc/` | The four agents (Routing, Consistency, Limitation, Report), their rules and the AI reader |
+| `supabase/` | The live site's backend: the same agents in a Supabase Edge Function, with its tests |
 | `tests/` | The automated tests |
 | `docs/` | Product, design, architecture, engineering, planning and decisions; the wireframes and the workflow poster |
 

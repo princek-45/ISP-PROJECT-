@@ -1,1 +1,0 @@
-2026-12-19 | ibc-limitation | read: case.md, filing-details.md, documents/ (7 files), GLOSSARY.md, ibc-demo/rules.md | found: WITHIN TIME, 0 Blockers

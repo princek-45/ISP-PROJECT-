@@ -1,1 +1,0 @@
-2026-12-19 | ibc-consistency | read: case.md, filing-details.md, documents/loan-agreement.md, documents/account-statement.md, documents/recall-notice.md, rules.md, GLOSSARY.md | found: BLOCKED, 3 Blockers (R8 name, amount, Date of Default)

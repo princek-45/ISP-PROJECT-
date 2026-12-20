@@ -32,7 +32,7 @@ Three layouts were prototyped and variant B was picked.
 - **Right:** the fact list. Critical fields come first, then the others. Each shows value, a verified or low-confidence tag, and the page.
 - **Header:** the case picker and a one-line summary, for example "1 blocker, 0 conflict, 1 low confidence".
 - **Banner:** states whether the data is a recorded reply or a live model run.
-- **Version one** is a read-only offline page (`demo/agent_viewer.html` in the agent folder). Confirm, edit and leave-UNKNOWN actions come later.
+- **Version one** was a read-only offline page (now replaced by the case desk and the website portal). Confirm, edit and leave-UNKNOWN actions come later.
 
 ## Readiness checklist (Report output)
 

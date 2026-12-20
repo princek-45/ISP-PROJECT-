@@ -8,7 +8,7 @@
 
 ## Where the code lives
 
-The Intake agent is in the group's agent folder `intake agent/` (`intake.py`, `score.py`, `report.py`, `run.py`, `read_any.py`, `cases/`, `tests/`). The demo is in `tools/` and `demo/`. Each new agent is one module that reads the fact sheet and returns a check result.
+The Intake agent is in the group's agent folder `intake agent/` (`intake.py`, `score.py`, `report.py`, `run.py`, `read_any.py`, `cases/`, `tests/`). The four other agents are in `ibc/`; the live site runs them from `supabase/`. Each new agent is one module that reads the fact sheet and returns a check result.
 
 ## How we build
 
