@@ -116,6 +116,9 @@ window.PFCloud = (() => {
           if(new URL(url).origin!=="https://gfqctpfsuegnfctsvxrw.supabase.co")throw Error("Invalid document address");
         }else if((r.headers.get("content-type")||"").includes("application/pdf")){
           url=URL.createObjectURL(await r.blob());setTimeout(()=>URL.revokeObjectURL(url),120000);
+          // a blob address always gets a random name in the browser, so save the report under its real name instead
+          const d=document.createElement("a");d.href=url;d.download=new URL(a.getAttribute("href"),location.href).searchParams.get("name")||"report.pdf";document.body.appendChild(d);d.click();d.remove();
+          if(w)w.close();return;
         }else throw Error("Unexpected document type");
         if(w)w.location.replace(url);else location.assign(url);
       }catch(err){if(w)w.close();alert(err.message);}
