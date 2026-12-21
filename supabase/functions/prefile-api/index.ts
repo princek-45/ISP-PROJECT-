@@ -152,7 +152,7 @@ Deno.serve(async(req:Request)=>{
    if(Number(req.headers.get("content-length")||0)>MAX)fail(413,"Maximum upload is 20 MB.");
    const docType=checkSlot(name),bytes=new Uint8Array(await req.arrayBuffer()),mime=verifyHeader(bytes,name);
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),b=>b.toString(16).padStart(2,"0")).join("");
-   const path0=u.user_id+"/"+crypto.randomUUID()+"/"+name;
+   const path0=u.username+"/"+crypto.randomUUID()+"/"+name;
    ok(await admin.storage.from("prefile-documents").upload(path0,bytes,{contentType:mime,upsert:false}));
    const r=await admin.rpc("prefile_record_upload",{p_actor:u.user_id,p_type:docType,p_name:name,p_path:path0,p_mime:mime,p_size:bytes.length,p_hash:digest});
    if(r.error){await admin.storage.from("prefile-documents").remove([path0]);ok(r);}
