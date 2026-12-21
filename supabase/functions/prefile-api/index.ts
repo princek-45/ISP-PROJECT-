@@ -206,7 +206,13 @@ Deno.serve(async(req:Request)=>{
     const isStaff=name===who.username+" staff report.pdf";
     const isCustomer=name===who.username+" report.pdf";
     if(!ctx.c||isStaff&&(!roleStaff(u)||!ctx.run)||isCustomer&&!(ctx.st.c2||ctx.st.denied?.check===2)||!isCustomer&&!isStaff)fail(404,"Report not found.");
-    return new Response(await pdfFor(who,ctx,isStaff),{headers:{...cors,"Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"prefile-report.pdf\""}});
+    const bytes=await pdfFor(who,ctx,isStaff);
+    // shortcut: the copy is saved when a report is opened (not when a decision is made), so the bucket holds the last one opened; a failed save never blocks the download
+    try{const audience=isStaff?"staff":"customer",rp=ctx.c.case_id+"/"+audience+"-report.pdf";
+     ok(await admin.storage.from("prefile-reports").upload(rp,bytes,{contentType:"application/pdf",upsert:true}));
+     ok(await admin.from("reports").update({report_path:rp}).eq("case_id",ctx.c.case_id).eq("audience",audience));
+    }catch(e){console.error("Report copy not saved",e instanceof Error?e.message:e);}
+    return new Response(bytes,{headers:{...cors,"Content-Type":"application/pdf","Content-Disposition":"inline; filename=\"prefile-report.pdf\""}});
    }
    fail(404,"File not found.");
   }
