@@ -106,3 +106,13 @@ test("the report PDF is drawn with the tag, coloured box and tables (skipped whe
   const bytes = await renderPdf(lib as any, staffLines("PF-1", "u", r, [{ label: "Loan", file: null, required: true }], [], "2026-12-20"));
   assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
 });
+
+test("OCR fills only the blank pages of a scanned PDF, and refuses an answer with the wrong number of pages", async () => {
+  const { fillBlankPages } = await import("../functions/prefile-api/ocr.ts");
+  const answer = (pages: string[]) => (async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(pages) }] } }] }), { status: 200 })) as typeof fetch;
+  assert.deepEqual(await fillBlankPages(["typed page", "  "], new Uint8Array([1]), "k", answer(["ignored", "scanned page"])), ["typed page", "scanned page"]);
+  assert.deepEqual(await fillBlankPages(["a", "b"], new Uint8Array([1]), undefined), ["a", "b"]); // nothing blank: no call, no key needed
+  await assert.rejects(fillBlankPages(["", ""], new Uint8Array([1]), "k", answer(["only one"])), /unusable/);
+  await assert.rejects(fillBlankPages([""], new Uint8Array([1]), undefined), /not possible/);
+  await assert.rejects(fillBlankPages(Array(11).fill(""), new Uint8Array([1]), "k", answer([])), /not possible/);
+});
