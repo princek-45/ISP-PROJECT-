@@ -58,6 +58,7 @@
   }
   @media(prefers-reduced-motion:reduce){body{animation:none}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <nav><div class="wrap">
@@ -65,7 +66,7 @@
     <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div>Pre<span>File</span></div>
   </a>
-  <a class="back" href="index.html#team">&larr; Home</a>
+  <a class="back" href="index.html">&larr; Home</a>
 </div></nav>
 
 <main class="wrap">
@@ -82,10 +83,10 @@
     <div class="node human"><div class="n">Person · Check 1</div><h3>Officer checks the documents</h3><p>Approves them, or sends a wrong file back to the customer. The agents read only after approval.</p></div>
     <div class="node"><div class="n">Agent 2</div><h3>Routing</h3><p>Decides whether the case can be filed under Section 7, then hands the right files to the next two agents.</p></div>
     <div class="pair">
-      <div class="node"><div class="n">Agent 3</div><h3>Consistency</h3><p>Finds names, amounts and dates that disagree, a wrong bench, or an amount below the minimum. Capital letters and extra spaces are not a difference.</p></div>
+      <div class="node"><div class="n">Agent 3</div><h3>Consistency</h3><p>Finds names, amounts and dates that disagree, a wrong bench, or an amount below the minimum. Capital letters and extra spaces do not count as differences.</p></div>
       <div class="node"><div class="n">Agent 4</div><h3>Limitation</h3><p>Works out the time limit from the dates in the documents.</p></div>
     </div>
-    <div class="node"><div class="n">Agent 5</div><h3>Report</h3><p>Gives one clear answer: can be filed or cannot be filed, and why, in plain words.</p></div>
+    <div class="node"><div class="n">Agent 5</div><h3>Report</h3><p>Gives one clear answer: the case can be filed or cannot be filed, and why, in plain words.</p></div>
     <div class="node human"><div class="n">Person · Check 2</div><h3>Legal officer decides</h3><p>Approves, overrides a problem with a written reason, or denies the case.</p></div>
     <div class="node human"><div class="n">Person · Check 3</div><h3>Signatory files</h3><p>An authorised signatory files the case. PreFile never does.</p></div>
   </div>

@@ -41,6 +41,7 @@
   @media(max-width:700px){.two{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){body{animation:none}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <nav><div class="wrap">
@@ -48,7 +49,7 @@
     <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div>Pre<span>File</span></div>
   </a>
-  <a class="back" href="index.html#team">&larr; All agents</a>
+  <a class="back" href="meet-agents.html">&larr; All agents</a>
 </div></nav>
 
 <main class="wrap">
@@ -58,16 +59,12 @@
     <p class="lead">Compares the documents and finds gaps and contradictions, such as two different claim amounts.</p>
   </header>
 
-  <div class="player">
-    <video id="v" src="consistency.mp4" muted loop playsinline controls preload="metadata" aria-label="Animation: the Consistency robot compares two documents and flags amounts that do not match"></video>
-  </div>
-
   <h2>How it works</h2>
   <ol class="steps">
     <li><b>Reads the files Routing sends</b><span>It reads inside every document itself. Each name, date and amount it uses must come with a quote from the page.</span></li>
     <li><b>Compares across documents</b><span>The company name, the amount owed and the Date of Default are lined up in every document that states them. Capital letters and extra spaces in names do not count.</span></li>
     <li><b>Flags what disagrees</b><span>If two documents give different values, the case is stopped and the report says which document is different, in plain words.</span></li>
-    <li><b>Checks the amount and the bench</b><span>The amount owed must reach the minimum, and the bench the Bank names must match the company's registered office.</span></li>
+    <li><b>Checks the amount and the bench</b><span>The amount owed must reach the minimum, and the bench the bank names must match the company's registered office.</span></li>
   </ol>
 
   <h2>What it solves, and what it leaves alone</h2>
@@ -76,15 +73,10 @@
     <div class="card no"><h3>Does not</h3><p>Decide which figure is right. The bank confirms it, and the legal officer records the answer or overrides it, with a reason, at Check 2.</p></div>
   </div>
 
-  <div class="cta"><a class="btn" href="index.html#team">Back to all agents</a></div>
+  <div class="cta"><a class="btn" href="meet-agents.html">Back to all agents</a></div>
 </main>
 
 <footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files.</div></footer>
 
-<script>
-// Autoplay the animation unless the visitor asked for reduced motion; the controls stay either way.
-const v=document.getElementById("v");
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)v.play().catch(()=>{});
-</script>
 </body>
 </html>

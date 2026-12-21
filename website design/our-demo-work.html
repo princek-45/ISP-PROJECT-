@@ -45,6 +45,7 @@
   @media(max-width:760px){.two{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){body{animation:none}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <nav><div class="wrap">
@@ -52,7 +53,7 @@
     <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div>Pre<span>File</span></div>
   </a>
-  <a class="back" href="index.html#team">&larr; Home</a>
+  <a class="back" href="index.html">&larr; Home</a>
 </div></nav>
 
 <main class="wrap">
@@ -98,7 +99,7 @@
   <ul class="list warn">
     <li><b>The AI reader varies between runs.</b> On the same case it can word a fact differently, or skip one document's fact, so a planted typo is sometimes missed. This is why people check and decide.</li>
     <li><b>The rule-based scores are old.</b> About 62% of facts were read correctly and about 40% of quotes matched. Documents worded in ways that reader was not written for were the main gap.</li>
-    <li><b>The NPA date is our biggest gap.</b> The reader did not pick it up in the 9 cases that contain it. When a critical fact is missing, it is shown as UNKNOWN and the case cannot be filed until a person fixes it, rather than guessed.</li>
+    <li><b>The NPA date is our biggest gap.</b> The reader did not pick it up in the nine cases that contain it. When a critical fact is missing, it is shown as UNKNOWN and the case cannot be filed until a person fixes it, rather than guessed.</li>
     <li><b>Conflicts are not always caught at the reading step.</b> In the case with two different claim amounts, the reader found one of them.</li>
     <li><b>The AI reader is not scored yet.</b> The numbers above are for the rule-based reader. We will share the AI reader's accuracy once we have measured it on the ten cases.</li>
     <li><b>Scanned reading is basic on the live site.</b> A scanned PDF page is read by the AI, so a misread number is caught only by the quote check. Scans over 10 pages and image files are reported as unreadable. On our computers, Windows OCR is used instead.</li>
@@ -114,7 +115,7 @@
     <li><b>Every fact needs proof.</b> A fact is kept only if the quote it cites supports its value.</li>
     <li><b>Synthetic data only.</b> The site asks visitors never to enter real account details.</li>
     <li><b>Documents go to an AI reader.</b> The text of uploaded documents is sent to Google Gemini to be read, so use synthetic files only. Passwords are stored scrambled, and an account locks for five minutes after five wrong tries.</li>
-    <li><b>Upload limits.</b> Only PDFs are read. On the live site, up to 4 MB per file and 12 MB in all.</li>
+    <li><b>Upload limits.</b> Only PDFs are read. On the live site, each file can be up to 4 MB, and all files together up to 12 MB.</li>
   </ul>
 
   <div class="disc"><b>Not financial or legal advice.</b> PreFile is a student project (Group 2, ISP 2026). Its results are checks for a person to review. They do not tell anyone what to do or whether to file a case.</div>

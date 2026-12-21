@@ -41,6 +41,7 @@
   @media(max-width:700px){.two{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){body{animation:none}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <nav><div class="wrap">
@@ -48,7 +49,7 @@
     <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div>Pre<span>File</span></div>
   </a>
-  <a class="back" href="index.html#team">&larr; All agents</a>
+  <a class="back" href="meet-agents.html">&larr; All agents</a>
 </div></nav>
 
 <main class="wrap">
@@ -57,10 +58,6 @@
     <h1>Report</h1>
     <p class="lead">Gives one clear answer: the case can be filed or cannot be filed, and why, in plain words.</p>
   </header>
-
-  <div class="player">
-    <video id="v" src="report.mp4" muted loop playsinline controls preload="metadata" aria-label="Animation: the Report robot collects results from the other agents and arranges them into one checklist"></video>
-  </div>
 
   <h2>How it works</h2>
   <ol class="steps">
@@ -72,19 +69,14 @@
 
   <h2>What it solves, and what it leaves alone</h2>
   <div class="two">
-    <div class="card"><h3>Solves</h3><p>Checking spread over five or more files. A person gets one page instead of piecing results together by hand.</p></div>
+    <div class="card"><h3>Solves</h3><p>Checks that are spread over five or more files. A person gets one page instead of piecing results together by hand.</p></div>
     <div class="card no"><h3>Does not</h3><p>Add facts or decide anything. It only collects what the other agents found. People decide and file.</p></div>
   </div>
 
-  <div class="cta"><a class="btn" href="index.html#team">Back to all agents</a></div>
+  <div class="cta"><a class="btn" href="meet-agents.html">Back to all agents</a></div>
 </main>
 
 <footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files.</div></footer>
 
-<script>
-// Autoplay the animation unless the visitor asked for reduced motion; the controls stay either way.
-const v=document.getElementById("v");
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)v.play().catch(()=>{});
-</script>
 </body>
 </html>

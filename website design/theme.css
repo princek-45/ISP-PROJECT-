@@ -1,0 +1,139 @@
+/* PreFile, new look. Loaded last on every page, so it re-colours the shared parts of each page.
+   Reference: how.studio (warm cream paper, soft blurred pastel colour, small monospace labels, pill buttons, light large headings).
+   No web fonts and no outside requests: system fonts only, so everything stays on this computer. */
+:root{
+  --bg:#f9f8f2;--bg2:#f2f1e8;--paper:#fffefa;--text:#262622;--muted:#6a6a60;--line:rgba(38,38,34,.13);--card:rgba(255,255,250,.72);
+  --amber:#4f6a08;      /* accent used as text: olive green, readable on cream */
+  --lime:#e4ffa6;       /* accent used as a fill: buttons, highlights */
+  --mint:#d4efdc;--mauve:#e6d9e4;--sand:#e8e2d2;
+  --green:#1d8a52;--red:#b8402f;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif;font-weight:400}
+
+/* soft blurred colour behind everything, drifting very slowly */
+body:before{background:
+  radial-gradient(520px 420px at 8% 4%,rgba(228,255,166,.4),transparent 65%),
+  radial-gradient(620px 460px at 96% 2%,rgba(214,206,182,.8),transparent 70%),
+  radial-gradient(560px 420px at 50% 55%,rgba(212,239,220,.5),transparent 70%),
+  radial-gradient(640px 460px at 4% 96%,rgba(205,205,196,.7),transparent 70%),
+  radial-gradient(520px 420px at 94% 92%,rgba(230,217,228,.7),transparent 70%),var(--bg)!important;
+  background-size:auto!important;animation:none}
+@keyframes drift{from{background-position:0 0,100% 0,50% 50%,0 100%,100% 100%,0 0}to{background-position:12% 8%,88% 10%,40% 60%,10% 88%,90% 84%,0 0}}
+
+/* top bar: monospace links, lime pill */
+nav,header.top{background:rgba(249,248,242,.8)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(16px)}
+.logo{font-weight:600;letter-spacing:-.03em;color:var(--text)}
+.logo span{color:var(--amber)}
+.logo svg{filter:none!important}
+.logo svg rect{fill:#262622}.logo svg path{stroke:var(--lime)}
+nav .links,.back,nav.tabs a,.who,.role,.avatar{font-family:var(--mono)}
+nav .links{font-size:13px;color:var(--text)}
+nav .links a:hover{color:var(--amber)}
+.back{font-size:13px;color:var(--text)}.back:hover{color:var(--amber)}
+nav.tabs a{font-size:13px;color:var(--muted)}nav.tabs a[aria-current=page]{color:var(--text);border-color:var(--text)}
+.strip{background:rgba(255,255,250,.55)!important;color:var(--muted)}.strip b{color:var(--text)}
+
+/* type */
+h1,h2,h3{font-weight:400;color:var(--text)}
+h1{letter-spacing:-.045em}h2{letter-spacing:-.035em}
+h1 em{font-style:italic;background:none!important;-webkit-text-fill-color:currentColor;color:var(--amber)!important}
+.eyebrow,.clabel,.label,.node .n,.tip .role{font-family:var(--mono);font-weight:500;color:var(--amber);letter-spacing:.08em}
+.lead,.sub,.lede{color:var(--muted)}
+
+/* buttons: lime pill, ink text; ghost = outlined pill */
+.btn,.go,.btn.amber{background:var(--lime)!important;color:#262622!important;border:1px solid rgba(38,38,34,.18)!important;border-radius:999px!important;
+  font-family:var(--mono);font-weight:500!important;font-size:14px!important;box-shadow:none!important;letter-spacing:.01em}
+.btn:hover,.go:hover{background:#d6f58a!important;filter:none!important;transform:none!important}
+.btn.ghost,.btn:not(.amber):not(.green).sm:not(.amber){background:transparent}
+.btn.ghost{background:transparent!important;border:1px solid var(--text)!important;color:var(--text)!important}
+.btn.ghost:hover{background:var(--text)!important;color:var(--bg)!important}
+.btn.green{background:#c6ebd2!important;color:#12391f!important}
+.btn.sm{padding:8px 18px}
+.btn[disabled]{opacity:.45}
+a{text-decoration-color:rgba(79,106,8,.5)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,video:focus-visible,.hot:focus-visible{outline:3px solid var(--text)!important;outline-offset:3px}
+
+/* surfaces: paper cards, thin lines, no heavy glow */
+.card,.node,.steps li,.cbox,.stat,.note,.drop,.source,.cases button,.evidence{background:var(--card)!important;border:1px solid var(--line)!important;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -26px rgba(60,60,40,.35)!important;color:var(--text)}
+.card{border-radius:22px;background:rgba(255,255,250,.78)!important}
+.card:hover{border-color:rgba(38,38,34,.32)!important;box-shadow:0 1px 0 #fff inset,0 28px 50px -26px rgba(60,60,40,.45)!important}
+.card:after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(228,255,166,.55),transparent 65%)!important}
+.node.human,.card.g{background:rgba(212,239,220,.7)!important;border-color:rgba(29,138,82,.4)!important}
+.node.human .n{color:var(--green)}
+.card p,.node p,.steps span,.small,.gloss{color:var(--muted)}
+.problem .card h3,.card.no h3,.r{color:var(--red)!important}
+.g{color:var(--green)}
+.tick,.num,.steps li:before,.av{background:var(--lime)!important;color:#262622!important;border:1px solid rgba(38,38,34,.15)}
+.final{background:linear-gradient(135deg,rgba(228,255,166,.7),rgba(212,239,220,.7) 50%,rgba(230,217,228,.7))!important;border:1px solid var(--line)!important}
+.cbox a{color:var(--text)}
+.pill,.facts span{background:rgba(255,255,250,.7)!important;border:1px solid var(--line)!important;color:var(--muted);font-family:var(--mono);font-size:12px}
+.facts b{color:var(--text)}.facts .syn{color:var(--green);border-color:rgba(29,138,82,.35)!important}
+.pill i{background:var(--green);box-shadow:0 0 0 4px rgba(29,138,82,.15)}
+
+/* status chips */
+.st,.chip{font-family:var(--mono);font-weight:500;letter-spacing:.02em}
+.st.built,.chip.READY,.chip.green{background:rgba(29,138,82,.14)!important;color:#15673c!important}
+.chip.WARNING,.chip.amber,.chip.OVERRIDDEN{background:rgba(180,130,20,.16)!important;color:#7a5200!important}
+.chip.BLOCKER,.chip.red{background:rgba(184,64,47,.14)!important;color:#8f2a1b!important}
+.chip{background:rgba(38,38,34,.08);color:var(--muted)}
+.chip.run{background:rgba(180,130,20,.14)!important;color:#7a5200!important}
+
+/* film frame */
+.stage,.player{border:1px solid var(--line)!important;border-radius:28px!important;box-shadow:0 40px 80px -40px rgba(50,50,30,.55)!important}
+.stage{box-shadow:calc(var(--ry,0deg)*-4) calc(40px + var(--rx,0deg)*3) 90px -40px rgba(50,50,30,.6)!important}
+.hot:hover,.hot:focus-visible,.hot.on{background:rgba(228,255,166,.14)!important;border-color:rgba(228,255,166,.95)!important;box-shadow:0 18px 40px rgba(0,0,0,.35)!important}
+.hot.man:hover,.hot.man.on{background:rgba(212,239,220,.18)!important;border-color:rgba(212,239,220,.95)!important}
+.hint,.vctl{font-family:var(--mono);font-size:12px!important;background:rgba(249,248,242,.88)!important;color:#262622!important;border:1px solid var(--line)!important}
+.tip{background:rgba(249,248,242,.96)!important;border:1px solid var(--line)!important;color:var(--text)}
+.tip p{color:var(--muted)!important}.tip .solves{color:var(--red)!important;background:rgba(184,64,47,.1)!important}
+.tip .role{color:var(--amber)}
+.fade{background:var(--bg)!important}
+.zoomer.go{filter:brightness(.8)!important}
+
+/* forms, tables and the portals */
+input,select,textarea{background:rgba(255,255,250,.9)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:14px}
+input::placeholder,textarea::placeholder{color:#9a9a8e}
+.seg{background:rgba(38,38,34,.06)!important;border:1px solid var(--line)!important;border-radius:999px!important}
+.seg button{color:var(--muted)!important;font-family:var(--mono);border-radius:999px!important}
+.seg button[aria-pressed=true]{background:var(--lime)!important;color:#262622!important;box-shadow:inset 0 0 0 1px rgba(38,38,34,.2)!important}
+.alert,.alert.show,.err{color:var(--red)!important}
+.alert{background:rgba(184,64,47,.08)!important;border-color:rgba(184,64,47,.35)!important}
+.safe{color:#15673c!important;background:rgba(212,239,220,.7)!important;border-color:rgba(29,138,82,.3)!important}
+.toggle,.field a{color:var(--amber)!important}
+.help,.sub{color:var(--muted)}
+th{color:var(--amber)!important;font-family:var(--mono);font-weight:500;letter-spacing:.06em}
+td,.list li,.facts>div,.rows>div,.log li{border-color:var(--line)!important}
+tr.click:hover td{background:rgba(228,255,166,.25)}
+.step{border-color:var(--line)!important}.step.now{background:rgba(228,255,166,.45)!important}
+.step i{background:rgba(38,38,34,.1)!important;color:var(--text)!important}
+.step.done i{background:#c6ebd2!important;color:#12391f!important}.step.now i{background:var(--lime)!important;color:#262622!important;box-shadow:0 0 0 1px rgba(38,38,34,.25)}
+.step.bad{background:rgba(184,64,47,.1)!important}.step.bad i{background:var(--red)!important;color:#fff!important}
+.steps{background:var(--card)!important;border-color:var(--line)!important}
+.note.green{background:rgba(212,239,220,.75)!important;border-color:rgba(29,138,82,.4)!important}.note.green b{color:#15673c}
+.note.red{background:rgba(230,190,182,.4)!important;border-color:rgba(184,64,47,.45)!important}.note.red b{color:var(--red)}
+.note.amber{background:rgba(228,255,166,.5)!important;border-color:rgba(79,106,8,.4)!important}.note.amber b{color:var(--amber)}
+.note span{color:var(--muted)}
+.role{background:rgba(228,255,166,.8);color:#3c5004}.role.cust{background:rgba(212,239,220,.9);color:#15673c}
+.avatar{background:var(--text);color:var(--lime)}
+.drop{border:2px dashed rgba(79,106,8,.55)!important}.drop.over{background:rgba(228,255,166,.5)!important}
+.cases button.sel{border-color:var(--text)!important;background:rgba(228,255,166,.55)!important}
+mark{background:var(--lime);color:#262622;box-shadow:0 0 0 1px rgba(79,106,8,.3)}
+.list .ok{color:var(--green)}.list .no{color:var(--red)}
+.spin{border-color:rgba(38,38,34,.15);border-top-color:var(--text)}
+footer{border-color:var(--line)!important;color:var(--muted);font-family:var(--mono);font-size:12px}
+.tip .role{background:none!important;padding:0!important;color:var(--amber)!important}
+
+/* smooth page changes: the browser cross-fades the old page into the new one, and each page eases in */
+body{animation:pagein .5s ease-out both}
+
+@keyframes pagein{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body,body:before{animation:none!important}}
+
+/* the lime-pill rule above also matches class "go", which the fade overlay and the orbiting cards use: that was the full-screen lime ellipse */
+.fade.go{background:var(--bg)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.pg.go{background:rgba(255,255,255,.94)!important;border:1px solid rgba(38,38,34,.16)!important;border-radius:16px!important;font:inherit!important;color:var(--text)!important}
+
+/* every button in the top bar looks the same: lime pill */
+nav .btn,nav .btn.ghost{background:var(--lime)!important;color:#262622!important;border:1px solid rgba(38,38,34,.18)!important}
+nav .btn:hover,nav .btn.ghost:hover{background:#d6f58a!important;color:#262622!important}

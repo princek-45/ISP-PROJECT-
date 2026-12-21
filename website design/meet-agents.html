@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet our agents | PreFile</title>
+<meta name="description" content="Meet the five PreFile agents. They orbit the IBC law book: drag to spin, click one to see how it works.">
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-size:18px;line-height:1.6;overflow:hidden;height:100vh;background:#fff}
+  body:before{display:none}
+  a{color:inherit}
+  nav{position:relative;z-index:30}
+  nav .wrap{max-width:1240px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:36px;height:64px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-size:22px;text-decoration:none}
+  nav .links{display:flex;gap:28px;margin-left:auto}
+  nav .links a{text-decoration:none}
+  .btn{display:inline-block;padding:13px 26px;text-decoration:none}
+  /* the scene: law book in the middle, pages orbit it */
+  .scene{position:relative;height:calc(100vh - 64px);min-height:520px;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .scene.drag{cursor:grabbing}
+  .head{position:absolute;top:10px;left:0;right:0;text-align:center;z-index:5;pointer-events:none}
+  .head .eyebrow{font-size:12px;}
+  .head h1{font-size:clamp(26px,3.6vw,46px);font-weight:300;line-height:1.1;margin-top:4px}
+  .book{position:absolute;left:50%;top:52%;height:min(84%,760px,85vw);aspect-ratio:16/9;transform:translate(-50%,-50%);z-index:2;pointer-events:none;
+    -webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 100%);mask-image:radial-gradient(closest-side,#000 62%,transparent 100%)}
+  .book video,.book img{width:100%;height:100%;object-fit:cover;display:block}
+  .pg{position:absolute;left:50%;top:52%;width:var(--w);margin-left:calc(var(--w) / -2);margin-top:-62px;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.94);border:1px solid rgba(38,38,34,.16);border-radius:16px;padding:14px 16px;color:var(--text);font:inherit;
+    box-shadow:0 14px 40px rgba(40,40,20,.14);will-change:transform;backdrop-filter:blur(6px)}
+  .pg:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
+  .pg .n{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.08em;}
+  .pg b{display:block;font-weight:400;font-size:21px;line-height:1.15;margin:2px 0 4px}
+  .pg span.l{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+  .pg:hover,.pg:focus-visible{border-color:var(--text);outline:none}
+  .pg{transition:opacity .35s}.pg.go{transition:opacity .35s}
+  .info{position:absolute;left:50%;bottom:54px;transform:translate(-50%,8px);width:min(560px,90%);z-index:40;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:18px;padding:16px 20px;box-shadow:0 20px 60px rgba(40,40,20,.2);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+  .info.show{opacity:1;transform:translate(-50%,0)}
+  .info h3{font-size:24px;font-weight:400;margin:2px 0 6px}
+  .info p{font-size:15px;line-height:1.5;color:var(--muted)}
+  .info .solves{display:inline-block;font-size:13px;border-radius:8px;padding:3px 10px;margin-bottom:8px;color:var(--red);background:rgba(184,64,47,.1)}
+  .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 16px;background:rgba(255,255,255,.9);pointer-events:none;max-width:92%;text-align:center}
+  .fade{position:fixed;inset:0;z-index:100;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+  .fade.go{opacity:1;pointer-events:auto}
+  @media(max-width:900px){nav .links{display:none}nav .btn{margin-left:auto}nav .wrap{padding:0 20px}.info{bottom:48px}}
+  @media(prefers-reduced-motion:reduce){.pg.go,.fade,.info{transition:none}}
+</style>
+<link rel="stylesheet" href="theme.css">
+<style>body{background:#fff!important}body:before{display:none!important}</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="index.html" data-go aria-label="PreFile home">
+    <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#262622"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#e4ffa6" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>Pre<span>File</span></div>
+  </a>
+  <div class="links"><a href="how-it-works.html" data-go>How it works</a><a href="our-demo-work.html" data-go>Our demo work</a><a href="about.html" data-go>About</a></div>
+  <a class="btn ghost sm" href="index.html" data-go>&larr; Home</a>
+</div></nav>
+
+<main class="scene" id="scene">
+  <div class="head"><div class="eyebrow">Meet our agents</div><h1>Five agents. <em>One</em> careful team.</h1></div>
+  <div class="book"><video id="vid" src="law-book.mp4" poster="law-book.webp" autoplay muted loop playsinline preload="auto" aria-label="The IBC law book, floating"></video></div>
+  <div class="info" id="info" role="status" aria-live="polite"></div>
+  <div class="hint">Drag to spin &middot; hover to read &middot; click a page to open it</div>
+</main>
+<div class="fade" id="fade"></div>
+
+<script>
+const WHO=[
+ {c:"#e4ffa6",page:"agent-intake.html",role:"Agent 1",name:"Intake",line:"Checks every document is there.",solves:"Missing documents",text:"Checks that every document is there. It does not read inside the files. A missing document stops the case before it goes any further."},
+ {c:"#d4efdc",page:"agent-routing.html",role:"Agent 2",name:"Routing",line:"Decides if it fits Section 7.",solves:"Case not fileable under Section 7",text:"Reads the case and decides whether it can be filed under Section 7. If yes, it hands the right files to the Consistency and Limitation agents."},
+ {c:"#e6d9e4",page:"agent-consistency.html",role:"Agent 3",name:"Consistency",line:"Finds names, amounts and dates that disagree.",solves:"Amounts that disagree",text:"Reads every document and finds mistakes: names, amounts or dates that do not match, a wrong bench, or an amount below the minimum."},
+ {c:"#e8d9b0",page:"agent-limitation.html",role:"Agent 4",name:"Limitation",line:"Works out the time limit from the dates.",solves:"Claims filed out of time",text:"Works out the time limit from the dates in the documents, in plain tested code. The model only reads text."},
+ {c:"#c9d98a",page:"agent-report.html",role:"Agent 5",name:"Report",line:"One clear answer, in plain words.",solves:"Checks spread over five or more files",text:"Gives one clear answer: the case can be filed or cannot be filed, and why, in plain words. People still decide and file."},
+ {c:"#262622",page:"agent-humans.html",role:"The humans",name:"Officers check and decide",line:"People check, approve and file.",solves:"",text:"Check 1: the officer checks the documents are the right ones, then the agents read them. Check 2: the legal officer approves, overrides with a reason, or denies. Check 3: an authorised signatory files. PreFile never files."}
+];
+const scene=document.getElementById("scene"),info=document.getElementById("info"),fade=document.getElementById("fade");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let theta=0,vel=0,hover=false,dragging=false,moved=0,leaving=false,R=400,CW=200;
+const cards=WHO.map((w,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="pg";b.style.setProperty("--c",w.c);
+  b.innerHTML='<div class="n">'+esc(w.role)+'</div><b>'+esc(w.name==="Officers check and decide"?"Officers":w.name)+'</b><span class="l">'+esc(w.line)+'</span>';
+  b.setAttribute("aria-label",w.name+": "+w.text);
+  b.addEventListener("mouseenter",()=>{hover=true;show(i)});b.addEventListener("mouseleave",()=>{hover=false;hide()});
+  b.addEventListener("focus",()=>show(i));b.addEventListener("blur",hide);
+  b.addEventListener("click",()=>{if(moved>6)return;open(i)});
+  scene.appendChild(b);return b;
+});
+function show(i){const w=WHO[i];info.innerHTML='<div class="eyebrow">'+esc(w.role)+'</div><h3>'+esc(w.name)+'</h3>'+(w.solves?'<div class="solves">Solves: '+esc(w.solves)+'</div>':'')+'<p>'+esc(w.text)+'</p>';info.classList.add("show")}
+function hide(){info.classList.remove("show")}
+function open(i){
+  const w=WHO[i];if(reduce){location.href=w.page;return}
+  leaving=true;hide();const c=cards[i];c.classList.add("go");c.style.zIndex=60;
+  cards.forEach(k=>{if(k!==c)k.style.opacity=0});c.style.opacity=0;
+  fade.classList.add("go");setTimeout(()=>{location.href=w.page},450);
+}
+function size(){const w=scene.clientWidth,h=scene.clientHeight;CW=w<700?150:200;R=Math.min(w*0.42,520);cards.forEach(c=>c.style.setProperty("--w",CW+"px"))}
+function layout(){
+  const h=scene.clientHeight,ry=h*0.17;
+  cards.forEach((c,i)=>{
+    if(leaving&&c.classList.contains("go"))return;
+    const a=theta+i*2*Math.PI/cards.length,x=Math.sin(a)*R,z=Math.cos(a);   // z: 1 front, -1 back
+    const s=0.72+0.28*(z+1)/2,y=z*ry;
+    c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) scale("+s.toFixed(3)+")";
+    c.style.zIndex=z>0?4:1;c.style.opacity=(0.55+0.45*(z+1)/2).toFixed(2);
+    c.style.filter=z>0?"none":"blur("+((1-z)*0.4).toFixed(1)+"px)";
+  });
+}
+let last=performance.now();
+function tick(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(!dragging){theta+=vel*dt;vel*=0.94;if(!hover&&!leaving&&!reduce&&Math.abs(vel)<0.25)theta+=0.22*dt}
+  layout();requestAnimationFrame(tick);
+}
+// drag to spin (mouse, touch or pen)
+let px=0,pt=0;
+scene.addEventListener("pointerdown",e=>{dragging=true;moved=0;px=e.clientX;pt=e.timeStamp;vel=0;scene.classList.add("drag")});
+addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-px,dt=Math.max(1,e.timeStamp-pt);moved+=Math.abs(dx);theta+=dx/R;vel=(dx/R)/(dt/1000);px=e.clientX;pt=e.timeStamp});
+addEventListener("pointerup",()=>{dragging=false;scene.classList.remove("drag");vel=Math.max(-6,Math.min(6,vel));setTimeout(()=>moved=0,0)});
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")vel=-1.6;if(e.key==="ArrowRight")vel=1.6;if(e.key==="Escape")hide()});
+document.querySelectorAll("a[data-go]").forEach(a=>a.addEventListener("click",e=>{
+  if(reduce||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();fade.classList.add("go");setTimeout(()=>{location.href=a.href},400);
+}));
+addEventListener("pageshow",e=>{if(e.persisted){leaving=false;fade.classList.remove("go");cards.forEach(c=>{c.classList.remove("go");c.style.opacity=1;c.style.zIndex=""})}});
+addEventListener("resize",size);size();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

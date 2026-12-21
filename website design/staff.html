@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Staff workspace | PreFile</title>
 <link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <div id="frame"></div>
@@ -23,7 +24,7 @@
   function fail(e) { var a = document.getElementById("alert"); if (a) { a.textContent = e.message; a.classList.add("show"); a.scrollIntoView({ block: "center" }); } }
   function act(path, body, onfail) { return PF.api(path, body).then(route).catch(function (e) { if (onfail) onfail(); fail(e); }); }
   // a slow agent run: show that it is working, and put the button back with the error if it fails
-  function busy(btn, path, body) { var t = btn.textContent; btn.disabled = true; btn.textContent = "Agents are reading the documents... up to a minute"; act(path, body, function () { btn.disabled = false; btn.textContent = t; }); }
+  function busy(btn, path, body) { var t = btn.textContent; btn.disabled = true; btn.textContent = "Agents are reading the documents. This can take up to a minute."; act(path, body, function () { btn.disabled = false; btn.textContent = t; }); }
   function main(node) { PF.put(document.getElementById("main"), node); }
   function dt(e) { return new Date(e * 1000).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }); }
 
