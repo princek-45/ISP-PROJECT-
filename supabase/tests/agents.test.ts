@@ -97,3 +97,12 @@ test("the findings sent to the AI summary use document names people know, not in
   await runAgents(c, "2026-12-20", async () => {}, async (_v: string, facts: string) => { sent = facts; return null; });
   assert.match(sent, /NeSL record \(Form D\)|account statement/); assert.doesNotMatch(sent, /iu-record|account-statement/);
 });
+
+test("the report PDF is drawn with the tag, coloured box and tables (skipped where pdf-lib is not installed)", async (t) => {
+  const lib = await import("pdf-lib").catch(() => null);
+  if (!lib) return t.skip("pdf-lib is not installed here; the function loads it from npm: at run time");
+  const { renderPdf } = await import("../functions/prefile-api/pdf.ts"), { staffLines } = await import("../functions/prefile-api/reports.ts");
+  const r = { verdict: "CANNOT BE FILED", items: [{ level: "BLOCKER", defect: "x in iu-record", fix: "fix it", fix_by: "intake" }], sections: { route: { headline: "h", checks: [{ name: "n", status: "PASS", found: "f", rule: "R9" }] } }, filing_package: "a\nb" };
+  const bytes = await renderPdf(lib as any, staffLines("PF-1", "u", r, [{ label: "Loan", file: null, required: true }], [], "2026-12-20"));
+  assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
+});

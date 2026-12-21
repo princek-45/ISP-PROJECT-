@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 import { PDFDocument, StandardFonts, rgb } from "npm:pdf-lib@1.17.1";
 import { analyze, slots } from "./analyze.ts";
 import { customerLines, problemsOf, staffLines, type Line } from "./reports.ts";
+import { renderPdf } from "./pdf.ts";
 const URL0 = Deno.env.get("SUPABASE_URL")!;
 const keySet=(name:string)=>{try{return JSON.parse(Deno.env.get(name)||"{}").default}catch{return null}};
 const PUBLIC=keySet("SUPABASE_PUBLISHABLE_KEYS")||Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -77,19 +78,13 @@ function customerView(owner:any,ctx:any){
  return {case_no:c?fmtCase(c):null,stage,updated:epoch(c?.updated_on),docs:docs.slice(0,5),extras:docs.slice(5),report:rep,banner,denied_at:d?.check||null,reupload:d?.reupload||[],outputs:st.c2||d?.check===2?[owner.username+" report.pdf"]:[]};
 }
 async function pdfFor(owner:any,ctx:any,staff:boolean){
- const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);let page:any,y=0;
- const size:Record<string,number>={h1:18,h2:13,p:10.5,b:10.5,small:9};
- const wrap=(s:string,f:any,sz:number)=>{const out:string[]=[];let cur="";for(const w of s.split(" ")){const t=cur?cur+" "+w:w;if(cur&&f.widthOfTextAtSize(t,sz)>507){out.push(cur);cur=w;}else cur=t;}out.push(cur);return out;};
- const put=([kind,text]:Line)=>{const sz=size[kind],f=kind==="p"||kind==="small"?font:bold,s=String(text??"").replace(/[^\x20-\x7E]/g," ").trim();if(kind==="h1"||kind==="h2")y-=8;
-  for(const l of wrap(s,f,sz)){if(!page||y<60){page=pdf.addPage([595,842]);y=790;}page.drawText(l||" ",{x:44,y,font:f,size:sz,color:kind==="h2"?rgb(0.14,0.34,0.84):rgb(0.13,0.19,0.27)});y-=sz+5;}};
  const st=ctx.st,today=new Date().toISOString().slice(0,10),r=ctx.run?.results||{};
  let lines:Line[];
  if(staff){
   const decisions=[...(st.c1?["Check 1: approved by "+st.c1.by+"."]:[]),...(st.c2?["Check 2: "+st.c2.mode+" by "+st.c2.by+"."+(st.c2.reason?" Reason: "+st.c2.reason:"")]:[]),...(st.denied?["Denied at Check "+st.denied.check+" by "+st.denied.by+". Reason: "+st.denied.reason]:[])];
   lines=staffLines(fmtCase(ctx.c),owner.name,{...r,items:r.items||[]},slots.map(([k,l],i)=>({label:l,file:ctx.files.find((f:any)=>f.doc_type===k)?.file_name||null,required:i<5})),decisions,today);
  }else{const v=customerView(owner,ctx).report;lines=customerLines(fmtCase(ctx.c),{state:v?.state==="stopped"?"stopped":"ready",files:v?.files,problems:v?.problems,reason:v?.reason,reupload:v?.reupload},today);}
- lines.forEach(put);
- return await pdf.save();
+ return await renderPdf({PDFDocument,StandardFonts,rgb},lines);
 }
 async function analyzeOrFail(ctx:any){
  try{return await analyze(admin,ctx.files);}catch(e){const m=e instanceof Error?e.message:"unknown";console.error("Analysis failed",m);
