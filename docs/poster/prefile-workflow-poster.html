@@ -1,80 +1,311 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreFile: problem and workflow poster</title><style>
-:root{--ink:#1b2333;--mut:#667085;--blue:#2457d6;--green:#17803d;--gbg:#e3f5e9;--amber:#9a6200;--abg:#fff1cf;--red:#b42318;--rbg:#fde4e1}
-*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#0f1522;overflow:hidden}
-#poster{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center;font:18px/1.4 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#f5f7fa;display:flex;flex-direction:column}
-.top{background:var(--ink);color:#fff;padding:22px 56px;display:flex;justify-content:space-between;align-items:center;gap:40px}
-.tag{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#9db4ff;font-weight:700}
-.top h1{font-size:60px;letter-spacing:-.03em;line-height:1.05}.top h1 i{font-style:normal;color:#7da2ff}
-.top p{font-size:20px;color:#d0d8ea;margin-top:2px}
-.rule{display:flex;gap:16px}.rule div{border-radius:14px;padding:12px 22px;font-size:20px;font-weight:700;width:380px}
-.rule small{display:block;font-weight:400;font-size:15px;margin-top:2px}
-.body{flex:1;padding:16px 56px 8px;display:flex;flex-direction:column;gap:12px;min-height:0}
-h2{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
-h2 b{color:var(--blue)}
-.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
-.pc{background:#fff;border:2px solid #f1b8b2;border-radius:14px;padding:14px 18px;height:160px}
-.pc .ic{font-size:30px;line-height:1}.pc h3{font-size:22px;margin:4px 0 2px;color:var(--red)}.pc p{font-size:16px;color:#3b4660;line-height:1.35}
-.pc.cost{background:var(--ink);border-color:var(--ink)}.pc.cost h3{color:#ffd9d4}.pc.cost p{color:#d0d8ea}
-.ag{background:#fff;border:2px solid #dfe5f0;border-radius:14px;padding:12px 16px;position:relative;height:226px}
-.ag .n{position:absolute;top:-2px;right:14px;background:var(--blue);color:#fff;font-weight:800;border-radius:0 0 10px 10px;padding:3px 11px;font-size:15px}
-.ag b{font-size:22px;display:block;margin-bottom:3px}
-.ag .pb{font-size:14px;font-weight:700;color:var(--red);background:var(--rbg);border-radius:8px;padding:4px 9px;margin:4px 0 7px}
-.ag span{font-size:15px;color:#3b4660;display:block;line-height:1.35}
-.ag em{font-style:normal;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;position:absolute;left:16px;bottom:10px}
-.built{background:var(--gbg);color:var(--green)}.plan{background:#eef1f6;color:var(--mut)}
-.diag{flex:1;min-height:0}.diag svg{display:block}
-.key{display:flex;gap:28px;font-size:15px;color:#3b4660;margin-top:4px}.key i{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px}
-.foot{background:var(--ink);color:#d0d8ea;padding:11px 56px;display:flex;justify-content:space-between;font-size:15px}.foot b{color:#fff}
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PreFile poster</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Poppins:wght@700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0b1c4a;--ink:#101a3a;--mut:#4a5578;--red:#d8345f;--blue:#2c58d8;--orange:#ee8a1b;--green:#12a07a;--purple:#8b4fd6;--teal:#0f9d8f;--amber:#f2b01e}
+body{width:1414px;height:2000px;background:#e9edfb;font-family:Lato,"Segoe UI",sans-serif;color:var(--ink);position:relative;overflow:hidden;font-weight:700;font-size:13.12px;line-height:1.35}
+svg{display:block}
+.ic{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* header */
+.hd{position:absolute;left:0;top:0;width:1414px;height:292px;background:linear-gradient(120deg,#091a46 0%,#0e2760 60%,#0b2152 100%)}
+.pill{position:absolute;left:42px;top:28px;height:28px;border:1.5px solid #f2b01e;border-radius:14px;color:#f7c75a;font-size:13.75px;letter-spacing:.22em;padding:0 14px;line-height:31.25px;font-weight:900}
+.grp{position:absolute;left:300px;top:35px;color:#fff;font-size:13.75px;font-weight:700}
+.logo{position:absolute;left:42px;top:69px;width:109px;height:109px;border-radius:26px;background:linear-gradient(145deg,#4b7dff,#2457e6);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.title{position:absolute;left:171px;top:56px;font-family:Poppins,sans-serif;font-weight:800;font-size:104px;line-height:120px;color:#fff;letter-spacing:-.01em}
+.tag{position:absolute;left:42px;top:192px;width:700px;color:#fff;font-size:21.25px;line-height:30px;font-weight:700}
+.hc{position:absolute;left:906px;width:466px;border-radius:18px;display:flex;align-items:center;gap:14px;padding:0 20px;color:#fff}
+.hc .b{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;flex:none}
+.hc h3{font-size:21.25px;font-weight:900}.hc p{font-size:13.75px;font-weight:700;margin-top:3px;color:rgba(255,255,255,.92)}
+.g{top:28px;height:71px;background:linear-gradient(180deg,#22b45f,#0f9a56);box-shadow:0 3px 0 #0b7a43}
+.a{top:124px;height:71px;background:linear-gradient(180deg,#f6b91f,#eba50d);color:#2a1d00;box-shadow:0 3px 0 #b97f00}.a p{color:#4a3500}
+.tri{position:absolute;left:1131px;top:106px;border:7px solid transparent;border-top:9px solid #9db2e8}
+.st{position:absolute;top:209px;width:151px;height:57px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);text-align:center;padding-top:8px}
+.st b{display:block;font-size:23.75px;line-height:25px;font-weight:900}.st span{font-size:12.5px;color:#e4ebff;font-weight:700}
+/* cards */
+.card{position:absolute;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(40,60,130,.09);border-top:4px solid var(--c);padding:16px 20px 14px}
+.card h2{font-size:26.25px;font-weight:900;letter-spacing:.03em;color:var(--c);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;line-height:32.5px}
+.card h2 svg{width:24px;height:24px}
+.lead{font-size:18.12px;font-weight:900;line-height:23.12px;margin-bottom:10px}
+.src{font-size:10.62px;color:#6a7596;font-weight:700;line-height:13.75px}
+.kv{display:flex;gap:16px;padding:9px 0;border-top:1px solid #e3e7f3;font-size:12.5px;line-height:16.25px}
+.kv>b{width:86px;flex:none;font-weight:900}.kv>span{flex:1}
+.o{color:#e07a10}.r{color:#d8345f}
+/* problem */
+.days{background:#fdeaee;border-radius:10px;padding:10px 12px 8px;margin-bottom:8px;position:relative;height:74px}
+.days .t{font-size:10.62px;letter-spacing:.07em;color:#d8345f;font-weight:900}
+.days .l1,.days .l2{position:absolute;left:12px;font-size:12.5px;font-weight:900}
+.days .l1{top:32px}.days .l2{top:55px}
+.days .gb{position:absolute;left:68px;top:31px;width:7px;height:15px;background:#16a05a;border-radius:2px}
+.days .l1 i{position:absolute;left:68px;top:0;font-style:normal;white-space:nowrap}
+.days .rb{position:absolute;left:68px;right:12px;top:53px;height:17px;background:#e0345f;border-radius:4px;color:#fff;text-align:right;padding-right:6px;font-size:13.75px;line-height:21.25px;font-weight:900}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.s{border-radius:10px;padding:8px 10px 6px;height:99px}
+.s b{font-size:42.5px;font-weight:900;line-height:45px;display:block}
+.s b small{font-size:18.75px;font-weight:900}
+.s span{display:block;font-size:11.25px;line-height:14.38px;margin-top:6px}
+.s1{background:#fde9ec;color:#d8345f}.s2{background:#efe6fb;color:#8b4fd6}.s3{background:#fdecd6;color:#ee8a1b}.s4{background:#dff4e7;color:#12a07a}
+.s span{color:var(--ink)}
+.hl{background:#fdecd6;border-left:3px solid #ee9a2d;border-radius:6px;padding:8px 10px;font-size:11.88px;line-height:15.62px;margin:8px 0 8px}
+.hl i{font-style:normal;color:#e07a10}
+/* answer */
+.inp{display:flex;align-items:center;gap:12px;background:#e9efff;border-radius:12px;padding:10px 14px;height:55px}
+.inp h4{font-size:17.5px;font-weight:900;color:#2c58d8}.inp p{font-size:11.25px;margin-top:3px}
+.flow{position:relative;height:402px;margin-top:10px}
+.nd{position:absolute;background:#fff;border:2px solid var(--c);border-radius:10px;padding:9px 11px 8px;width:196px}
+.nd .n{position:absolute;left:8px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-size:15px;font-weight:900;text-align:center;line-height:27.5px}
+.nd h5{font-size:13.75px;font-weight:900;letter-spacing:.04em;color:var(--c);margin-left:30px;line-height:15px;margin-top:2px}
+.nd em{display:block;font-style:normal;font-size:11.25px;font-weight:900;color:var(--c);margin-left:30px;margin-top:1px;opacity:.9}
+.nd p{font-size:10.88px;line-height:14.25px;margin-top:6px;font-weight:700}
+.ck{position:absolute;background:var(--navy);color:#fff;border-radius:20px;padding:9px 14px 9px 46px;font-size:12.5px;line-height:15px}
+.ck .ico{position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+.ck small{display:block;font-size:9.38px;letter-spacing:.1em;color:#c3d1ff;font-weight:900}
+.ck b{font-weight:900}
+.mid{position:absolute;left:266px;top:172px;width:106px;height:106px;border-radius:50%;background:#eaf0ff;text-align:center;padding-top:30px;color:#2c58d8;font-size:10.62px;line-height:12.5px}
+.cap{font-size:10.62px;letter-spacing:.07em;color:#4a5578;text-align:center;margin-top:2px;text-transform:uppercase}
+.cap2{font-size:10.38px;text-align:center;margin-top:5px;color:#4a5578;font-weight:700}
+/* result */
+.res{display:flex;gap:10px}
+.chk{width:158px;border-radius:10px;border:1px solid #dfe5f5;padding:10px 12px;background:#fff;box-shadow:2px 3px 0 #eef1fa;height:192px}
+.chk .t{font-size:9.38px;letter-spacing:.12em;color:#6a7596}.chk h4{font-size:16.25px;line-height:18.75px;margin:3px 0 22px;font-weight:900}
+.ln{display:flex;align-items:center;gap:6px;margin:0 0 8px}.ln i{width:9px;height:9px;border-radius:50%;flex:none}.ln u{flex:1;height:4px;border-radius:2px;background:#dbe0f1}.ln s{font-size:8.75px;text-decoration:none;background:#eef1fa;padding:0 4px;border-radius:3px;color:#4a5578}
+.rows{flex:1;display:flex;flex-direction:column;gap:9px}
+.rw{display:flex;align-items:center;border-radius:10px;height:56px;padding:0 12px 0 14px;border-left:4px solid var(--c);background:var(--bg)}
+.rw .k{display:flex;align-items:center;gap:10px;width:168px}
+.rw .k i{width:30px;height:30px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.rw b{font-size:18.75px;font-weight:900;color:var(--c);display:block;line-height:20px}.rw span{font-size:11.88px}
+.rw .go{display:flex;align-items:center;gap:8px;font-size:13.12px;font-weight:900}
+.navybar{background:#0b1c4a;color:#fff;border-radius:12px;margin-top:10px;height:59px;display:flex;align-items:center;padding:0 18px;gap:14px}
+.navybar .big{font-size:18.75px;line-height:22.5px;font-weight:900}.navybar .sm{font-size:10.38px;line-height:13.75px;color:#cfd8f5;margin-left:12px;width:200px}
+/* why separate */
+.bl{list-style:none}.bl li{position:relative;padding-left:14px;font-size:12px;line-height:15.62px;margin-bottom:9px}
+.bl li:before{content:"";position:absolute;left:1px;top:3px;width:6px;height:6px;border-radius:50%;background:var(--d)}
+.sub{font-size:10.62px;letter-spacing:.12em;color:#d8345f;margin:4px 0 9px;font-weight:900}
+.lim{background:#efeafc;border-radius:8px;padding:9px 12px;font-size:11.5px;line-height:15px;margin-top:6px}.lim i{font-style:normal;color:#7d4bd0}
+/* landscape */
+.lc{border-left:3px solid var(--c);background:#f6f8fe;border-radius:6px;padding:8px 10px 8px;margin-bottom:10px;font-size:11.75px;line-height:15.5px}
+.lc h4{font-size:15px;font-weight:900;color:var(--c);margin-bottom:2px}.lc em{font-style:normal;color:var(--c)}
+.pay{background:#0e1d47;color:#fff;border-radius:12px;padding:14px 14px;font-size:12.75px;line-height:17.25px;position:relative}
+.pay .w{font-size:9.38px;letter-spacing:.16em;color:#9fb2f0;margin-bottom:6px}
+.cloud{position:relative;height:100px;margin:6px 0 0;background:#fcd75a;border-radius:46px;width:238px;margin-left:auto;margin-right:auto;text-align:center;color:#1a1300;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fcd75a;border-radius:50%}
+.cloud:before{width:78px;height:78px;left:34px;top:-30px}.cloud:after{width:96px;height:96px;right:34px;top:-42px}
+.cloud b,.cloud span{position:relative;z-index:2;display:block}.cloud b{font-size:37.5px;font-weight:900;padding-top:20px;line-height:42.5px}.cloud span{font-size:12.5px;color:#b4690a;margin-top:4px}.cloud .pb{font-size:9.38px;color:#1a1300;margin:-2px 0 0}
+/* value */
+.vr{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:10px;height:60px;padding:0 12px;margin-bottom:10px}
+.vr .n{width:25px;height:25px;border-radius:50%;background:var(--c);color:#fff;font-size:15px;line-height:31.25px;text-align:center;flex:none;font-weight:900}
+.vr b{font-size:23.75px;color:var(--c);font-weight:900;line-height:26.25px;display:block}.vr span{font-size:11.5px;line-height:13.75px;display:block}.vr em{font-style:normal;font-size:10.38px;color:#59638a;display:block}
+.cl2{background:#dff4e7;border-radius:10px;padding:8px 12px 10px;margin-top:2px;height:112px;position:relative}
+.cl2 .t{font-size:10.38px;letter-spacing:.07em;color:#12a07a;font-weight:900}
+.mini{position:absolute;left:22px;top:30px;width:116px;height:66px;background:#fff;border:2px solid #1b2e5e;border-radius:34px;text-align:center;padding-top:8px}
+.mini b{font-size:21.25px;display:block;line-height:25px}.mini small{font-size:8.12px}
+.barw{position:absolute;left:150px;right:12px;top:32px;height:22px;background:#cfe9da;border-radius:3px}.barw i{display:block;width:8%;height:100%;background:#f5a623;border-radius:3px}
+.cl2 .l{position:absolute;left:150px;top:60px;font-size:10px;line-height:12.5px}
+.note{background:#fdecd6;border-radius:8px;padding:8px 10px;font-size:12px;line-height:15px;margin:8px 0 6px;font-weight:900}.note i{font-style:normal;color:#e07a10}
+/* why now */
+.tl{position:relative;padding-left:22px}.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:20px;width:2px;background:#d6dcf1}
+.ev{position:relative;margin-bottom:17px}.ev:before{content:"";position:absolute;left:-22px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--d);box-shadow:0 0 0 3px #fff}
+.ev .d{font-size:10.62px;letter-spacing:.07em;color:var(--d);font-weight:900}.ev h4{font-size:16.88px;font-weight:900;margin:1px 0 3px}.ev p{font-size:12.38px;line-height:16.5px}.ev p i{font-style:normal;color:#e07a10}
+.pend{background:#f0eafc;border-radius:8px;padding:10px 12px;font-size:12.38px;line-height:16.5px;margin-top:6px}.pend i{font-style:normal;color:#7d4bd0}
+.ft{position:absolute;left:42px;top:1872px;width:1330px;height:60px;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(40,60,130,.09);display:flex;align-items:center;padding:0 22px;justify-content:space-between}
+.ft div{display:flex;align-items:center;gap:14px;font-size:16.25px;font-weight:900;width:430px}
+.ft svg{width:26px;height:26px;color:var(--c)}
+.fl{position:absolute;top:1941px;font-size:12.5px;font-weight:900;color:#4a5578}
+
+body{height:auto;min-height:2000px}
+.main{position:absolute;left:42px;top:315px;width:1330px;display:grid;grid-template-columns:303px 685px 303px;column-gap:20px;row-gap:22px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px}
+.card{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
+.ft{position:static!important;grid-column:1/-1;height:76px!important;width:auto!important;margin-top:18px}
+.ft div{font-size:16px!important;width:auto!important}.ft svg{width:30px!important;height:30px!important}
+.fr{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#4a5578}
+.hd{height:300px}.st{height:64px;top:214px}.tag{top:196px;width:720px}
+.nd{width:205px!important}
+.days{height:98px}.days .l1{top:40px}.days .l2{top:68px}.days .gb{left:78px;top:40px;height:19px}.days .l1 i{left:78px}.days .rb{left:78px;top:66px;height:22px;line-height:22px}
+.s{height:128px}
+.vr{height:80px;margin-bottom:12px}
+.cl2{height:142px}.mini{left:20px;top:40px;width:132px;height:84px;border-radius:42px;padding-top:12px}.barw{left:168px;top:42px;height:26px}.cl2 .l{left:168px;top:76px}
+.chk{width:190px;height:240px}.chk h4{margin-bottom:26px}.ln{margin-bottom:11px}
+.rw{height:70px}.rw .k{width:190px}
+.navybar{height:84px}.navybar .sm{width:250px}
+.cloud{height:124px;width:262px}.cloud:before{width:92px;height:92px;left:36px;top:-36px}.cloud:after{width:112px;height:112px;right:36px;top:-50px}
+.lim,.pend,.note,.hl{margin-top:10px}
+.mid{left:260px!important;top:250px!important;width:124px!important;height:124px!important;padding-top:34px!important}
+.cap{margin-top:6px}.cap2{margin-top:7px}
+.pay .cloud{margin-top:54px}
+
+.grp{left:336px!important}
+.s{height:158px}.s b{font-size:38px!important;line-height:42px!important;white-space:nowrap}.s b small{font-size:15px!important}
+.cl2{height:160px}.mini{top:54px}.barw{top:56px}.cl2 .l{top:92px}
+.cloud{width:226px!important}.cloud:before{width:80px!important;height:80px!important;left:26px!important;top:-32px!important}.cloud:after{width:96px!important;height:96px!important;right:26px!important;top:-44px!important}
+.cloud b{font-size:32px!important}
+.main{align-items:stretch}.col>.card:last-child{flex:1}
+@page{size:1414px 2496px;margin:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+.sc{margin-top:26px;padding-top:6px}
+.dr{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.dn{position:relative;width:200px;text-align:center}
+.dn svg{margin:0 auto}
+.dn b{position:absolute;left:0;right:0;top:36px;font-size:27px;line-height:32px;font-weight:900}
+.dn span{display:block;margin-top:8px;font-size:12px;line-height:15px;color:#2b3560}.dn u{text-decoration:none;font-weight:900;font-size:13.5px}
+.sl{margin-top:16px;background:#e9f6f3;border-radius:10px;padding:10px 14px;font-size:12px;line-height:16px;color:#14423c}
+
+.pay{display:flex;flex-direction:column;min-height:492px}
+.pay .w{font-size:12px;margin-bottom:2px}
+.pay .k{font-size:12px;letter-spacing:.14em;color:#8fb0ff;font-weight:900;margin-top:14px}
+.pay p{font-size:15px;line-height:20.5px;font-weight:700;margin-top:3px}
+.pay .cl{margin-top:auto;padding-top:48px}
+.pay .cloud{margin-top:0!important}
 </style></head><body>
-<div id="poster">
-<div class="top"><div><div class="tag">Group 2 &middot; ISP project 2026 &middot; Due 23 December</div>
-<h1>Pre<i>File</i></h1><p>Five AI agents check a bank's defaulted-loan case <b>before</b> it is filed at the NCLT under IBC Section 7.</p></div>
-<div class="rule"><div style="background:var(--gbg);color:var(--green)">Agents prepare and flag<small>Every fact comes with a source quote</small></div>
-<div style="background:var(--abg);color:var(--amber)">Humans decide and file<small>PreFile never says "ready to file"</small></div></div></div>
 
-<div class="body">
-<div><h2><b>The problem</b> &middot; what goes wrong before a Section 7 filing</h2><div class="grid4">
- <div class="pc"><div class="ic">&#128197;</div><h3>Wrong or missing dates</h3><p>No verified default date means no time limit can be worked out.</p></div>
- <div class="pc"><div class="ic">&#8800;</div><h3>Amounts that disagree</h3><p>The claim amount differs between documents in the same case file.</p></div>
- <div class="pc"><div class="ic">&#9203;</div><h3>Claim filed out of time</h3><p>A claim that falls outside the limitation period.</p></div>
- <div class="pc cost"><div class="ic">&#9888;</div><h3>Any one can cost months</h3><p>Today a person checks all of this by hand across five or more documents.</p></div>
-</div></div>
-
-<div><h2><b>The answer</b> &middot; one agent for each part of the problem</h2><div class="grid5">
- <div class="ag"><div class="n">1</div><b>Intake</b><div class="pb">Wrong or missing dates</div><span>Reads the documents into a fact sheet. Each fact cites document, page and exact quote. Missing means UNKNOWN, shown as BLOCKER.</span><em class="built">built and tested</em></div>
- <div class="ag"><div class="n">2</div><b>Routing</b><div class="pb">Case not fileable under S7</div><span>Checks the case can be filed under Section 7, then sends it to the next two agents.</span><em class="plan">illustrative in demo</em></div>
- <div class="ag"><div class="n">3</div><b>Consistency</b><div class="pb">Amounts that disagree</div><span>Finds gaps and contradictions between documents, such as two claim amounts.</span><em class="plan">illustrative in demo</em></div>
- <div class="ag"><div class="n">4</div><b>Limitation</b><div class="pb">Claim filed out of time</div><span>Works out time limits from the dates, in plain tested code. The model only reads text.</span><em class="plan">illustrative in demo</em></div>
- <div class="ag"><div class="n">5</div><b>Report</b><div class="pb">Checking spread over 5+ files</div><span>Rolls every result into one readiness checklist: READY FOR OFFICER REVIEW, WARNING or BLOCKER.</span><em class="plan">illustrative in demo</em></div>
-</div></div>
-
-<div class="diag"><h2><b>The flow</b> &middot; how a case moves through the agents and the three human checks</h2>
-<svg viewBox="0 0 1808 296" width="1808" height="292" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Segoe UI,sans-serif">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2457d6"/></marker>
-<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b42318"/></marker></defs>
-<g stroke="#2457d6" stroke-width="3" fill="none" marker-end="url(#ar)">
-<path d="M236 130H300"/><path d="M486 130H560"/>
-<path d="M776 130C830 130 830 56 890 56"/><path d="M776 130C830 130 830 204 890 204"/>
-<path d="M1130 56C1190 56 1190 130 1250 130"/><path d="M1130 204C1190 204 1190 130 1250 130"/>
-<path d="M1436 130H1520"/></g>
-<path d="M393 176V236" stroke="#b42318" stroke-width="3" fill="none" marker-end="url(#ar2)"/>
-<g text-anchor="middle">
-<rect x="20" y="90" width="216" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="128" y="124" font-size="24" font-weight="800" fill="#1b2333">Intake agent</text><text x="128" y="150" font-size="15" fill="#3b4660">reads files, pulls 5 facts</text>
-<rect x="300" y="90" width="186" height="80" rx="14" fill="#1b2333"/><text x="393" y="124" font-size="24" font-weight="800" fill="#fff">Check 1</text><text x="393" y="150" font-size="15" fill="#c9d3ea">officer confirms facts</text>
-<rect x="296" y="240" width="194" height="50" rx="12" fill="#fde4e1"/><text x="393" y="263" font-size="16" font-weight="800" fill="#b42318">Denied: missing data</text><text x="393" y="281" font-size="13" fill="#b42318">stops here, not passed on</text>
-<rect x="560" y="90" width="216" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="668" y="124" font-size="24" font-weight="800" fill="#1b2333">Routing agent</text><text x="668" y="150" font-size="15" fill="#3b4660">sends the case to 2 agents</text>
-<rect x="890" y="16" width="240" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="1010" y="50" font-size="24" font-weight="800" fill="#1b2333">Consistency agent</text><text x="1010" y="76" font-size="15" fill="#3b4660">finds conflicting values</text>
-<rect x="890" y="164" width="240" height="80" rx="14" fill="#fff" stroke="#2457d6" stroke-width="3"/><text x="1010" y="198" font-size="24" font-weight="800" fill="#1b2333">Limitation agent</text><text x="1010" y="224" font-size="15" fill="#3b4660">works out the time limit</text>
-<rect x="1250" y="90" width="186" height="80" rx="14" fill="#1b2333"/><text x="1343" y="124" font-size="24" font-weight="800" fill="#fff">Check 2</text><text x="1343" y="150" font-size="15" fill="#c9d3ea">legal officer decides</text>
-<rect x="1520" y="90" width="268" height="80" rx="14" fill="#1b2333"/><text x="1654" y="124" font-size="24" font-weight="800" fill="#fff">Check 3</text><text x="1654" y="150" font-size="15" fill="#c9d3ea">signatory hand-off, PreFile never files</text>
-</g></svg>
-<div class="key"><span><i style="border:3px solid #2457d6;background:#fff"></i> AI agent</span><span><i style="background:#1b2333"></i> Human check</span><span><i style="background:#fde4e1"></i> Case stopped</span></div></div>
+<div class="hd">
+ <div class="pill">IBC COMPLIANCE AGENT</div><div class="grp">Group 2 | ISP AI agent project, December 2026</div>
+ <div class="logo"><svg width="58" height="58" viewBox="0 0 24 24" class="ic" style="stroke-width:1.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></div>
+ <div class="title">PreFile</div>
+ <div class="tag">Five agents check a bank's defaulted-loan case before it is filed at the NCLT under Section 7 of the Insolvency and Bankruptcy Code.</div>
+ <div class="hc g"><div class="b"><svg width="22" height="22" viewBox="0 0 24 24" class="ic"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5M9.5 13h.01M14.5 13h.01M9.5 16h5"/></svg></div><div><h3>Agents prepare and flag.</h3><p>Every checklist line links to its evidence.</p></div></div>
+ <div class="tri"></div>
+ <div class="hc a"><div class="b" style="background:rgba(0,0,0,.12)"><svg width="22" height="22" viewBox="0 0 24 24" class="ic"><path d="m14 4 6 6M12 6l6 6-5 5-6-6zM4 20l6-6"/></svg></div><div><h3>People decide and file.</h3><p>The agents cannot file, sign or message.</p></div></div>
+ <div class="st" style="left:906px"><b style="color:#7fb0ff">5</b><span>agents</span></div>
+ <div class="st" style="left:1064px"><b style="color:#f6b91f">3</b><span>human checks</span></div>
+ <div class="st" style="left:1221px"><b style="color:#3ddc97">3</b><span>possible results</span></div>
 </div>
-<div class="foot"><span><b>PreFile</b> &middot; all case data is synthetic, not real bank files. Demand is untested: no officer interviewed yet.</span><span>Examples are illustrative, not live agent output</span></div>
+
+<div class="main"><div class="col">
+<div class="card" style="--c:var(--red);left:42px;top:315px;width:303px;height:790px">
+ <h2>The problem <svg viewBox="0 0 24 24" class="ic"><path d="M6 3h12M6 21h12M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg></h2>
+ <div class="lead">Filing to admission takes 526 days against a 14-day rule, and bank recoveries stay low.</div>
+ <div class="days"><div class="t">DAYS FROM FILING TO NCLT ADMISSION</div><div class="l1">Law says<i>14 days</i></div><div class="gb"></div><div class="l2">Reality</div><div class="rb">526 days</div></div>
+ <div class="sg">
+  <div class="s s1"><b>99.2%</b><span>of 252 sampled cases missed the 14-day rule (DAKSH)</span></div>
+  <div class="s s2"><b>744<small> days</small></b><span>average resolution time at 31 Mar 2026, up from 713 a year earlier (ICRA)</span></div>
+  <div class="s s3"><b>78%</b><span>of ongoing insolvency cases are past the 270-day mark (ICRA)</span></div>
+  <div class="s s4"><b>~37%</b><span>recovered by banks via IBC in 2024-25: ₹54,528 cr of ₹1.49 lakh cr (RBI)</span></div>
+ </div>
+ <div class="kv"><b>Who has it</b><span>Stressed-asset and legal teams in banks, NBFCs and ARCs. <i class="o" style="font-style:normal">183 of 252</i> sampled cases were started by financial creditors.</span></div>
+ <div class="kv"><b>How often</b><span>Banks referred <i class="o" style="font-style:normal">732 cases</i> in 2024-25 (RBI). Financial creditors started <i class="o" style="font-style:normal">160 cases</i> in Q2 FY27 alone (CareEdge).</span></div>
+ <div class="kv"><b>What it costs</b><span>Average claim about <i class="o" style="font-style:normal">₹204 crore</i> per case (₹1.49 lakh cr ÷ 732; our calculation). Realisations fall about <i class="o" style="font-style:normal">15%</i> beyond 330 days (EY, citing IBBI).</span></div>
+ <div class="hl"><i>Honest limit:</i> the delay is mostly at the tribunal, and the share caused by bank-side defects is not measured. The DAKSH sample covers cases that reached a resolution plan, not all cases.</div>
+ <div class="src">Sources: DAKSH; ICRA (Jun 2026); RBI via Business Standard; CareEdge via Moneylife; EY. Links on page 2.</div>
 </div>
-<script>
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);const p=document.getElementById("poster");p.style.transform="translate(-50%,-50%) scale("+s+")";}
-addEventListener("resize",fit);fit();
-</script></body></html>
+
+<!-- LEFT: value -->
+<div class="card" style="--c:var(--green);left:42px;top:1125px;width:303px;height:595px">
+ <h2>The value <svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/><path d="M14.8 9c-.5-1-1.6-1.4-2.8-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.3 0-2.4-.5-2.9-1.6M12 6v1.6M12 16.4V18"/></svg></h2>
+ <div class="lead" style="font-size:16.25px;font-weight:700">Back-of-envelope value for one bank</div>
+ <div class="vr" style="--c:#2c58d8;--bg:#e9efff"><div class="n">1</div><div><b>≈ ₹75 cr</b><span>recovered per case</span><em>Average claim ≈ ₹204 cr × IBC recovery ≈ 37%</em></div></div>
+ <div class="vr" style="--c:#8b4fd6;--bg:#efe6fb"><div class="n">2</div><div><b>≈ ₹0.5 cr</b><span>lost per month of delay</span><em>Assume 8% a year time value</em></div></div>
+ <div class="vr" style="--c:#ee8a1b;--bg:#fdecd6"><div class="n">3</div><div><b>≈ ₹1.5 cr</b><span>per defective case</span><em>Assume a defect adds 3 months</em></div></div>
+ <div class="vr" style="--c:#12a07a;--bg:#dff4e7"><div class="n">4</div><div><b>≈ ₹3 cr a year</b><span>value at one bank</span><em>Assume 20 filings a year, 10% defective</em></div></div>
+ <div class="cl2"><div class="t">A ₹25-50 LAKH PRICE IS 8-17% OF THAT VALUE</div>
+  <div class="mini"><b>₹3 cr</b><small>value a year</small></div>
+  <div class="barw"><i></i></div><div class="l">₹25 lakh = 8% · up to ₹50<br>lakh = 17%</div></div>
+ <div class="note"><i>Every "assume" line is ours.</i> The 10% defect rate is our riskiest number.</div>
+ <div class="src">Sources: YourStory (Credgenics); Business Standard (RBI recovery data).</div>
+</div>
+
+</div><div class="col">
+<div class="card" style="--c:var(--blue);left:365px;top:315px;width:685px;height:600px">
+ <h2>The answer <svg viewBox="0 0 24 24" class="ic"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V5M9 13h.01M15 13h.01"/></svg></h2>
+ <div class="inp"><svg width="30" height="30" viewBox="0 0 24 24" class="ic" style="color:#2c58d8"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><div><h4>Input: the bank's defaulted-loan case file</h4><p>Loan agreement, sanction letter, account statement, recall notice, NeSL records, draft affidavit</p></div></div>
+ <div class="flow" style="height:556px">
+  <svg width="645" height="556" style="position:absolute;left:0;top:0" fill="none" stroke="#7f6fd0" stroke-width="1.8">
+   <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 8 4 0 8z" fill="#5b4fc2" stroke="none"/></marker></defs>
+   <path d="M427 40 H438" marker-end="url(#ah)"/>
+   <path d="M542 114 V186" marker-end="url(#ah)"/>
+   <path d="M542 320 V402" marker-end="url(#ah)"/>
+   <path d="M438 478 H209" stroke="#8e7bd6" stroke-dasharray="3 5"/>
+   <path d="M102 402 V362" marker-end="url(#ah)"/>
+   <path d="M102 186 V166" marker-end="url(#ah)"/>
+   <path d="M102 82 V64" marker-end="url(#ah)"/>
+   <path d="M322 248 V116" stroke="#aab4e2" marker-end="url(#ah)"/>
+  </svg>
+  <div class="ck" style="left:0;top:0;width:205px;height:62px"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" class="ic"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/></svg></span><small>CHECK 3 · HUMAN</small><b>Signatory hands the case off</b></div>
+  <div class="ck" style="left:0;top:84px;width:205px;height:80px"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" class="ic"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><small>CHECK 2 · HUMAN</small><b>Legal officer approves, overrides with a reason, or denies</b></div>
+  <div class="nd" style="--c:#d8345f;left:220px;top:0;height:112px"><div class="n">1</div><h5>INTAKE</h5><em>Checks the file</em><p>Checks the five documents are there and readable, and lists what is missing. It does not read facts.</p></div>
+  <div class="ck" style="left:440px;top:0;width:205px;height:112px"><span class="ico"><svg width="13" height="13" viewBox="0 0 24 24" class="ic"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><small>CHECK 1 · HUMAN</small><b>Officer approves or rejects the file</b><div style="font-size:9.75px;line-height:12px;color:#c3d1ff;margin-top:3px;font-weight:700">A rejection needs a reason and the files to re-upload.</div></div>
+  <div class="nd" style="--c:#1f6fd1;left:0;top:188px;height:172px"><div class="n">5</div><h5>REPORT</h5><em>Assembles the checklist</em><p>Combines agents 2, 3 and 4 into one READY / WARNING / BLOCKER checklist with a plain-words AI summary. A detailed report for staff, a short one for the customer. No new facts; each line links to its source page.</p></div>
+  <div class="mid"><svg width="30" height="30" viewBox="0 0 24 24" class="ic" style="margin:0 auto 5px;display:block"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg>Bank's defaulted-<br>loan case file</div>
+  <div class="nd" style="--c:#2c58d8;left:440px;top:188px;height:132px"><div class="n">2</div><h5>ROUTE</h5><em>Recommends the IBC route</em><p>Section 7, CIIRP once notified, or not eligible, citing the rule applied. The AI reader finds the facts; code checks every quote.</p></div>
+  <div class="nd" style="--c:#8b4fd6;left:0;top:404px;height:132px"><div class="n">4</div><h5>LIMITATION</h5><em>Computes time limits</em><p>From default dates, acknowledgments, part-payments. Plain tested code, not AI. The demo uses a 3-year rule. Every step shown.</p></div>
+  <div style="position:absolute;left:209px;top:446px;width:229px;text-align:center;font-size:10px;color:#5b4fc2;font-weight:900;letter-spacing:.03em;line-height:12px">side by side, on the same facts</div>
+  <div class="nd" style="--c:#ee8a1b;left:440px;top:404px;height:140px"><div class="n">3</div><h5>CONSISTENCY</h5><em>Finds gaps and contradictions</em><p>Re-reads key fields on its own. E.g. default date differs between recall notice and NeSL Form D. Names match by meaning: "Ahmedabad" = "Ahmedabad Bench".</p></div>
+ </div>
+ <div class="cap">Route runs first · then Consistency and Limitation run side by side · then Report</div>
+ <div class="cap2">The hand-off (Check 3) is built. The actual filing at the NCLT is done by people, outside PreFile. The customer sees a short report only after the Check 2 decision.</div>
+</div>
+
+<!-- CENTER: result -->
+<div class="card" style="--c:var(--green);left:365px;top:935px;width:685px;height:372px">
+ <h2>The result <svg viewBox="0 0 24 24" class="ic"><path d="M12 4v16M6 20h12M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/></svg></h2>
+ <div class="lead" style="font-size:17.5px">One checklist the legal officer can trust, and a clear stop when something is wrong.</div>
+ <div class="res">
+  <div class="chk"><div class="t">PRE-FILING CHECKLIST</div><h4>One list. Every line has a status.</h4>
+   <div class="ln"><i style="background:#16a05a"></i><u></u><s>source page</s></div><div class="ln"><i style="background:#16a05a"></i><u></u><s>source page</s></div><div class="ln"><i style="background:#e0a000"></i><u></u><s>source page</s></div><div class="ln"><i style="background:#d8345f"></i><u></u><s>source page</s></div><div class="ln"><i style="background:#16a05a"></i><u></u><s>source page</s></div></div>
+  <div class="rows">
+   <div class="rw" style="--c:#12a07a;--bg:#dff4e7"><div class="k"><i><svg width="16" height="16" viewBox="0 0 24 24" class="ic" style="stroke-width:2.6"><path d="m5 12 5 5 9-10"/></svg></i><div><b>READY</b><span>Checked and consistent.</span></div></div><div class="go"><svg width="22" height="12" viewBox="0 0 22 12" class="ic" style="color:#2c58d8"><path d="M1 6h19M15 1l5 5-5 5"/></svg>Goes to the legal officer's review</div></div>
+   <div class="rw" style="--c:#e0a000;--bg:#fdf1cf"><div class="k"><i><svg width="16" height="16" viewBox="0 0 24 24" class="ic" style="stroke-width:2.8"><path d="M12 5v9M12 19h.01"/></svg></i><div><b>WARNING</b><span>Needs human judgement.</span></div></div><div class="go"><svg width="22" height="12" viewBox="0 0 22 12" class="ic" style="color:#2c58d8"><path d="M1 6h19M15 1l5 5-5 5"/></svg>The officer weighs it before filing</div></div>
+   <div class="rw" style="--c:#d8345f;--bg:#fde5ea"><div class="k"><i><svg width="16" height="16" viewBox="0 0 24 24" class="ic" style="stroke-width:2.8"><path d="m6 6 12 12M18 6 6 18"/></svg></i><div><b>BLOCKER</b><span>Must be fixed before filing.</span></div></div><div class="go"><svg width="22" height="12" viewBox="0 0 22 12" class="ic" style="color:#2c58d8"><path d="M1 6h19M15 1l5 5-5 5"/></svg><span style="font-size:13.12px">Filing stops. Fail closed: UNKNOWN shows as BLOCKER</span></div></div>
+  </div>
+ </div>
+ <div class="navybar"><svg width="30" height="30" viewBox="0 0 24 24" class="ic"><path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg><svg width="26" height="14" viewBox="0 0 22 12" class="ic" style="color:#6fa0ff"><path d="M1 6h19M15 1l5 5-5 5"/></svg><svg width="28" height="28" viewBox="0 0 24 24" class="ic" style="color:#f6b91f"><path d="m14 4 6 6M12 6l6 6-5 5-6-6zM4 20l6-6"/></svg><div class="big">A human officer decides and files at the NCLT.</div><div class="sm">Scored once on 10 synthetic cases: 99% of facts, 89% of quotes, 98% of critical facts. One run; the AI reader varies.</div></div>
+</div>
+
+<!-- CENTER: why separate agents -->
+<div class="card" style="--c:var(--teal);left:365px;top:1327px;width:685px;height:372px">
+ <h2>Why separate agents <svg viewBox="0 0 24 24" class="ic"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></h2>
+ <div class="lead" style="font-size:16.25px">Why not one big agent?</div>
+ <ul class="bl" style="--d:#0f9d8f">
+  <li><b>Different jobs, different tools.</b> Reading scans needs AI; date arithmetic needs plain code that never guesses.</li>
+  <li><b>Testable alone.</b> We can measure date accuracy separately from extraction accuracy.</li>
+  <li><b>Traceable errors.</b> If a checklist line is wrong, we can see which step produced it.</li>
+  <li><b>Least access.</b> The Limitation Agent sees dates, not the whole borrower file.</li>
+ </ul>
+ <div class="sub">IF ONE AGENT IS WRONG OR FAILS</div>
+ <ul class="bl" style="--d:#d8345f">
+  <li><b>The AI reader misreads a fact.</b> Code checks its quote on the page, and a fact that fails becomes UNKNOWN. The Consistency Agent re-reads key fields independently, and a mismatch becomes a BLOCKER. People catch the rest.</li>
+  <li><b>An agent cannot decide or crashes.</b> The result is UNKNOWN, shown as a BLOCKER, never READY (fail closed).</li>
+  <li><b>Limitation maths is wrong.</b> It is code with unit tests on known cases, and every step is shown to counsel.</li>
+  <li><b>Report Agent overstates.</b> It can add no new facts, and every line links to a source page. All steps are logged.</li>
+ </ul>
+ <div class="lim"><i>Limitation rule:</i> three years from default (Article 137 Limitation Act via Section 238A IBC), with exclusions and restarts for acknowledgments and part-payments, and the Supreme Court's COVID-19 exclusion. It shows dates for counsel to confirm; it never says "valid" or "expired".</div>
+ <div class="sc"><div class="sub" style="color:#0f9d8f;margin-top:0">OUR TEST SCORES</div><div class="dr"><div class="dn"><svg width="112" height="112" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#e6e9f5" stroke-width="13"/><circle cx="50" cy="50" r="40" fill="none" stroke="#12a07a" stroke-width="13" stroke-linecap="round" stroke-dasharray="248.8 251.3" transform="rotate(-90 50 50)"/></svg><b style="color:#12a07a">99%</b><span><u>Facts</u><br>159 of 160 read correctly</span></div><div class="dn"><svg width="112" height="112" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#e6e9f5" stroke-width="13"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ee8a1b" stroke-width="13" stroke-linecap="round" stroke-dasharray="223.7 251.3" transform="rotate(-90 50 50)"/></svg><b style="color:#ee8a1b">89%</b><span><u>Quotes</u><br>124 of 139 matched the source</span></div><div class="dn"><svg width="112" height="112" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="#e6e9f5" stroke-width="13"/><circle cx="50" cy="50" r="40" fill="none" stroke="#8b4fd6" stroke-width="13" stroke-linecap="round" stroke-dasharray="246.3 251.3" transform="rotate(-90 50 50)"/></svg><b style="color:#8b4fd6">98%</b><span><u>Critical facts</u><br>49 of 50 handled correctly</span></div></div><div class="sl">Scored once on 10 invented cases with known answers. Quotes are our weakest score, and the AI reader varies between runs, so people check and decide.</div></div>
+</div>
+
+</div><div class="col">
+<div class="card" style="--c:var(--orange);left:1069px;top:315px;width:303px;height:947px">
+ <h2 style="font-size:21px;letter-spacing:.01em">The competition <svg viewBox="0 0 24 24" class="ic"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg></h2>
+ <div class="lead" style="font-size:16.88px">Tools exist for tracking cases. We found none that checks a case file before it is filed.</div>
+ <div class="lc" style="--c:#d8345f"><h4>Credgenics</h4>₹220 cr revenue in FY25 · 150+ banks and NBFCs<br><em>Does:</em> Debt-collection and litigation platform; IBC is one matter type with e-court tracking.<br><em>Misses:</em> No pre-filing readiness check found on its public pages. It could add one: our biggest competitor risk.</div>
+ <div class="lc" style="--c:#2c58d8"><h4>Provakil, Cubictree, Zolvit LIBRA</h4>Cubictree claims a 4.5 billion-record database<br><em>Does:</em> Legal-notice dispatch, case tracking and litigation data.<br><em>Misses:</em> Built to track and manage cases; no pre-filing IBC checks found on their public pages.</div>
+ <div class="lc" style="--c:#0f9d8f"><h4>NeSL (information utility)</h4><em>Does:</em> Stores the authenticated Record of Default, which the Supreme Court treats as strong proof.<br><em>Misses:</em> Holds the default record only; it does not check the rest of the bank's file.</div>
+ <div class="lc" style="--c:#8b4fd6"><h4>In-house legal teams and counsel</h4><em>Does:</em> Manual checklists and review. The real incumbent.<br><em>Misses:</em> Slow at volume, no audit trail, quality depends on the reviewer.</div>
+ <div class="src" style="margin:2px 0 10px">The gaps are our inference from public pages; we have not used these products. Sources: YourStory; Credgenics product page; NeSL via LiveLaw and Verdictum.</div>
+ <div class="pay"><div class="w">WHO PAYS</div>
+  <div class="k">BUYER</div><p>Legal and stressed-asset teams at banks, ARCs and NBFCs.</p>
+  <div class="k">BUDGET</div><p>No public line item found. Likely recovery, legal operations or the tech budget. To validate in interviews.</p>
+  <div class="k">ANCHOR</div><p>≈ ₹1.5 cr per Credgenics customer (₹220 cr ÷ ~150; our calculation).</p>
+  <div class="cl"><div class="cloud"><b>₹25-50 lakh</b><div class="pb">per bank per year</div><span>Our assumption, not evidence</span></div></div></div>
+</div>
+
+<!-- RIGHT: why now -->
+<div class="card" style="--c:var(--purple);left:1069px;top:1282px;width:303px;height:570px">
+ <h2>Why now <svg viewBox="0 0 24 24" class="ic"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></h2>
+ <div class="lead" style="font-size:16.88px">A new law, new proof rules and new AI guardrails all landed in 2026.</div>
+ <div class="tl">
+  <div class="ev" style="--d:#2c58d8"><div class="d">26 MAY 2026</div><h4>The law changed</h4><p>IBC Amendment Act 2026: the NCLT must admit or reject a Section 7 application within <i>14 days</i>; admission is mandatory once default is shown. Penalty for frivolous filings: <i>₹1 lakh to ₹2 crore.</i></p></div>
+  <div class="ev" style="--d:#0f9d8f"><div class="d">2026</div><h4>Proof rules got clearer</h4><p>Supreme Court, Deepak Raheja v Omkara (2026 INSC 1134): an authenticated Information Utility record carries a strong presumption of default. NeSL Form D status becomes a key checkpoint.</p></div>
+  <div class="ev" style="--d:#d8345f"><div class="d">2 JUL 2026</div><h4>AI must be supervised</h4><p>Supreme Court, Pooja Ramesh Singh v J&amp;K Bank, set aside a Section 7 admission that relied on fake AI citations. RBI's FREE-AI framework (Aug 2025) gives <i>26</i> recommendations. So humans decide.</p></div>
+ </div>
+ <div class="pend"><i>Still pending:</i> the creditor-initiated process (CIIRP, Chapter IV-A) was enacted but not yet notified in the sources we found (Jul to Nov 2026). PreFile checks Section 7 now and tests CIIRP eligibility for when it starts.</div>
+ <div class="src" style="margin-top:8px">Sources: iPleaders, Mondaq, MCA notification S.O. 2625(E); ICRA (Apr 2026); Verdictum, LiveLaw; SC Observer; RBI FREE-AI report. Re-check CIIRP status on MCA or IBBI before presenting.</div>
+</div>
+
+</div><div class="ft">
+ <div style="--c:#2c58d8"><svg viewBox="0 0 24 24" class="ic"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>Every line links to its source page</div>
+ <div style="--c:#8b4fd6"><svg viewBox="0 0 24 24" class="ic"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>Limitation maths is plain tested code, not AI</div>
+ <div style="--c:#ee8a1b"><svg viewBox="0 0 24 24" class="ic"><path d="M6 3h12M6 21h12M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>Targets filing defects that can add months of delay</div>
+</div>
+<div class="fr"><span>Group 2 - ISP AI agent project, December 2026</span><span style="font-weight:700">Live at prefile-isp-project.vercel.app · all cases are synthetic test data</span><span>PreFile</span></div></div>
+<script>document.fonts.ready.then(()=>{const m=document.querySelector(".main");const h=Math.ceil(m.getBoundingClientRect().bottom+34);document.body.style.height=h+"px";document.documentElement.dataset.h=h;document.documentElement.dataset.pay=Math.round(document.querySelector(".pay").getBoundingClientRect().height);});</script>
+</body></html>
