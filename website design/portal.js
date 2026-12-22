@@ -55,10 +55,7 @@ var PF = (function () {
         })),
         h("div", { class: "who" }, h("span", { class: "role " + (kind === "customer" ? "cust" : "") }, roleLabel),
           h("span", { class: "avatar", title: user.name }, initials),
-          h("button", { class: "btn sm", onclick: signOut }, "Sign out"))),
-      h("div", { class: "strip" }, h("p", null, kind === "customer"
-        ? [h("b", null, "Customer view. "), "You see only your own case. You can upload documents, send your case for checking and read the progress. You cannot confirm, override or hand off."]
-        : [h("b", null, "Staff view. "), "Staff see every case in the system, and do the confirming, reviewing and hand-off. What you can do depends on your role."])));
+          h("button", { class: "btn sm", onclick: signOut }, "Sign out"))));
     return top;
   }
   function signOut() { PFCloud.fetch("/api/logout", { method: "POST" }).catch(function(){}).finally(function () { if(PFCloud.cloud)PFCloud.clear(); location.href = "login.html"; }); }
