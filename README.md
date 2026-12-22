@@ -53,7 +53,7 @@ Intake -> Check 1 -> Routing -> Consistency + Limitation -> Report -> Check 2 ->
 
 ## The website and case desk
 
-The `website design/` folder is the PreFile site: a home page, a page and an animation for each agent and for the human checks, how it works, our demo work, and an about page.
+The `website design/` folder is the PreFile site: a home page, a page and an animation for each agent and for the human checks, how it works, our test results, and an about page.
 
 The `case desk/` folder runs the five agents on an uploaded case and writes a report PDF. A small local server provides sign-up and sign-in. Accounts, uploaded cases and reports are stored in folders on the local computer, one per username. When an AI key is set, the text of the uploaded documents is sent to Google Gemini to be read, so use synthetic files only. The live site runs the same agents in a Supabase Edge Function (see `supabase/README.md`).
 
