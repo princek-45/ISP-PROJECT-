@@ -57,6 +57,16 @@
     .btn.ghost{margin:12px 0 0}
   }
   @media(prefers-reduced-motion:reduce){body{animation:none}}
+  /* opening film: the whole process in 8 seconds, with captions */
+  .intro{position:fixed;inset:0;z-index:300;background:#f9f8f2;transition:opacity .6s}
+  .intro.off{opacity:0;pointer-events:none}
+  .intro video{width:100%;height:100%;object-fit:cover;display:block}
+  .cap{position:absolute;left:50%;top:9%;transform:translateX(-50%);text-align:center;width:min(780px,92%);pointer-events:none}
+  .cap b{display:block;font-family:var(--mono);font-weight:500;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+  .cap span{display:block;font-size:clamp(22px,3.2vw,40px);font-weight:300;line-height:1.15;color:#262622;text-shadow:0 0 18px #f9f8f2,0 0 6px #f9f8f2}
+  .cap>div{transition:opacity .35s}
+  .skip{position:absolute;right:24px;bottom:24px;font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.9);color:#262622;border:1px solid rgba(38,38,34,.18);border-radius:999px;padding:9px 20px;cursor:pointer}
+  .skip:hover{background:#e4ffa6}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -122,5 +132,20 @@
 </main>
 
 <footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files. This is not financial or legal advice.</div></footer>
+<div class="intro" id="intro" role="dialog" aria-label="The whole process, in a short film">
+  <video id="iv" src="how-it-works.mp4" muted playsinline preload="auto"></video>
+  <div class="cap" id="cap" aria-live="polite"></div>
+  <button class="skip" id="skip" type="button">Skip &rarr;</button>
+</div>
+<script>
+// Opening film with captions. Times are seconds into the video (16 s long).
+const STEPS=[[0.4,"Start","Five documents come in"],[3.8,"Intake","Every document is checked to be there"],[6.0,"Check 1","An officer approves the documents"],[7.4,"Routing · Consistency · Limitation","The agents read them and compare the facts"],[10.4,"Report","One clear answer, in plain words"],[12.6,"Check 2","The legal officer decides"],[14.2,"Check 3","A signatory files. People decide and file."]];
+const intro=document.getElementById("intro"),iv=document.getElementById("iv"),cap=document.getElementById("cap");
+let shown=-1;
+function done(){if(intro.classList.contains("off"))return;intro.classList.add("off");document.body.style.overflow="";iv.pause();setTimeout(()=>intro.remove(),700)}
+function caption(t){let k=-1;STEPS.forEach((x,i)=>{if(t>=x[0])k=i});if(k===shown)return;shown=k;cap.innerHTML=k<0?"":'<div><b>'+STEPS[k][1]+'</b><span>'+STEPS[k][2]+'</span></div>'}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){intro.remove()}
+else{document.body.style.overflow="hidden";iv.addEventListener("timeupdate",()=>caption(iv.currentTime));iv.addEventListener("ended",done);iv.addEventListener("error",done);iv.play().catch(done);document.getElementById("skip").addEventListener("click",done);addEventListener("keydown",e=>{if(e.key==="Escape")done()})}
+</script>
 </body>
 </html>
