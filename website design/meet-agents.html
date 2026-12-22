@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>if(self!==top)document.documentElement.className="framed"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meet our agents | PreFile</title>
@@ -27,11 +28,14 @@
   .book video,.book img{width:100%;height:100%;object-fit:cover;display:block}
   .pg{position:absolute;left:50%;top:52%;width:var(--w);margin-left:calc(var(--w) / -2);margin-top:-62px;text-align:left;cursor:pointer;
     background:rgba(255,255,255,.94);border:1px solid rgba(38,38,34,.16);border-radius:16px;padding:14px 16px;color:var(--text);font:inherit;
-    box-shadow:0 14px 40px rgba(40,40,20,.14);will-change:transform;backdrop-filter:blur(6px)}
+    box-shadow:0 14px 40px rgba(40,40,20,.14);will-change:transform;backdrop-filter:blur(6px);opacity:calc(var(--o,1)*var(--dim,1))}
   .pg:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
   .pg .n{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.08em;}
   .pg b{display:block;font-weight:400;font-size:21px;line-height:1.15;margin:2px 0 4px}
   .pg span.l{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
+  /* behind the home page text: book 50% see-through, orbiting pages 75% */
+  html.framed:not(.live){--dim:.25}html.framed:not(.live) .book{opacity:.5}
+  .book{transition:opacity .7s}
   .pg:hover,.pg:focus-visible{border-color:var(--text);outline:none}
   .pg{transition:opacity .35s}.pg.go{transition:opacity .35s}
   .info{position:absolute;left:50%;bottom:54px;transform:translate(-50%,8px);width:min(560px,90%);z-index:40;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:18px;padding:16px 20px;box-shadow:0 20px 60px rgba(40,40,20,.2);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
@@ -40,6 +44,7 @@
   .info p{font-size:15px;line-height:1.5;color:var(--muted)}
   .info .solves{display:inline-block;font-size:13px;border-radius:8px;padding:3px 10px;margin-bottom:8px;color:var(--red);background:rgba(184,64,47,.1)}
   .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 16px;background:rgba(255,255,255,.9);pointer-events:none;max-width:92%;text-align:center}
+  html.framed nav,html.framed .head,html.framed .hint{display:none}html.framed .scene{height:100vh}
   .fade{position:fixed;inset:0;z-index:100;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
   .fade.go{opacity:1;pointer-events:auto}
   @media(max-width:900px){nav .links{display:none}nav .btn{margin-left:auto}nav .wrap{padding:0 20px}.info{bottom:48px}}
@@ -90,11 +95,12 @@ const cards=WHO.map((w,i)=>{
 });
 function show(i){const w=WHO[i];info.innerHTML='<div class="eyebrow">'+esc(w.role)+'</div><h3>'+esc(w.name)+'</h3>'+(w.solves?'<div class="solves">Solves: '+esc(w.solves)+'</div>':'')+'<p>'+esc(w.text)+'</p>';info.classList.add("show")}
 function hide(){info.classList.remove("show")}
+const go=u=>{(self!==top?top:window).location.href=u};
 function open(i){
-  const w=WHO[i];if(reduce){location.href=w.page;return}
+  const w=WHO[i];if(reduce){go(w.page);return}
   leaving=true;hide();const c=cards[i];c.classList.add("go");c.style.zIndex=60;
   cards.forEach(k=>{if(k!==c)k.style.opacity=0});c.style.opacity=0;
-  fade.classList.add("go");setTimeout(()=>{location.href=w.page},450);
+  fade.classList.add("go");setTimeout(()=>go(w.page),450);
 }
 function size(){const w=scene.clientWidth,h=scene.clientHeight;CW=w<700?150:200;R=Math.min(w*0.42,520);cards.forEach(c=>c.style.setProperty("--w",CW+"px"))}
 function layout(){
@@ -104,7 +110,7 @@ function layout(){
     const a=theta+i*2*Math.PI/cards.length,x=Math.sin(a)*R,z=Math.cos(a);   // z: 1 front, -1 back
     const s=0.72+0.28*(z+1)/2,y=z*ry;
     c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) scale("+s.toFixed(3)+")";
-    c.style.zIndex=z>0?4:1;c.style.opacity=(0.55+0.45*(z+1)/2).toFixed(2);
+    c.style.zIndex=z>0?4:1;c.style.setProperty("--o",(0.55+0.45*(z+1)/2).toFixed(2));
     c.style.filter=z>0?"none":"blur("+((1-z)*0.4).toFixed(1)+"px)";
   });
 }
@@ -119,12 +125,13 @@ let px=0,pt=0;
 scene.addEventListener("pointerdown",e=>{dragging=true;moved=0;px=e.clientX;pt=e.timeStamp;vel=0;scene.classList.add("drag")});
 addEventListener("pointermove",e=>{if(!dragging)return;const dx=e.clientX-px,dt=Math.max(1,e.timeStamp-pt);moved+=Math.abs(dx);theta+=dx/R;vel=(dx/R)/(dt/1000);px=e.clientX;pt=e.timeStamp});
 addEventListener("pointerup",()=>{dragging=false;scene.classList.remove("drag");vel=Math.max(-6,Math.min(6,vel));setTimeout(()=>moved=0,0)});
-addEventListener("keydown",e=>{if(e.key==="ArrowLeft")vel=-1.6;if(e.key==="ArrowRight")vel=1.6;if(e.key==="Escape")hide()});
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")vel=-1.6;if(e.key==="ArrowRight")vel=1.6;if(e.key==="Escape"){hide();if(self!==top)top.postMessage("close-agents",location.origin)}});
 document.querySelectorAll("a[data-go]").forEach(a=>a.addEventListener("click",e=>{
   if(reduce||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault();fade.classList.add("go");setTimeout(()=>{location.href=a.href},400);
 }));
-addEventListener("pageshow",e=>{if(e.persisted){leaving=false;fade.classList.remove("go");cards.forEach(c=>{c.classList.remove("go");c.style.opacity=1;c.style.zIndex=""})}});
+addEventListener("pageshow",e=>{if(e.persisted){leaving=false;fade.classList.remove("go");cards.forEach(c=>{c.classList.remove("go");c.style.removeProperty("opacity");c.style.zIndex=""})}});
+addEventListener("message",e=>{if(e.origin===location.origin)document.documentElement.classList.toggle("live",e.data==="live")});
 addEventListener("resize",size);size();requestAnimationFrame(tick);
 </script>
 </body>

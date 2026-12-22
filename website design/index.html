@@ -84,6 +84,19 @@
   .cbox a{font-weight:600;text-decoration:underline;text-underline-offset:4px}
   .cbox address{font-style:normal}
   footer{margin-top:72px;padding:28px 0;text-align:left}
+  /* the agents scene is the background of the first screen; "Meet Our Agents" fades the text away so you can use it */
+  .stagehero{position:relative;height:calc(100vh - 64px);min-height:560px;overflow:hidden;background:#fff}
+  .stagehero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:1}
+  .bgf{position:absolute;top:0;left:0;width:100%;height:100%;border:0;pointer-events:none;z-index:0}
+  .herotext{position:relative;z-index:1;transition:opacity .5s;pointer-events:none}
+  .herotext .hero{padding-top:clamp(40px,8vh,96px);max-width:min(520px,44vw)}
+  .herotext h1{font-size:clamp(36px,4.8vw,70px)}
+  .herotext .lead{color:#4d4d44;text-shadow:0 0 12px #fff,0 0 4px #fff}
+  .stagehero.live .herotext{opacity:0;pointer-events:none}
+  .stagehero.live .bgf{pointer-events:auto}
+  .agentbar{position:absolute;left:0;right:0;bottom:16px;z-index:2;display:flex;gap:12px;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity .5s;flex-wrap:wrap}
+  .stagehero.live .agentbar{opacity:1;pointer-events:auto}
+  .hintpill{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 16px;background:rgba(255,255,255,.9)}
   @media(max-width:900px){.grid3{grid-template-columns:1fr}nav .links{display:none}nav .btn{margin-left:auto}.tip{width:280px}.row{grid-template-columns:50px 1fr}.row p{grid-column:2}.wrap{padding:0 20px}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.hot,.tip,.zoomer,.fade,.row,.ticker{transition:none}}
 </style>
@@ -96,11 +109,13 @@
     <div>Pre<span>File</span></div>
   </a>
   <div class="links"><a href="how-it-works.html" data-go>How it works</a><a href="our-demo-work.html" data-go>Our demo work</a><a href="about.html" data-go>About</a></div>
-  <a class="btn ghost sm" href="meet-agents.html" data-go>Meet Our Agents</a><a class="btn sm" href="login.html" data-go>Sign in / Sign up</a>
+  <a class="btn ghost sm" href="meet-agents.html" data-agents>Meet Our Agents</a><a class="btn sm" href="login.html" data-go>Sign in / Sign up</a>
 </div></nav>
 
 <main id="top">
-<div class="wrap">
+<section class="stagehero" id="stagehero">
+  <iframe class="bgf" id="bgf" src="meet-agents.html" title="The IBC law book with the five agents and the officers orbiting it" tabindex="-1"></iframe>
+  <div class="wrap herotext" id="herotext">
   <header class="hero">
     <div class="eyebrow">Five AI agents &middot; people decide and file</div>
     <h1>Check the loan case <em>before</em> you file it.</h1>
@@ -108,8 +123,10 @@
       <p class="lead">PreFile is five AI agents that check a bank's defaulted-loan case before it is filed at the NCLT, so legal and recovery teams file with fewer surprises.</p>
     </div>
   </header>
-
-
+  </div>
+  <div class="agentbar" id="agentbar"><span class="hintpill">Drag to spin &middot; hover to read &middot; click a page to open it</span><button class="btn sm" id="abk" type="button">&larr; Back to the page</button></div>
+</section>
+<div class="wrap">
   <section class="block problem" id="problem">
     <div class="eyebrow">The problem</div>
     <h2>One wrong date can cost months.</h2>
@@ -155,6 +172,15 @@ document.querySelectorAll("a[data-go]").forEach(a=>a.addEventListener("click",e=
   e.preventDefault();fade.classList.add("go");setTimeout(()=>{location.href=a.href},400);
 }));
 
+// The agents scene is the background of the first screen. "Meet Our Agents" fades the text away and makes it live; Back or Esc undoes that.
+const sh=document.getElementById("stagehero"),bgf=document.getElementById("bgf");
+function live(on){sh.classList.toggle("live",on);bgf.contentWindow.postMessage(on?"live":"idle",location.origin);document.body.style.overflow="";if(on){scrollTo({top:0,behavior:reduce?"auto":"smooth"});bgf.tabIndex=0;bgf.focus()}else{bgf.tabIndex=-1;if(location.hash==="#agents")history.replaceState(null,"",location.pathname)}}
+document.querySelectorAll("a[data-agents]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();live(true)}));
+document.getElementById("abk").addEventListener("click",()=>live(false));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&sh.classList.contains("live"))live(false)});
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="close-agents")live(false)});
+bgf.addEventListener("load",()=>{if(sh.classList.contains("live"))bgf.contentWindow.postMessage("live",location.origin)});
+if(location.hash==="#agents")live(true);
 addEventListener("pageshow",e=>{if(e.persisted)fade.classList.remove("go")});
 // 3D tilt on the cards: only with a mouse and no reduced-motion request.
 if(matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches){
