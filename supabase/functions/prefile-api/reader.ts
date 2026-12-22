@@ -75,10 +75,12 @@ export function addToCase(agent: string, proposed: Item[], pages: Pages, c: Case
 // ---- Gemini adapter: the key comes from the Edge secret, goes in a header, and is never logged or stored
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function geminiPost(key: string, body: object, request: typeof fetch = fetch): Promise<any> {
-  for (let attempt = 0; ; attempt++) {
+  const keys = key.split(",").map((k) => k.trim()).filter(Boolean); // several keys, comma separated: the next one is used when one is out of quota or rejected
+  for (let attempt = 0, k = 0; ; attempt++) {
     const r = await request(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000), redirect: "error" });
+      { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": keys[k] }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000), redirect: "error" });
     if (r.ok) return r.json();
+    if ([429, 401, 403].includes(r.status) && k < keys.length - 1) { k++; attempt = -1; continue; }
     if ([429, 500, 503].includes(r.status) && attempt < 2) { await sleep(3000 * (attempt + 1)); continue; } // busy or rate limited: wait and try again
     throw new Error("Gemini returned HTTP " + r.status);
   }

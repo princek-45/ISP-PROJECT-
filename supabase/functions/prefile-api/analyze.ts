@@ -6,7 +6,7 @@ export { slots };
 export async function analyze(admin:any, docs:any[]){
  const pages:Record<string,string[]>={}, bad:string[]=[];
  // Bound extraction to avoid exhausting the Edge runtime; unsupported content is explicitly blocked.
- let total=0;const key=Deno.env.get("GEMINI_API_KEY");
+ let total=0;const key=[Deno.env.get("GEMINI_API_KEY"),Deno.env.get("GEMINI_API_KEY_2")].filter(Boolean).join(",")||undefined;
  for(const d of docs){
   if(d.mime_type!=="application/pdf"||d.byte_size>4_000_000||(total+=d.byte_size)>12_000_000){bad.push(d.file_name);continue;}
   try {

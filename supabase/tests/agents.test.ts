@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { consistency, inr, runAgents } from "../functions/prefile-api/agents.ts";
-import { makeReader, verify } from "../functions/prefile-api/reader.ts";
+import { geminiPost, makeReader, verify } from "../functions/prefile-api/reader.ts";
 import { analyzePages } from "../functions/prefile-api/pipeline.ts";
 import { customerLines, problemsOf } from "../functions/prefile-api/reports.ts";
 
@@ -115,4 +115,11 @@ test("OCR fills only the blank pages of a scanned PDF, and refuses an answer wit
   await assert.rejects(fillBlankPages(["", ""], new Uint8Array([1]), "k", answer(["only one"])), /unusable/);
   await assert.rejects(fillBlankPages([""], new Uint8Array([1]), undefined), /not possible/);
   await assert.rejects(fillBlankPages(Array(11).fill(""), new Uint8Array([1]), "k", answer([])), /not possible/);
+});
+
+test("Gemini falls back to the second key when the first is out of quota", async () => {
+  const used: string[] = [];
+  const request = (async (_u: string, o: any) => { const k = o.headers["x-goog-api-key"]; used.push(k); return k === "one" ? new Response("{}", { status: 429 }) : new Response('{"ok":1}'); }) as any;
+  assert.deepEqual(await geminiPost("one, two", {}, request), { ok: 1 });
+  assert.deepEqual(used, ["one", "two"]);
 });
