@@ -63,19 +63,19 @@
     <p class="lead">Here is how we checked our demo, the scores from our first test run, and the areas we are still improving.</p>
   </header>
 
-  <h2>Our first scores</h2>
-  <p class="sub">Our first test ran the simple rule-based reader on ten synthetic cases whose correct answers we already knew. The agents now use an AI reader; see the next section.</p>
+  <h2>Our scores</h2>
+  <p class="sub">We ran the AI reader (Google Gemini) once on ten synthetic cases whose correct answers we already knew. Our earlier test with a simple rule-based reader scored about 62% of facts, 40% of quotes and 80% of critical facts.</p>
   <div class="stats">
-    <div class="card"><div class="big a">99<small> / 160</small></div><h3>Facts read correctly</h3><p>About 62%. A fact counts when its value matches the answer key.</p></div>
-    <div class="card"><div class="big a">56<small> / 139</small></div><h3>Quotes that matched the source</h3><p>About 40%. Each fact must point to the exact words it came from.</p></div>
-    <div class="card"><div class="big g">40<small> / 50</small></div><h3>Critical facts handled correctly</h3><p>80%. A critical fact is right, or is honestly marked UNKNOWN when it is missing.</p></div>
-    <div class="card"><div class="big g">0</div><h3>Missing facts wrongly filled in</h3><p>Where a critical fact was planted as missing, the demo never made one up.</p></div>
+    <div class="card"><div class="big a">159<small> / 160</small></div><h3>Facts read correctly</h3><p>About 99%. A fact counts when its value matches the answer key.</p></div>
+    <div class="card"><div class="big a">124<small> / 139</small></div><h3>Quotes that matched the source</h3><p>About 89%. Each fact must point to the exact words it came from.</p></div>
+    <div class="card"><div class="big g">49<small> / 50</small></div><h3>Critical facts handled correctly</h3><p>98%. A critical fact is right, or is honestly marked UNKNOWN when it is missing.</p></div>
+    <div class="card"><div class="big g">0</div><h3>Missing facts wrongly filled in</h3><p>Where a critical fact was planted as missing, the AI reader never made one up.</p></div>
   </div>
   <div class="stats" style="margin-top:18px">
-    <div class="card"><div class="big">0.01<small> s</small></div><h3>Speed: reading a case</h3><p>Reading and checking all five documents. The report PDF adds about 2.5 seconds.</p></div>
+    <div class="card"><div class="big">0.01<small> s</small></div><h3>Speed: reading a case (rule-based reader)</h3><p>Reading and checking all five documents. The report PDF adds about 2.5 seconds.</p></div>
     <div class="card"><div class="big">Rs 0</div><h3>Cost per case (rule-based reader)</h3><p>The rule-based reader makes no paid calls. We have not yet measured the cost of the AI reader.</p></div>
   </div>
-  <p class="note">Measured on 18 December 2026 with the rule-based reader. All ten cases are synthetic, not real bank files.</p>
+  <p class="note">Measured on 22 December 2026 with the Gemini reader, in one run. All ten cases are synthetic, not real bank files.</p>
 
   <h2>Since then: the AI reader</h2>
   <p class="sub">What we checked after switching the agents to an AI reader (Google Gemini). It is a comparison of behaviour, not a new accuracy score.</p>
@@ -98,10 +98,10 @@
   <p class="sub">The gaps we found in the same run. Finding them is the point of testing.</p>
   <ul class="list warn">
     <li><b>The AI reader varies between runs.</b> On the same case it can word a fact differently, or skip one document's fact, so a planted typo is sometimes missed. This is why people check and decide.</li>
-    <li><b>The rule-based scores are old.</b> About 62% of facts were read correctly and about 40% of quotes matched. Documents worded in ways that reader was not written for were the main gap.</li>
-    <li><b>The NPA date is our biggest gap.</b> The reader did not pick it up in the nine cases that contain it. When a critical fact is missing, it is shown as UNKNOWN and the case cannot be filed until a person fixes it, rather than guessed.</li>
+    <li><b>Quotes are our weakest score.</b> About 89% of quotes matched the key. Most of the misses were in how the quote was copied, not in the value found.</li>
+    <li><b>One critical fact was wrong.</b> In the case with two different claim amounts, the reader got one amount wrong. When a critical fact is missing, it is shown as UNKNOWN and the case cannot be filed until a person fixes it, rather than guessed.</li>
     <li><b>Conflicts are not always caught at the reading step.</b> In the case with two different claim amounts, the reader found one of them.</li>
-    <li><b>The AI reader is not scored yet.</b> The numbers above are for the rule-based reader. We will share the AI reader's accuracy once we have measured it on the ten cases.</li>
+    <li><b>We scored the AI reader once.</b> The scores above come from a single run, and the reader can vary between runs. We have not yet measured its cost.</li>
     <li><b>Scanned reading is basic on the live site.</b> A scanned PDF page is read by the AI, so a misread number is caught only by the quote check. Scans over 10 pages and image files are reported as unreadable. On our computers, Windows OCR is used instead.</li>
     <li><b>The time limit is an example.</b> The three-year period used in the demo is not the legal rule. Real limitation rules will come from a sourced rules sheet.</li>
   </ul>
