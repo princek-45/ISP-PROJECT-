@@ -44,6 +44,14 @@
   footer{margin-top:80px;border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
   @media(max-width:760px){.two{grid-template-columns:1fr}}
   @media(prefers-reduced-motion:reduce){body{animation:none}}
+  /* score pies on the page */
+  .pies{display:flex;justify-content:center;gap:clamp(18px,5vw,64px);flex-wrap:wrap;margin:26px 0 8px}
+  .pies figure{margin:0;text-align:center}
+  .pies .pie{width:clamp(110px,16vw,170px);aspect-ratio:1;border-radius:50%;margin:0 auto 14px;border:2px solid rgba(255,255,255,.85);
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),conic-gradient(var(--c) calc(var(--v)*1%),rgba(255,255,255,.55) 0);
+    box-shadow:0 6px 0 var(--d),0 14px 22px rgba(38,38,34,.18)}
+  .pies b{display:block;font-weight:300;font-size:30px;line-height:1.1;color:#262622}
+  .pies span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-top:4px}
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -65,6 +73,11 @@
 
   <h2>Our scores</h2>
   <p class="sub">We ran the AI reader (Google Gemini) once on ten synthetic cases whose correct answers we already knew. Our earlier test with a simple rule-based reader scored about 62% of facts, 40% of quotes and 80% of critical facts.</p>
+  <div class="pies" role="img" aria-label="Pie charts: facts 99 percent, quotes 89 percent, critical facts 98 percent">
+    <figure><div class="pie" style="--v:99;--c:#b6d964;--d:#8fae45"></div><b>99%</b><span>Facts</span></figure>
+    <figure><div class="pie" style="--v:89;--c:#c4a2d2;--d:#9c7fae"></div><b>89%</b><span>Quotes</span></figure>
+    <figure><div class="pie" style="--v:98;--c:#eaa73f;--d:#b97f22"></div><b>98%</b><span>Critical facts</span></figure>
+  </div>
   <div class="stats">
     <div class="card"><div class="big a">159<small> / 160</small></div><h3>Facts read correctly</h3><p>About 99%. A fact counts when its value matches the answer key.</p></div>
     <div class="card"><div class="big a">124<small> / 139</small></div><h3>Quotes that matched the source</h3><p>About 89%. Each fact must point to the exact words it came from.</p></div>
