@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price Model | PreFile</title>
+<meta name="description" content="What PreFile would cost a bank, what it could be worth, and which numbers are guesses.">
+<style>
+  :root{--bg:#0b1220;--amber:#e8a33d;--green:#2bb673;--red:#e5604f;--text:#eef2fa;--muted:#9aa8c0;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1)}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--text);font:18px/1.6 system-ui,"Segoe UI",sans-serif;overflow-x:hidden;animation:arrive .8s cubic-bezier(.2,.7,.2,1) both}
+  body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 15% -5%,rgba(232,163,61,.14),transparent 60%),radial-gradient(900px 600px at 90% 10%,rgba(43,182,115,.10),transparent 60%),var(--bg)}
+  @keyframes arrive{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+  nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,18,32,.72);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:32px;height:68px;max-width:1180px}
+  .logo{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+  .logo span{color:var(--amber)}.logo svg{filter:drop-shadow(0 4px 10px rgba(232,163,61,.4))}
+  .back{margin-left:auto;color:var(--muted);text-decoration:none;font-size:15px}.back:hover{color:var(--text)}
+  a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  header{text-align:center;padding:56px 0 8px}
+  .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1{font-size:clamp(36px,6vw,60px);line-height:1.05;letter-spacing:-.03em;margin:6px 0 14px}
+  .lead{color:var(--muted);max-width:680px;margin:0 auto}
+  h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;margin:64px 0 8px;text-align:center}
+  .sub{color:var(--muted);text-align:center;max-width:660px;margin:0 auto 28px;font-size:16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.35)}
+  .big{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .big small{font-size:20px;color:var(--muted);font-weight:600}
+  .card h3{font-size:18px;margin:6px 0 4px}.card p{color:var(--muted);font-size:15px;line-height:1.5}
+  .g{color:var(--green)}.a{color:var(--amber)}.r{color:#ffb4a9}
+  .note{color:var(--muted);font-size:14px;text-align:center;margin-top:16px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .list{list-style:none;padding:0;display:grid;gap:12px}
+  .list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:16px;color:var(--muted)}
+  .list li b{color:var(--text)}
+  .warn li{border-color:rgba(229,96,79,.3)}.ok li{border-color:rgba(43,182,115,.3)}
+  .disc{margin-top:64px;text-align:center;border:1px solid rgba(232,163,61,.3);background:rgba(232,163,61,.06);border-radius:18px;padding:22px;font-size:16px;color:var(--muted)}
+  .disc b{color:var(--text)}
+  .cta{text-align:center;margin-top:40px}
+  .btn{display:inline-block;background:linear-gradient(180deg,#f2b552,#e8a33d 55%,#d4912c);color:#1a1204;font-weight:700;font-size:17px;padding:13px 28px;border-radius:12px;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 0 #a8701c,0 12px 30px rgba(232,163,61,.28)}
+  footer{margin-top:80px;border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px;text-align:center}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){body{animation:none}}
+  /* score pies on the page */
+  .pies{display:flex;justify-content:center;gap:clamp(18px,5vw,64px);flex-wrap:wrap;margin:26px 0 8px}
+  .pies figure{margin:0;text-align:center}
+  .pies .pie{width:clamp(110px,16vw,170px);aspect-ratio:1;border-radius:50%;margin:0 auto 14px;border:2px solid rgba(255,255,255,.85);
+    background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),conic-gradient(var(--c) calc(var(--v)*1%),rgba(255,255,255,.55) 0);
+    box-shadow:0 6px 0 var(--d),0 14px 22px rgba(38,38,34,.18)}
+  .pies b{display:block;font-weight:300;font-size:30px;line-height:1.1;color:#262622}
+  .pies span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-top:4px}
+  /* price model diagrams */
+  .flow{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap}
+  .flow .card{flex:1 1 170px;text-align:center}
+  .arr{align-self:center;font-size:28px;color:var(--amber)}
+  .hero{max-width:420px;margin:0 auto;text-align:center}
+  .bar{height:34px;border-radius:999px;background:rgba(38,38,34,.09);overflow:hidden}
+  .bar i{display:block;height:100%;background:#b6d964;min-width:4px;transition:width .2s}
+  .row{margin:16px 0}.row span{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:6px}
+  .calc label{display:block;margin:14px 0;font-size:16px}.calc label b{float:right}
+  .calc input{width:100%;accent-color:#4f6a08}
+  .calc output{display:block}
+  @media(max-width:760px){.flow{flex-direction:column}.arr{transform:rotate(90deg)}}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="index.html" aria-label="PreFile home">
+    <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#e8a33d"/><path d="M9 17.5l5.5 5.5L25 11" fill="none" stroke="#1a1204" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>Pre<span>File</span></div>
+  </a>
+  <a class="back" href="index.html">&larr; Home</a>
+</div></nav>
+
+<main class="wrap">
+  <header>
+    <div class="eyebrow">Price Model</div>
+    <h1>What it costs, and what it is worth</h1>
+    <p class="lead">The money side of PreFile in simple pictures. Numbers marked as guesses are ours and are not tested yet.</p>
+  </header>
+
+  <h2>1. The price</h2>
+  <div class="card hero"><div class="big">&#8377;25-50 lakh</div><h3>per bank, per year</h3><p>Our assumption. No bank has agreed to it.</p></div>
+
+  <h2>2. Who pays</h2>
+  <div class="flow">
+    <div class="card"><h3>Buyer</h3><p>Legal and bad-loan teams at banks and other lenders.</p></div><div class="arr" aria-hidden="true">&rarr;</div>
+    <div class="card"><h3>Budget</h3><p>Probably recovery, legal or tech money. We found no public budget line, so we need to ask banks.</p></div><div class="arr" aria-hidden="true">&rarr;</div>
+    <div class="card"><h3>A similar company</h3><p>Credgenics earns about &#8377;1.5 cr per customer (our estimate: &#8377;220 cr &divide; about 150).</p></div>
+  </div>
+
+  <h2>3. What it is worth to one bank</h2>
+  <p class="sub">A mistake in a case file can delay the court case. Delay costs money.</p>
+  <div class="flow">
+    <div class="card"><div class="big">&#8377;75 cr</div><p>comes back from one average case</p></div><div class="arr" aria-hidden="true">&rarr;</div>
+    <div class="card"><div class="big">&#8377;0.5 cr</div><p>lost for each month it is late</p></div><div class="arr" aria-hidden="true">&rarr;</div>
+    <div class="card"><div class="big">&#8377;1.5 cr</div><p>lost per faulty case (3 months late)</p></div><div class="arr" aria-hidden="true">&rarr;</div>
+    <div class="card"><div class="big g">&#8377;3 cr</div><p>a year (20 cases, 2 of them faulty)</p></div>
+  </div>
+
+  <h2>Try your own numbers</h2>
+  <p class="sub">Move the sliders. The answer changes as you go.</p>
+  <div class="two calc">
+    <div class="card">
+      <label for="cases">Cases filed a year <b id="casesV"></b><input id="cases" type="range" min="5" max="100" step="5" value="20"></label>
+      <label for="rate">Files with a mistake <b id="rateV"></b><input id="rate" type="range" min="0" max="25" step="0.5" value="10"></label>
+      <label for="months">Months of delay per mistake <b id="monthsV"></b><input id="months" type="range" min="1" max="12" value="3"></label>
+      <label for="price">Price a year <b id="priceV"></b><input id="price" type="range" min="25" max="50" step="5" value="50"></label>
+    </div>
+    <div class="card" aria-live="polite">
+      <p>Value to the bank in a year</p><output class="big" id="value"></output>
+      <div class="row"><span><b>Price as a share of value</b><b id="shareV"></b></span><div class="bar"><i id="shareBar" style="background:#eaa73f"></i></div></div>
+      <h3 id="verdict"></h3><p id="even"></p>
+      <p>Uses &#8377;0.5 cr lost per month for each faulty case.</p>
+    </div>
+  </div>
+
+  <h2>4. What one case costs us</h2>
+  <p class="sub">The AI reader charges by "tokens" (small pieces of words). We counted them on our ten test cases.</p>
+  <div class="flow">
+    <div class="card"><div class="big">3,100</div><p>tokens read per case<br>about &#8377;0.09</p></div><div class="arr" aria-hidden="true" style="transform:none">+</div>
+    <div class="card"><div class="big">1,450</div><p>tokens written per case<br>about &#8377;0.33</p></div><div class="arr" aria-hidden="true" style="transform:none">=</div>
+    <div class="card"><div class="big g">&#8377;0.42</div><p>AI cost of one case</p></div>
+  </div>
+  <p class="note">Gemini 3.5 Flash-Lite paid price on 24 December 2026: $0.30 read and $2.50 written per million tokens, at &#8377;92.73 a dollar. We use the free tier today, so we pay &#8377;0.</p>
+  <ul class="list warn" style="margin-top:18px">
+    <li><b>Our test files are short.</b> Real bank files are much longer and would cost more.</li>
+    <li><b>Not counted:</b> scanned pages, retries, hosting, people and security checks.</li>
+  </ul>
+
+  <h2>5. Guesses and risks</h2>
+  <div class="stats">
+    <div class="card"><div class="big r">10%</div><h3>Files with a mistake</h3><p>A guess, and our riskiest number.</p></div>
+    <div class="card"><div class="big a">20</div><h3>Cases a year</h3><p>A guess about one bank.</p></div>
+    <div class="card"><div class="big a">3</div><h3>Months of delay</h3><p>A guess for each faulty file.</p></div>
+    <div class="card"><div class="big a">8%</div><h3>Yearly cost of waiting</h3><p>A guess used to price the delay.</p></div>
+  </div>
+  <ul class="list warn" style="margin-top:18px">
+    <li><b>Most delay happens at the court.</b> How much is caused by the bank's own mistakes has not been measured.</li>
+    <li><b>We only know the AI cost, not the full running cost.</b> So we make no profit claim.</li>
+  </ul>
+
+  <div class="disc"><b>Not financial advice.</b> PreFile is a student project (Group 2, ISP 2026). These figures are estimates from public sources and our own guesses.</div>
+</main>
+
+<footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files.</div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const CR_PER_MONTH=0.5; // 75 cr recovered x 8% a year / 12
+const worth=(cases,rate,months)=>cases*rate/100*months*CR_PER_MONTH;
+console.assert(worth(20,10,3)===3,"price model: default value should be 3 cr");
+function draw(){
+  const c=+$("cases").value,r=+$("rate").value,m=+$("months").value,p=+$("price").value,v=worth(c,r,m),share=v?p/100/v*100:Infinity;
+  $("casesV").textContent=c;$("rateV").textContent=r+" in 100";$("monthsV").textContent=m;$("priceV").textContent="\u20B9"+p+" lakh";
+  $("value").textContent="\u20B9"+(+v.toFixed(2))+" cr";
+  $("shareV").textContent=v?Math.round(share)+"%":"no value";
+  $("shareBar").style.width=Math.min(share,100)+"%";
+  $("verdict").textContent=share<100?"Worth more than it costs":share===100?"Breaks even":"Costs more than it saves";
+  $("verdict").className=share<=100?"g":"r";
+  $("even").textContent="Break-even: "+(+(p/100/(c*m*CR_PER_MONTH)*100).toFixed(1))+" faulty files in 100.";
+}
+document.querySelectorAll(".calc input").forEach(i=>i.addEventListener("input",draw));draw();
+</script>
+</body>
+</html>
