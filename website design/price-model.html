@@ -57,12 +57,6 @@
   .flow .card{flex:1 1 170px;text-align:center}
   .arr{align-self:center;font-size:28px;color:var(--amber)}
   .hero{max-width:420px;margin:0 auto;text-align:center}
-  .bar{height:34px;border-radius:999px;background:rgba(38,38,34,.09);overflow:hidden}
-  .bar i{display:block;height:100%;background:#b6d964;min-width:4px;transition:width .2s}
-  .row{margin:16px 0}.row span{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:6px}
-  .calc label{display:block;margin:14px 0;font-size:16px}.calc label b{float:right}
-  .calc input{width:100%;accent-color:#4f6a08}
-  .calc output{display:block}
   @media(max-width:760px){.flow{flex-direction:column}.arr{transform:rotate(90deg)}}
 </style>
 <link rel="stylesheet" href="theme.css">
@@ -102,23 +96,6 @@
     <div class="card"><div class="big g">&#8377;3 cr</div><p>a year (20 cases, 2 of them faulty)</p></div>
   </div>
 
-  <h2>Try your own numbers</h2>
-  <p class="sub">Move the sliders. The answer changes as you go.</p>
-  <div class="two calc">
-    <div class="card">
-      <label for="cases">Cases filed a year <b id="casesV"></b><input id="cases" type="range" min="5" max="100" step="5" value="20"></label>
-      <label for="rate">Files with a mistake <b id="rateV"></b><input id="rate" type="range" min="0" max="25" step="0.5" value="10"></label>
-      <label for="months">Months of delay per mistake <b id="monthsV"></b><input id="months" type="range" min="1" max="12" value="3"></label>
-      <label for="price">Price a year <b id="priceV"></b><input id="price" type="range" min="25" max="50" step="5" value="50"></label>
-    </div>
-    <div class="card" aria-live="polite">
-      <p>Value to the bank in a year</p><output class="big" id="value"></output>
-      <div class="row"><span><b>Price as a share of value</b><b id="shareV"></b></span><div class="bar"><i id="shareBar" style="background:#eaa73f"></i></div></div>
-      <h3 id="verdict"></h3><p id="even"></p>
-      <p>Uses &#8377;0.5 cr lost per month for each faulty case.</p>
-    </div>
-  </div>
-
   <h2>4. What one case costs us</h2>
   <p class="sub">The AI reader charges by "tokens" (small pieces of words). We counted them on our ten test cases.</p>
   <div class="flow">
@@ -148,22 +125,5 @@
 </main>
 
 <footer><div class="wrap">PreFile is a student project (Group 2, ISP 2026). Demo cases are synthetic, not real bank files.</div></footer>
-<script>
-const $=id=>document.getElementById(id);
-const CR_PER_MONTH=0.5; // 75 cr recovered x 8% a year / 12
-const worth=(cases,rate,months)=>cases*rate/100*months*CR_PER_MONTH;
-console.assert(worth(20,10,3)===3,"price model: default value should be 3 cr");
-function draw(){
-  const c=+$("cases").value,r=+$("rate").value,m=+$("months").value,p=+$("price").value,v=worth(c,r,m),share=v?p/100/v*100:Infinity;
-  $("casesV").textContent=c;$("rateV").textContent=r+" in 100";$("monthsV").textContent=m;$("priceV").textContent="\u20B9"+p+" lakh";
-  $("value").textContent="\u20B9"+(+v.toFixed(2))+" cr";
-  $("shareV").textContent=v?Math.round(share)+"%":"no value";
-  $("shareBar").style.width=Math.min(share,100)+"%";
-  $("verdict").textContent=share<100?"Worth more than it costs":share===100?"Breaks even":"Costs more than it saves";
-  $("verdict").className=share<=100?"g":"r";
-  $("even").textContent="Break-even: "+(+(p/100/(c*m*CR_PER_MONTH)*100).toFixed(1))+" faulty files in 100.";
-}
-document.querySelectorAll(".calc input").forEach(i=>i.addEventListener("input",draw));draw();
-</script>
 </body>
 </html>
